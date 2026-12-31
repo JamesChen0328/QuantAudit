@@ -23,6 +23,11 @@ from .check_numbers import check_our_numbers
 from .daily import compute_daily_ratios
 from .frequency import infer_periods_per_year
 from .moments import sample_moments
+from .stability import compute_stability
+from .significance import compute_significance, lo_adjusted_sharpe, clustered_mean_test
+from .runs import runs_test
+from .spa import spa_test
+from .live_compare import compare_live_backtest
 
 __all__ = [
     "Trade",
@@ -49,4 +54,11 @@ __all__ = [
     "compute_daily_ratios",
     "infer_periods_per_year",
     "sample_moments",
+    "compute_stability",
+    "compute_significance",
+    "lo_adjusted_sharpe",
+    "clustered_mean_test",
+    "runs_test",
+    "spa_test",
+    "compare_live_backtest",
 ]

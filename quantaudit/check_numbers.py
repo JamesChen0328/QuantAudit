@@ -22,7 +22,8 @@ def _f(x) -> Optional[float]:
 
 def check_our_numbers(trades, starting_cash: float = 100000.0, n_trials: int = 20,
                      trades_per_year: Optional[float] = None,
-                     trial_sharpe_variance: Optional[float] = None) -> dict:
+                     trial_sharpe_variance: Optional[float] = None,
+                     live_trades=None) -> dict:
     """Return plain-JSON intermediate values a user can recompute by hand."""
     trades = list(trades)
     n = len(trades)
@@ -57,6 +58,7 @@ def check_our_numbers(trades, starting_cash: float = 100000.0, n_trials: int = 2
     net = float(np.sum(pnls))
 
     daily = compute_daily_ratios(trades, starting_cash)
+    extra = _round3_inputs(trades, starting_cash, trades_per_year, live_trades)
     denom_sq = None
     if skew is not None and kurt is not None:
         denom_sq = max(1.0 - skew * sr + ((kurt - 1.0) / 4.0) * sr ** 2, 1e-9)
@@ -106,4 +108,62 @@ def check_our_numbers(trades, starting_cash: float = 100000.0, n_trials: int = 2
             "fees": _f(fees),
             "note": "Trade P&L is net of commission; gross = net + fees.",
         },
+        **extra,
     }
+
+
+def _round3_inputs(trades, starting_cash, trades_per_year, live_trades) -> dict:
+    """Intermediate inputs for the stability, significance, runs and live-comparison metrics."""
+    from .stability import compute_stability
+    from .significance import compute_significance
+    from .runs import runs_test
+    from .live_compare import compare_live_backtest
+
+    st = compute_stability(trades, starting_cash)
+    sig = compute_significance(trades, starting_cash, trades_per_year)
+    rt = runs_test(trades)
+    h = st.get("halves") or {}
+    c = st.get("cusum") or {}
+    lo = sig["lo_sharpe"]
+    cl = sig["clustered_mean_test"]
+    out = {
+        "stability_inputs": {
+            "status": st.get("status"),
+            "older_half": h.get("older"),
+            "newer_half": h.get("newer"),
+            "welch": h.get("welch"),
+            "cusum_reference_mean": c.get("reference_mean"),
+            "cusum_reference_std": c.get("reference_std"),
+            "cusum_k": c.get("k"),
+            "cusum_h": c.get("h"),
+        },
+        "lo_sharpe_inputs": {
+            "status": lo.get("status"),
+            "max_lag": lo.get("max_lag"),
+            "autocorrelations": lo.get("autocorrelations"),
+            "periods_per_year": lo.get("periods_per_year"),
+            "annualization_factor_lo": lo.get("annualization_factor_lo"),
+        },
+        "clustered_test_inputs": {
+            "status": cl.get("status"),
+            "mean_return": cl.get("mean_return"),
+            "cluster_se": cl.get("cluster_se"),
+            "iid_se": cl.get("iid_se"),
+            "n_clusters": cl.get("n_clusters"),
+        },
+        "runs_inputs": {
+            "status": rt.get("status"),
+            "n_wins": rt.get("n_wins"),
+            "n_losses": rt.get("n_losses"),
+            "runs": rt.get("runs"),
+            "expected_runs": rt.get("expected_runs"),
+            "longest_losing_streak": rt.get("longest_losing_streak"),
+        },
+    }
+    if live_trades:
+        lv = compare_live_backtest(trades, live_trades, starting_cash)
+        out["live_comparison_inputs"] = {k: lv.get(k) for k in (
+            "status", "n_backtest", "n_live", "mean_return_backtest", "mean_return_live",
+            "sharpe_per_trade_backtest", "sharpe_per_trade_live", "win_rate_backtest_pct",
+            "win_rate_live_pct", "profit_factor_backtest", "profit_factor_live")}
+    return out

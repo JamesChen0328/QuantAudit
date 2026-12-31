@@ -154,8 +154,100 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
                         "value": {"preset": key, "pass_prob_pct": sim["pass_prob_pct"],
                                   "ci95_pct": ci, "n_sims": sims}})
 
+    out.extend(_stability_sentences(audit))
+    out.extend(_runs_sentences(audit))
+    out.extend(_live_sentences(audit))
+
     out.append({"section": "footer", "level": "fixed", "text": FOOTER, "value": None})
     return out
+
+
+def _p(x) -> str:
+    v = float(x)
+    return "< 0.001" if v < 0.001 else f"{v:.3f}"
+
+
+def _detect(p) -> str:
+    return "statistically detectable" if float(p) < 0.05 else "not detectable"
+
+
+def _stability_sentences(audit: dict) -> List[dict]:
+    st = audit.get("stability") or {}
+    out: List[dict] = []
+    h = st.get("halves") or {}
+    if h.get("status") == "OK" and h.get("welch_p_value") is not None:
+        o, nw = h["older"], h["newer"]
+        p = h["welch_p_value"]
+        so = "n/a" if o.get("sharpe_per_trade") is None else f"{o['sharpe_per_trade']:.3f}"
+        sn = "n/a" if nw.get("sharpe_per_trade") is None else f"{nw['sharpe_per_trade']:.3f}"
+        side = "above zero" if h.get("newer_half_above_zero") else "not above zero"
+        text = (
+            f"Comparing the older and newer halves of the log, the difference in average return per trade is "
+            f"{_detect(p)} (Welch p = {_p(p)}). Per-trade Sharpe was {so} in the older half and {sn} in the newer half, "
+            f"and the newer half finished {side} on its own."
+        )
+        out.append({"section": "edge_decay", "level": _detect(p).replace(" ", "_"), "text": text,
+                    "value": {"welch_p_value": p, "newer_half_above_zero": h.get("newer_half_above_zero")}})
+    c = st.get("cusum") or {}
+    if c.get("status") == "OK":
+        if c.get("alarm"):
+            direction = "downward" if c.get("direction") == "downward" else "upward"
+            text = (f"The drift check (CUSUM) flagged a {direction} shift in per-trade results at trade "
+                    f"{c.get('alarm_trade_index')} ({c.get('alarm_date')}).")
+            level = "flagged"
+        else:
+            text = "The drift check (CUSUM) did not flag a shift in per-trade results after the first half of the log."
+            level = "not_flagged"
+        out.append({"section": "drift_cusum", "level": level, "text": text,
+                    "value": {"alarm": c.get("alarm"), "trade_index": c.get("alarm_trade_index"),
+                              "date": c.get("alarm_date")}})
+    return out
+
+
+def _runs_sentences(audit: dict) -> List[dict]:
+    r = audit.get("runs_test") or {}
+    if r.get("status") != "OK":
+        return []
+    p = r["p_value_two_sided"]
+    sp = r.get("losing_streak_probability")
+    streak_txt = ""
+    if sp is not None:
+        streak_txt = (f" The longest losing streak was {r['longest_losing_streak']} trades; with this win/loss mix, "
+                      f"a streak at least that long appears in {_pct(sp * 100.0)}% of random orderings of the same length.")
+    dep = ("a statistically detectable departure" if float(p) < 0.05 else "no statistically detectable departure")
+    text = (f"The order of wins and losses showed {dep} from a random sequence "
+            f"({r['runs']} runs, {r['expected_runs']:.1f} expected, p = {_p(p)})." + streak_txt)
+    return [{"section": "runs_test", "level": _detect(p).replace(" ", "_"), "text": text,
+             "value": {"runs": r["runs"], "p_value": p, "longest_losing_streak": r["longest_losing_streak"],
+                       "losing_streak_probability": sp}}]
+
+
+def _live_sentences(audit: dict) -> List[dict]:
+    lv = audit.get("live_comparison") or {}
+    if lv.get("status") != "OK":
+        return []
+    pw, pk = lv.get("welch_p_value"), lv.get("ks_p_value")
+    parts = []
+    if pw is not None:
+        parts.append(f"the difference in average return per trade is {_detect(pw)} (Welch p = {_p(pw)})")
+    if pk is not None:
+        parts.append(f"the difference between their distributions is {_detect(pk)} (KS p = {_p(pk)})")
+    sb, sl = lv.get("sharpe_per_trade_backtest"), lv.get("sharpe_per_trade_live")
+    ci = lv.get("sharpe_difference_ci95")
+    sr_txt = ""
+    if sb is not None and sl is not None and ci:
+        sr_txt = (f" Per-trade Sharpe was {sl:.3f} live and {sb:.3f} in the backtest "
+                  f"(bootstrap 95% range for the difference {ci[0]:.3f} to {ci[1]:.3f}).")
+    pb = lv.get("prob_live_mean_or_worse")
+    pb_txt = ""
+    if pb is not None:
+        pb_txt = (f" If live trades behaved like the backtest, an average live result this low or lower "
+                  f"would occur in about {_pct(pb * 100.0)}% of cases.")
+    text = ("Comparing the live log with the backtest log, " + "; ".join(parts) + "." + sr_txt + pb_txt
+            + " This describes the supplied past trades only.")
+    level = "statistically_detectable" if any(x is not None and x < 0.05 for x in (pw, pk)) else "not_detectable"
+    return [{"section": "live_comparison", "level": level, "text": text,
+             "value": {"welch_p_value": pw, "ks_p_value": pk, "prob_live_mean_or_worse": pb}}]
 
 
 def _extract_pbo(audit: dict) -> Optional[float]:

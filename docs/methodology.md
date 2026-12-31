@@ -156,6 +156,73 @@ Apex lock level is platform dependent: Rithmic/Wealthcharts EOD evaluations stop
 
 `quantaudit.check_numbers.check_our_numbers(...)`, wired under `check_numbers`, returns plain JSON: n, mean and sample std of per-trade returns, sample skewness, Pearson and excess kurtosis, the PSR denominator term, periods per year and its source, the expected-maximum-Sharpe terms (N, trial Sharpe std and variance, variance source, Euler–Mascheroni constant, both normal quantiles, SR0), daily mean/std/downside deviation, and gross, net and fee totals.
 
+
+## Round 3 additions
+
+All outputs below are wired into `run_full_audit`: `stability`, `significance`, `runs_test`, `live_comparison` (when `live_trades` is supplied), `pbo` and `spa` (when `strategy_versions`, a T x k matrix, is supplied), and `prop_firm_daily[*].payout`. Intermediate inputs are added to `check_numbers` (`stability_inputs`, `lo_sharpe_inputs`, `clustered_test_inputs`, `runs_inputs`, and `live_comparison_inputs` when live trades are supplied). Each returns `status: "NA"` with a `reason` when the sample is too small.
+
+### Older / newer halves and CUSUM (`stability.py`, `compute_stability`)
+
+Trades are ordered by recorded close date and split by date: the first ceil(D/2) distinct dates form the older half, so a date is never split. For each half we report n, mean per-trade return and per-trade Sharpe, plus whether the newer half's net P&L is above zero. The difference in means is tested with Welch's t-test (Welch, 1947), two-sided:
+
+$$ t = \frac{\bar r_{new} - \bar r_{old}}{\sqrt{s_{new}^2/n_{new} + s_{old}^2/n_{old}}}, \qquad \nu = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{(s_1^2/n_1)^2/(n_1-1) + (s_2^2/n_2)^2/(n_2-1)} $$
+
+Each half needs at least 5 trades.
+
+**CUSUM drift detector** (Page, 1954), two-sided tabular form with k = 0.5 and h = 5. Per-trade returns are standardised with the mean and sample standard deviation of the older half, z_i = (r_i − μ₀)/σ₀, and monitored from the first trade of the newer half:
+
+$$ S^+_t = \max(0, S^+_{t-1} + z_t - k), \qquad S^-_t = \max(0, S^-_{t-1} - z_t - k) $$
+
+An alarm is raised at the first t where S⁺ > h (upward shift) or S⁻ > h (downward shift). The trade index (1-based, in date order) and date are reported.
+
+### Lo (2002) autocorrelation-adjusted Sharpe (`significance.py`, `lo_adjusted_sharpe`)
+
+With q = periods per year and ρ_k the lag-k autocorrelation of per-trade returns,
+
+$$ SR(q) = \widehat{SR}\,\frac{q}{\sqrt{q + 2\sum_{k=1}^{K}(q-k)\rho_k}}, \qquad K = \min\big(\min(10, \lfloor n/4 \rfloor),\, q-1\big) $$
+
+The scaling factor is SR(q) / (SR·√q). ρ_k = Σ_{t>k}(r_t − r̄)(r_{t−k} − r̄) / Σ(r_t − r̄)². Needs at least 20 trades. (Lo, A. W., 2002, The Statistics of Sharpe Ratios, Financial Analysts Journal 58(4).)
+
+### Month-clustered t-test (`significance.py`, `clustered_mean_test`)
+
+One-sided test of mean per-trade return > 0. With e_i = r_i − r̄ and clusters g = calendar months, the cluster-robust variance of the mean is
+
+$$ \widehat{V} = \frac{G}{G-1}\frac{\sum_g \left(\sum_{i \in g} e_i\right)^2}{n^2} $$
+
+t = r̄ / √V̂, p = 1 − F_{t, G−1}(t) (Cameron & Miller, 2015). Flagged unreliable when G < 10. Needs at least 10 trades, dates on every trade and at least 2 months.
+
+### Runs test (`runs.py`, `runs_test`)
+
+Wald–Wolfowitz runs test on wins and losses, breakevens excluded. With n₁ wins, n₂ losses, N = n₁ + n₂ and R runs:
+
+$$ E[R] = 1 + \frac{2 n_1 n_2}{N}, \qquad Var(R) = \frac{2 n_1 n_2 (2 n_1 n_2 - N)}{N^2 (N-1)}, \qquad z = \frac{R - E[R]}{\sqrt{Var(R)}} $$
+
+Two-sided p = 2(1 − Φ(|z|)) (Wald & Wolfowitz, 1940). Needs at least 5 wins and 5 losses. The probability that n i.i.d. trades with the observed loss rate contain a losing streak at least as long as the observed longest losing streak L is computed by an exact recursion over the current losing-run length (no Monte Carlo).
+
+### Hansen SPA test (`spa.py`, `spa_test`)
+
+For a T × k matrix of per-period returns, benchmark = 0. d̄_k is the mean of version k, ω_k the bootstrap standard deviation of √T·d̄_k, and the statistic is T_SPA = max(max_k √T·d̄_k/ω_k, 0). Bootstrap samples use the stationary bootstrap (Politis & Romano, 1994) with the Politis–White style block length from `risk.estimate_optimal_block_size` on the cross-sectional mean series; B = 2000, seed 42. Recentring g_k: lower = max(d̄_k, 0); consistent = d̄_k if √T·d̄_k/ω_k ≥ −√(2 log log T), else 0; upper = d̄_k. Bootstrap statistic uses √T(d̄*_k − g_k)/ω_k, and p = share of bootstrap statistics ≥ T_SPA (Hansen, 2005). Needs T ≥ 10. Reported beside `compute_pbo_cpcv` as `spa` when `strategy_versions` is supplied.
+
+### Live vs backtest (`live_compare.py`, `compare_live_backtest`)
+
+Per-trade returns of both logs: Welch t-test (live − backtest), two-sample Kolmogorov–Smirnov test with the asymptotic p-value (Kolmogorov distribution, Stephens correction), win-rate ratio and profit-factor ratio (live / backtest), per-trade Sharpe of each with an iid bootstrap 95% percentile interval for live − backtest (B = 2000, seed 42), and the bootstrap probability that a backtest-like sample of n_live trades has mean return at or below the live mean: (1 + #{boot means ≤ live mean}) / (B + 1). Needs at least 5 trades in each log.
+
+### Prop-firm first payout and open-trade dip (`propfirm.py`)
+
+After a simulated pass, the path continues into the funded phase with its own drawdown rules, resampled with seed + 1. P(first payout) is the share of all simulations that pass and then reach first-payout eligibility within the funded horizon; a 95% Wilson interval is reported. `open_trade_dip_pct` (default 0) subtracts that percentage of the current balance from the balance only when the daily-loss and overall-loss limits are checked, approximating an adverse move while a trade is open. It does not change the closed balance and is not a position-size setting.
+
+| Preset funded phase | Start | Drawdown | Eligibility for first payout | Sources (checked 2026-12-31) |
+|---|---|---|---|---|
+| FTMO Account (2-Step) | account size | daily loss 5%, max loss 10% static | claim on the 14th day or later after the first trade (calendar days, converted to trading days with the log's average calendar days per trading day); profit at least $20 | https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/ , https://ftmo.com/en/trading-objectives/ |
+| Topstep Express Funded Account 50K, Standard path | $0 | MLL $2,000, EOD trailing, locks at $0 | 5 winning days of $150+ net P&L; minimum payout $125; first payout has no extra profit requirement | https://help.topstep.com/en/articles/8284233-topstep-payout-policy , https://help.topstep.com/en/articles/8284204-what-is-the-maximum-loss-limit |
+| Apex 50K EOD Performance Account | $50,000 | EOD trailing $2,000, stops at $50,100 | 5 trading days with ≥ $250 net profit each; no single day ≥ 50% of profit; balance ≥ $52,600 (profit ≥ $2,600) | https://apextraderfunding.com/help-center/additional-helpful-items/eod-payouts/ , https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-performance-accounts-pa/ , https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-drawdown-explained/ |
+
+Unverified: FTMO $20 is the minimum withdrawal for bank wire/card ($50 crypto), not a stated profit minimum; the FTMO 14 days are calendar days and the conversion to trading days is an approximation; Apex PA daily loss limit is tier based and the tier amounts were not confirmed, so it is not modelled; funded horizons of 60 trading days are simulation settings, not firm rules.
+
+### Verdict sentences for round 3 (`verdicts.py`)
+
+p < 0.05 is described as "statistically detectable" and p ≥ 0.05 as "not detectable". Sentences cover the halves comparison, the CUSUM alarm, the runs test with the losing-streak probability, and the live comparison when present. All describe past trades only.
+
 ## References
 
 - Bailey, D. H., & López de Prado, M. (2012). The Sharpe Ratio Efficient Frontier. *Journal of Risk*, 15(2).

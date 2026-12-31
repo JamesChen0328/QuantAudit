@@ -44,6 +44,8 @@ def ks_two_sample(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
     grid = np.concatenate([a, b])
     d = float(np.max(np.abs(np.searchsorted(a, grid, side="right") / len(a)
                            - np.searchsorted(b, grid, side="right") / len(b))))
+    if d <= 0.0:
+        return 0.0, 1.0
     n1, n2 = len(a), len(b)
     ne = n1 * n2 / (n1 + n2)
     lam = (math.sqrt(ne) + 0.12 + 0.11 / math.sqrt(ne)) * d

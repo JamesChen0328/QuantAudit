@@ -15,6 +15,12 @@ from .risk import compute_live_drift, run_monte_carlo, run_slippage_sweep
 from .propfirm import PROP_FIRM_PRESETS, simulate_prop_firm_days
 from .verdicts import plain_english_verdicts
 from .check_numbers import check_our_numbers
+from .stability import compute_stability
+from .significance import compute_significance
+from .runs import runs_test
+from .live_compare import compare_live_backtest
+from .spa import spa_test
+from .pbo import compute_pbo_cpcv
 
 
 def run_full_audit(
@@ -32,6 +38,8 @@ def run_full_audit(
     prop_n_sims: int = 10000,
     prop_seed: int = 42,
     contract_size_known: Optional[bool] = None,
+    strategy_versions=None,
+    open_trade_dip_pct: float = 0.0,
 ) -> dict:
     """Execute complete overfitting, Monte Carlo, slippage, and optional drift audit."""
     overfit = compute_overfitting_metrics(
@@ -82,15 +90,27 @@ def run_full_audit(
             key: simulate_prop_firm_days(
                 trades, starting_cash=starting_cash, preset=key,
                 n_sims=prop_n_sims, seed=prop_seed,
+                open_trade_dip_pct=open_trade_dip_pct,
             )
             for key in PROP_FIRM_PRESETS
         },
         "check_numbers": check_our_numbers(
             trades, starting_cash=starting_cash, n_trials=n_trials,
             trades_per_year=trades_per_year, trial_sharpe_variance=trial_sharpe_variance,
+            live_trades=live_trades,
+        ),
+        "stability": compute_stability(trades, starting_cash),
+        "significance": compute_significance(trades, starting_cash, trades_per_year=trades_per_year),
+        "runs_test": runs_test(trades),
+        "live_comparison": (
+            compare_live_backtest(trades, live_trades, starting_cash=starting_cash)
+            if live_trades else None
         ),
         "trades": [t.to_dict() for t in trades],
     }
+    if strategy_versions is not None:
+        audit["pbo"] = compute_pbo_cpcv(strategy_versions)
+        audit["spa"] = spa_test(strategy_versions)
     if contract_size_known is not None:
         audit["contract_size_known"] = bool(contract_size_known)
     audit["verdicts"] = plain_english_verdicts(audit)
