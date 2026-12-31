@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-18",
+  "starting_cash": 100000.0,
+  "regime_timeline": [
+    {
+      "sgt": "22:40",
+      "regime": "risk-off"
+    },
+    {
+      "sgt": "00:00",
+      "regime": "risk-on (intraday rally)"
+    },
+    {
+      "sgt": "01:30",
+      "regime": "risk-on (intraday rally)"
+    },
+    {
+      "sgt": "03:00",
+      "regime": "risk-on (intraday rally)"
+    }
+  ],
+  "trades": [
+    {
+      "symbol": "CRWV",
+      "entry_sgt": "22:40",
+      "entry": 54.15,
+      "exit": 54.1,
+      "qty": 230,
+      "exit_reason": "stale_day_exit",
+      "pl": -11.5,
+      "pct": -0.092
+    },
+    {
+      "symbol": "NBIS",
+      "entry_sgt": "22:40",
+      "entry": 105.7348,
+      "exit": 104.8125,
+      "qty": 117,
+      "exit_reason": "stale_day_exit",
+      "pl": -107.91,
+      "pct": -0.872
+    },
+    {
+      "symbol": "PLTR",
+      "entry_sgt": "00:00",
+      "entry": 204.95,
+      "exit": 204.655,
+      "qty": 73,
+      "exit_reason": "stale_day_exit",
+      "pl": -21.53,
+      "pct": -0.144
+    },
+    {
+      "symbol": "IBM",
+      "entry_sgt": "22:40",
+      "entry": 275.03,
+      "exit": 279.43,
+      "qty": 54,
+      "exit_reason": "profit_lock_stop",
+      "pl": 237.6,
+      "pct": 1.6
+    },
+    {
+      "symbol": "TSLA",
+      "entry_sgt": "01:30",
+      "entry": 391.68,
+      "exit": 389.2236,
+      "qty": 38,
+      "exit_reason": "stale_day_exit",
+      "pl": -93.34,
+      "pct": -0.627
+    },
+    {
+      "symbol": "TQQQ",
+      "entry_sgt": "01:30",
+      "entry": 53.56,
+      "exit": 53.625,
+      "qty": 281,
+      "exit_reason": "stale_day_exit",
+      "pl": 18.26,
+      "pct": 0.121
+    },
+    {
+      "symbol": "AMZN",
+      "entry_sgt": "01:30",
+      "entry": 266.035,
+      "exit": 266.42,
+      "qty": 36,
+      "exit_reason": "stale_day_exit",
+      "pl": 13.86,
+      "pct": 0.145
+    },
+    {
+      "symbol": "PLTR",
+      "entry_sgt": "03:00",
+      "entry": 203.905,
+      "exit": 203.72,
+      "qty": 73,
+      "exit_reason": "stale_day_exit",
+      "pl": -13.5,
+      "pct": -0.091
+    },
+    {
+      "symbol": "NBIS",
+      "entry_sgt": "03:00",
+      "entry": 106.2205,
+      "exit": 106.03,
+      "qty": 141,
+      "exit_reason": "stale_day_exit",
+      "pl": -26.86,
+      "pct": -0.179
+    },
+    {
+      "symbol": "IBM",
+      "entry_sgt": "03:00",
+      "entry": 278.44,
+      "exit": 279.655,
+      "qty": 35,
+      "exit_reason": "stale_day_exit",
+      "pl": 42.52,
+      "pct": 0.436
+    },
+    {
+      "symbol": "CRWV",
+      "entry_sgt": "03:00",
+      "entry": 55.06,
+      "exit": 55.47,
+      "qty": 272,
+      "exit_reason": "stale_day_exit",
+      "pl": 111.52,
+      "pct": 0.745
+    },
+    {
+      "symbol": "PANW",
+      "entry_sgt": "22:40",
+      "entry": 493.0,
+      "exit": 488.168,
+      "qty": 30,
+      "exit_reason": "eod_day_close",
+      "pl": -144.96,
+      "pct": -0.98
+    },
+    {
+      "symbol": "COHR",
+      "entry_sgt": "22:40",
+      "entry": 286.89,
+      "exit": 294.61,
+      "qty": 52,
+      "exit_reason": "eod_day_close",
+      "pl": 401.44,
+      "pct": 2.691
+    },
+    {
+      "symbol": "MRNA",
+      "entry_sgt": "00:00",
+      "entry": 239.355,
+      "exit": 240.8,
+      "qty": 62,
+      "exit_reason": "eod_day_close",
+      "pl": 89.59,
+      "pct": 0.604
+    },
+    {
+      "symbol": "TSLL",
+      "entry_sgt": "00:00",
+      "entry": 9.72,
+      "exit": 9.7363,
+      "qty": 73,
+      "exit_reason": "eod_day_close",
+      "pl": 1.19,
+      "pct": 0.168
+    }
+  ]
+}

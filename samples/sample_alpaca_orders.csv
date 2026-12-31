@@ -1,0 +1,7 @@
+symbol,side,filled_qty,filled_avg_price,filled_at,status,commission
+SPY,buy,25,585.20,2026-11-03T14:35:00Z,filled,0.00
+SPY,sell,25,590.40,2026-11-03T19:15:00Z,filled,0.00
+QQQ,sell,30,498.50,2026-11-04T15:00:00Z,filled,0.00
+QQQ,buy,30,501.10,2026-11-04T17:45:00Z,filled,0.00
+AMD,buy,80,152.00,2026-11-06T14:40:00Z,filled,0.00
+AMD,sell,80,156.25,2026-11-06T20:10:00Z,filled,0.00

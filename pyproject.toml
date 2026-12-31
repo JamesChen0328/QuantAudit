@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantaudit"
+version = "0.2.0"
+description = "Open-source statistical diagnostics engine for algorithmic backtest overfitting, prop-firm survival, slippage stress, and live-vs-backtest drift."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "James Chen Junming" }
+]
+keywords = [
+  "quantitative-finance",
+  "backtesting",
+  "overfitting",
+  "deflated-sharpe-ratio",
+  "monte-carlo",
+  "prop-firm",
+  "risk-diagnostics",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+  "numpy>=1.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/JamesChen0328/QuantAudit"
+Repository = "https://github.com/JamesChen0328/QuantAudit"
+Issues = "https://github.com/JamesChen0328/QuantAudit/issues"
+
+[project.scripts]
+quantaudit = "quantaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["quantaudit*"]

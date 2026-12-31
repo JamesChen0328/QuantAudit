@@ -1,0 +1,52 @@
+"""QuantAudit — Institutional Backtest Overfitting & Risk-Diagnostics Engine."""
+
+from .parsers import Trade, load_trades, load_replay_json
+from .overfitting import (
+    compute_overfitting_metrics,
+    probabilistic_sharpe_ratio,
+    expected_max_sharpe,
+    min_track_record_length,
+)
+from .pbo import compute_pbo_cpcv, compute_cpcv_stability
+from .risk import (
+    run_monte_carlo,
+    run_slippage_sweep,
+    compute_live_drift,
+    estimate_optimal_block_size,
+)
+from .practical import compute_practical_metrics
+from .regime import compute_regime_attribution
+from .report import run_full_audit, render_html_dashboard
+from .propfirm import PROP_FIRM_PRESETS, simulate_prop_firm_days
+from .verdicts import plain_english_verdicts
+from .check_numbers import check_our_numbers
+from .daily import compute_daily_ratios
+from .frequency import infer_periods_per_year
+from .moments import sample_moments
+
+__all__ = [
+    "Trade",
+    "load_trades",
+    "load_replay_json",
+    "compute_overfitting_metrics",
+    "compute_pbo_cpcv",
+    "compute_cpcv_stability",
+    "probabilistic_sharpe_ratio",
+    "expected_max_sharpe",
+    "min_track_record_length",
+    "run_monte_carlo",
+    "run_slippage_sweep",
+    "compute_live_drift",
+    "estimate_optimal_block_size",
+    "compute_regime_attribution",
+    "compute_practical_metrics",
+    "run_full_audit",
+    "render_html_dashboard",
+    "PROP_FIRM_PRESETS",
+    "simulate_prop_firm_days",
+    "plain_english_verdicts",
+    "check_our_numbers",
+    "compute_daily_ratios",
+    "infer_periods_per_year",
+    "sample_moments",
+]

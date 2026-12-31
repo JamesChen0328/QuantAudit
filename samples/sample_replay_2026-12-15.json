@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-15",
+  "starting_cash": 100000.0,
+  "regime_timeline": [
+    {
+      "sgt": "22:40",
+      "regime": "risk-off"
+    },
+    {
+      "sgt": "00:00",
+      "regime": "risk-off (bearish breakdown)"
+    },
+    {
+      "sgt": "03:00",
+      "regime": "risk-off (bearish breakdown)"
+    }
+  ],
+  "trades": [
+    {
+      "symbol": "SQQQ",
+      "entry_sgt": "22:40",
+      "entry": 48.29,
+      "exit": 48.89,
+      "qty": 309,
+      "exit_reason": "profit_lock_stop",
+      "pl": 185.4,
+      "pct": 1.242
+    },
+    {
+      "symbol": "NVDS",
+      "entry_sgt": "22:40",
+      "entry": 31.75,
+      "exit": 32.22,
+      "qty": 467,
+      "exit_reason": "profit_lock_stop",
+      "pl": 219.49,
+      "pct": 1.48
+    },
+    {
+      "symbol": "ORCL",
+      "entry_sgt": "22:40",
+      "entry": 108.2125,
+      "exit": 108.205,
+      "qty": 138,
+      "exit_reason": "stale_day_exit",
+      "pl": -1.03,
+      "pct": -0.007
+    },
+    {
+      "symbol": "NVDS",
+      "entry_sgt": "00:00",
+      "entry": 32.445,
+      "exit": 32.37,
+      "qty": 462,
+      "exit_reason": "stale_day_exit",
+      "pl": -34.65,
+      "pct": -0.231
+    },
+    {
+      "symbol": "SQQQ",
+      "entry_sgt": "00:00",
+      "entry": 49.52,
+      "exit": 49.205,
+      "qty": 303,
+      "exit_reason": "stale_day_exit",
+      "pl": -95.44,
+      "pct": -0.636
+    },
+    {
+      "symbol": "NVDS",
+      "entry_sgt": "03:00",
+      "entry": 32.69,
+      "exit": 32.74,
+      "qty": 461,
+      "exit_reason": "stale_day_exit",
+      "pl": 23.05,
+      "pct": 0.153
+    },
+    {
+      "symbol": "SQQQ",
+      "entry_sgt": "03:00",
+      "entry": 49.78,
+      "exit": 49.655,
+      "qty": 303,
+      "exit_reason": "stale_day_exit",
+      "pl": -37.88,
+      "pct": -0.251
+    },
+    {
+      "symbol": "SPXS",
+      "entry_sgt": "22:40",
+      "entry": 31.15,
+      "exit": 32.19,
+      "qty": 480,
+      "exit_reason": "eod_day_close",
+      "pl": 499.2,
+      "pct": 3.339
+    }
+  ]
+}

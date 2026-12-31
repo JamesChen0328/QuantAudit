@@ -1,0 +1,7 @@
+Time,Position,Symbol,Type,Direction,Volume,Price,Commission,Swap,Profit,Comment
+2026.11.03 08:15:00,5001,EURUSD,buy,in,1.00,1.0820,-3.50,0.00,0.00,entry
+2026.11.03 14:30:00,5001,EURUSD,sell,out,1.00,1.0865,-3.50,-1.10,450.00,tp
+2026.11.04 09:05:00,5002,XAUUSD,sell,in,0.50,2640.00,-2.00,0.00,0.00,entry
+2026.11.04 11:40:00,5002,XAUUSD,buy,out,0.50,2648.00,-2.00,0.00,-400.00,sl
+2026.11.05 13:20:00,5003,GBPUSD,buy,in,1.00,1.2910,-3.50,0.00,0.00,entry
+2026.11.05 17:55:00,5003,GBPUSD,sell,out,1.00,1.2952,-3.50,-0.80,420.00,tp

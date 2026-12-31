@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-21",
+  "starting_cash": 100000.0,
+  "regime_timeline": [
+    {
+      "sgt": "22:40",
+      "regime": "risk-off"
+    },
+    {
+      "sgt": "23:10",
+      "regime": "risk-off"
+    },
+    {
+      "sgt": "00:00",
+      "regime": "risk-off"
+    },
+    {
+      "sgt": "04:00",
+      "regime": "risk-off"
+    }
+  ],
+  "trades": [
+    {
+      "symbol": "SOXS",
+      "entry_sgt": "22:40",
+      "entry": 34.08,
+      "exit": 34.9,
+      "qty": 420,
+      "exit_reason": "profit_lock_stop",
+      "pl": 344.4,
+      "pct": 2.406
+    },
+    {
+      "symbol": "SPXS",
+      "entry_sgt": "23:10",
+      "entry": 27.12,
+      "exit": 26.9333,
+      "qty": 534,
+      "exit_reason": "stale_day_exit",
+      "pl": -99.7,
+      "pct": -0.688
+    },
+    {
+      "symbol": "NVDS",
+      "entry_sgt": "23:10",
+      "entry": 24.7101,
+      "exit": 24.89,
+      "qty": 545,
+      "exit_reason": "stale_day_exit",
+      "pl": 98.05,
+      "pct": 0.728
+    },
+    {
+      "symbol": "META",
+      "entry_sgt": "23:10",
+      "entry": 732.0,
+      "exit": 730.7843,
+      "qty": 17,
+      "exit_reason": "stale_day_exit",
+      "pl": -20.67,
+      "pct": -0.166
+    },
+    {
+      "symbol": "PANW",
+      "entry_sgt": "23:10",
+      "entry": 481.8338,
+      "exit": 484.76,
+      "qty": 20,
+      "exit_reason": "stale_day_exit",
+      "pl": 58.52,
+      "pct": 0.607
+    },
+    {
+      "symbol": "SOXS",
+      "entry_sgt": "00:00",
+      "entry": 34.485,
+      "exit": 34.46,
+      "qty": 384,
+      "exit_reason": "eod_day_close",
+      "pl": -9.6,
+      "pct": -0.072
+    },
+    {
+      "symbol": "MRNA",
+      "entry_sgt": "04:00",
+      "entry": 243.16,
+      "exit": 244.15,
+      "qty": 53,
+      "exit_reason": "eod_day_close",
+      "pl": 52.47,
+      "pct": 0.407
+    },
+    {
+      "symbol": "PLTR",
+      "entry_sgt": "04:00",
+      "entry": 207.76,
+      "exit": 207.91,
+      "qty": 72,
+      "exit_reason": "eod_day_close",
+      "pl": 10.8,
+      "pct": 0.072
+    }
+  ]
+}

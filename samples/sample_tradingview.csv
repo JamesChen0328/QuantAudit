@@ -1,0 +1,9 @@
+Trade #,Type,Signal,Date/Time,Price USD,Contracts,Profit USD,Profit %
+1,Entry long,Breakout Long,2026-11-03 09:35,582.40,20,,
+1,Exit long,TP1,2026-11-03 14:15,589.10,20,134.00,1.15%
+2,Entry short,VWAP Reject,2026-11-04 10:05,591.00,20,,
+2,Exit short,SL,2026-11-04 11:20,593.50,20,-50.00,-0.42%
+3,Entry long,Breakout Long,2026-11-06 09:40,586.00,25,,
+3,Exit long,Trail Stop,2026-11-06 15:45,594.80,25,220.00,1.50%
+4,Entry short,VWAP Reject,2026-11-09 10:15,596.20,20,,
+4,Exit short,TP1,2026-11-09 13:50,590.70,20,110.00,0.92%
