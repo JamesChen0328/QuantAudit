@@ -144,7 +144,7 @@ def build_some_evidence(n: int, dsr_pct: float, trials: int, deflated: Optional[
         "additional_trades_text": more,
         "text": (
             f"DSR is {float(dsr_pct):.2f}% assuming N={int(trials)} strategy versions tried, "
-            f"and the later trades met the requirements. {more}"
+            f"and the last 40% of trades held up. {more}"
         ),
     }
 
@@ -405,7 +405,7 @@ def _build_one_line_summary(
             note = f"A possible downward shift was flagged at trade {cusum.get('alarm_trade_index')}."
         return {
             "key": "low_overfit_risk",
-            "text": "Holds up so far: results look stronger than luck and held in later trades.",
+            "text": "Holds up so far: results look stronger than luck and the last 40% of trades held up.",
             "note": note,
         }
 
@@ -418,7 +418,7 @@ def _build_one_line_summary(
         return {
             "key": "some_evidence_more_trades",
             "text": (
-                f"{SOME_EVIDENCE}: results held in later trades "
+                f"{SOME_EVIDENCE}: the last 40% of trades held up "
                 f"(DSR {float(dsr_pct):.2f}%, {tier['dsr_trials_note']}). "
                 f"{tier['additional_trades_text']}"
             ),
@@ -439,7 +439,7 @@ def _build_one_line_summary(
         if tier_fallback and not _later_trades_ok(audit, config):
             return {
                 "key": "moderate_later_weaker",
-                "text": "Inconclusive: results weakened in later trades." + provisional_suffix,
+                "text": "Inconclusive: the last 40% of trades fell short of the earlier results." + provisional_suffix,
                 "note": "",
             }
         cv = ov.get("cpcv_stability") or {}
@@ -452,7 +452,7 @@ def _build_one_line_summary(
         if wf_chk.get("status") == "weakens":
             return {
                 "key": "moderate_later_weaker",
-                "text": "Inconclusive: results weakened in later trades." + provisional_suffix,
+                "text": "Inconclusive: the last 40% of trades fell short of the earlier results." + provisional_suffix,
                 "note": "",
             }
         if n < config.min_trades_full or (
@@ -659,7 +659,8 @@ def compute_evidence_breakdown(
             "threshold": f">= {config.min_wf_retention * 100:.0f}% (and later Sharpe > 0)",
             "detail": (
                 f"Per-trade Sharpe moved from {float(is_sr):.3f} (first {is_n} trades) to "
-                f"{float(oos_sr):.3f} (last {oos_n} trades), {ret_pct:.1f}% retention."
+                f"{float(oos_sr):.3f} (last {oos_n} trades), {ret_pct:.1f}% retention. "
+                "This 60/40 comparison checks fixed requirements, not statistical significance."
             ),
             "sub_metrics": {
                 "is_sharpe_per_trade": is_sr,
@@ -738,7 +739,7 @@ def compute_evidence_breakdown(
         weak = (not newer_pos) or down_alarm or det_drop
         plain = halves.get("plain_summary") or ""
         if down_alarm:
-            plain = (plain + f" CUSUM flagged a downward shift at trade {cusum.get('alarm_trade_index')}.").strip()
+            plain = (plain + f" A separate check flagged a possible decline around trade {cusum.get('alarm_trade_index')}.").strip()
         checks.append({
             "id": "stability_drift",
             "group": "Stability across halves & drift",
@@ -752,6 +753,9 @@ def compute_evidence_breakdown(
                 "newer_sharpe_per_trade": new_sr,
                 "sharpe_change_pct": halves.get("sharpe_change_pct"),
                 "welch_p_value": wp,
+                "change_test": halves.get("change_test"),
+                "change_p_value": halves.get("change_p_value"),
+                "change_detectable": halves.get("change_detectable", False),
                 "cusum_downward_alarm": down_alarm,
             },
         })

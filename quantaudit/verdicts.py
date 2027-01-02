@@ -297,6 +297,9 @@ def _stability_sentences(audit: dict) -> List[dict]:
         out.append({"section": "edge_decay", "level": _detect(p).replace(" ", "_"), "text": text,
                     "value": {"welch_p_value": p, "newer_half_above_zero": h.get("newer_half_above_zero"),
                               "sharpe_change_pct": h.get("sharpe_change_pct"),
+                              "change_test": h.get("change_test"),
+                              "change_p_value": h.get("change_p_value"),
+                              "change_detectable": h.get("change_detectable", False),
                               "plain_summary": h.get("plain_summary")}})
     c = st.get("cusum") or {}
     if c.get("status") == "OK":

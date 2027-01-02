@@ -511,7 +511,7 @@ function computeClientAudit(trades, cash, nTrials, targetPct, maxDDPct, dailyPct
         more = (approx === 1 ? "About 1 more trade is needed" : "About " + approx.toLocaleString("en-US") + " more trades are needed") + " to reach 95% DSR, if the observed results persist.";
       }}
     }}
-    tierText = "DSR is " + dsrVal.toFixed(2) + "% assuming N=" + Math.max(1, Math.trunc(nTrials)) + " strategy versions tried, and the later trades met the requirements. " + more;
+    tierText = "DSR is " + dsrVal.toFixed(2) + "% assuming N=" + Math.max(1, Math.trunc(nTrials)) + " strategy versions tried, and the last 40% of trades held up. " + more;
   }}
   else if (dsrVal >= 50) {{ verdict = "MODERATE / UNDER-SAMPLED"; vCls = "verdict-mid"; }}
 

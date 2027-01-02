@@ -396,6 +396,8 @@ Whenever return variance is zero (`std <= 1e-12`), `psr_pct` and `dsr_pct` are `
 6. `concentration` (top-trade removal and time-concentration permutation check)
 7. `cost_survival` (break-even slippage in bps per side)
 
+The walk-forward check uses the first 60% and last 40% of trades; the stability check compares older and newer halves by distinct dates. Their summary wording names the relevant split.
+
 The breakdown reports open coverage (`"based on X of 7 checks"`), counts of `supports` / `weakens` / `cannot_assess`, `what_would_change_state`, a `one_line_summary` generated directly from the evidence state (using `"Inconclusive"` for mixed evidence), and `verdict_confidence` grounded in `validation/verdict_validation_results.json`.
 
 ### Default verdict rules (adopted 2027-01-02)
@@ -433,6 +435,6 @@ For each benchmark, it reports `mintrl_trades`, `trades_needed`, and estimated `
 
 ### Additional plain-English diagnostics
 
-- **Stability (`stability.py`):** `halves` includes `sharpe_change_pct` and `plain_summary` (e.g. `"Per-trade Sharpe in the newer half was about 70% lower (0.303 to 0.092)."`), omitting the percentage whenever the older half's Sharpe is `<= 0`.
+- **Stability (`stability.py`):** `halves` retains `sharpe_change_pct` as data and adds `change_test`, `change_p_value` and `change_detectable`, using the existing two-sided Welch test comparing mean per-trade returns in the older and newer halves. When p < 0.05, `plain_summary` states the detected change, omitting the percentage whenever the older half's Sharpe is <= 0. When p >= 0.05 or the test is undefined, a Sharpe change of at least 30% in absolute value from a positive older Sharpe is described with the caveat `but the difference could be chance.` (for example `Newer half about 70% weaker, but the difference could be chance.`). If the older Sharpe is <= 0 and both Sharpe values are defined and differ by at least 0.1, the headline lists both values with the same caveat and no percentage. Otherwise it is exactly `No clear change between the older and newer halves.` A non-detectable difference does not show that the halves are stable. The one-line summary separately names the 60/40 walk-forward check, which applies fixed requirements rather than a significance test. See `docs/stability_headline_spec.md`.
 - **Profit concentration on losing logs (`robustness.py`):** When `net_pnl <= 0`, `smallest_k_best_removed_net_le_zero` returns `status = "NO_NET_PROFIT"` and `headline = "No net profit to remove"`.
 - **Prop-firm unresolved share (`verdicts.py`):** Prop-firm verdict `value` objects expose `unresolved_pct` alongside pass and fail probabilities.

@@ -132,9 +132,9 @@ class TestEvidenceBreakdownAndApprovedFixes(unittest.TestCase):
         tr, cash = load_trades(ROOT / "samples" / "overfit_scalper_120.csv")
         a = run_full_audit(tr, starting_cash=cash, n_paths=200, prop_n_sims=100)
         h = a["stability"]["halves"]
-        self.assertIsNotNone(h["sharpe_change_pct"])
-        self.assertIn("lower", h["plain_summary"])
-        self.assertIn("%", h["plain_summary"])
+        self.assertEqual(h["sharpe_change_pct"], -69.5)
+        self.assertFalse(h["change_detectable"])
+        self.assertEqual(h["plain_summary"], "Newer half about 70% weaker, but the difference could be chance.")
 
         # Losing log: older Sharpe <= 0 must omit percentage
         tr_loss = _make_trades([-100.0 - (i % 5) * 20.0 for i in range(40)])

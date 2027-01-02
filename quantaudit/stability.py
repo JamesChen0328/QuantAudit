@@ -42,6 +42,14 @@ def _sharpe(r: np.ndarray) -> Optional[float]:
 def _na(reason: str, **extra) -> dict:
     return {"status": "NA", "reason": reason, **extra}
 
+CHANGE_TEST = "Welch two-sided t-test"
+CHANGE_ALPHA = 0.05
+NO_CLEAR_CHANGE = "No clear change between the older and newer halves."
+
+
+def _na_halves(reason: str) -> dict:
+    return _na(reason, change_test=CHANGE_TEST, change_p_value=None, change_detectable=False)
+
 
 def split_halves_by_date(trades) -> Optional[tuple]:
     """Split chronologically so that whole dates stay together.
@@ -87,7 +95,7 @@ def compute_stability(trades, starting_cash: float = 100000.0,
     sp = split_halves_by_date(trades)
     if sp is None:
         reason = "Edge-decay halves need parseable dates and at least 2 distinct trade dates."
-        return {"status": "NA", "reason": reason, "halves": _na(reason), "cusum": _na(reason)}
+        return {"status": "NA", "reason": reason, "halves": _na_halves(reason), "cusum": _na(reason)}
     order, split, dates = sp
     rets_all = per_trade_returns(trades, starting_cash)
     pnls_all = np.array([float(t.pnl) if t.pnl is not None and math.isfinite(float(t.pnl)) else 0.0 for t in trades])
@@ -97,7 +105,7 @@ def compute_stability(trades, starting_cash: float = 100000.0,
     if len(old) < MIN_HALF_TRADES or len(new) < MIN_HALF_TRADES:
         reason = (f"Each half needs at least {MIN_HALF_TRADES} trades; halves have "
                   f"{len(old)} and {len(new)}.")
-        halves = _na(reason)
+        halves = _na_halves(reason)
     else:
         w = welch_t_test(new, old)
         halves = {
@@ -150,6 +158,40 @@ def compute_stability(trades, starting_cash: float = 100000.0,
             halves["welch_t"] = w["t"]
             halves["welch_df"] = w["df"]
             halves["welch_p_value"] = w["p_value"]
+        p_change = w.get("p_value") if w["status"] == "OK" else None
+        if p_change is not None and not math.isfinite(float(p_change)):
+            p_change = None
+        detectable = bool(p_change is not None and float(p_change) < CHANGE_ALPHA)
+        halves["change_test"] = CHANGE_TEST
+        halves["change_p_value"] = None if p_change is None else float(p_change)
+        halves["change_detectable"] = detectable
+        if not detectable:
+            halves["plain_summary"] = NO_CLEAR_CHANGE
+            if old_sr is not None and new_sr is not None:
+                pct = halves["sharpe_change_pct"]
+                if old_sr > 1e-9 and pct is not None and abs(pct) >= 30.0:
+                    direction = "weaker" if pct < 0.0 else "stronger"
+                    halves["plain_summary"] = (
+                        f"Newer half about {abs(chg_pct):.0f}% {direction}, "
+                        "but the difference could be chance."
+                    )
+                elif old_sr <= 1e-9 and abs(new_sr - old_sr) >= 0.1 - 1e-12:
+                    halves["plain_summary"] = (
+                        f"Per-trade Sharpe was {old_sr:.3f} in the older half and {new_sr:.3f} in the newer half, "
+                        "but the difference could be chance."
+                    )
+        else:
+            mean_up = float(w["mean_diff"]) > 0.0
+            same_direction = (
+                old_sr is not None and new_sr is not None
+                and ((mean_up and new_sr > old_sr) or (not mean_up and new_sr < old_sr))
+            )
+            if not same_direction:
+                direction = "higher" if mean_up else "lower"
+                halves["plain_summary"] = (
+                    f"Average return per trade was {direction} in the newer half, "
+                    "and the difference is statistically detectable."
+                )
 
     mu = float(np.mean(old))
     sd = float(np.std(old, ddof=1)) if len(old) > 1 else 0.0

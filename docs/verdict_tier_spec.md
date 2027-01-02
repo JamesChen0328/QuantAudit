@@ -66,19 +66,19 @@ The estimate uses `sample_sufficiency.vs_deflated`, holding the observed Sharpe,
 - Missing or invalid estimate (`unavailable`): **`An estimate of the additional trades needed is unavailable; more trades are needed to reassess these results.`**
 - Zero remaining trades but DSR still below 95% due to rounding (`already_reached`): **`These results are close to 95% DSR; add more trades and reassess.`**
 
-`text`: **`DSR is {D:.2f}% assuming N={N} strategy versions tried, and the later trades met the requirements. {additional_trades_text}`**
+`text`: **`DSR is {D:.2f}% assuming N={N} strategy versions tried, and the last 40% of trades held up. {additional_trades_text}`**
 
 ## One-line summary
 
 `audit.one_line_summary` equals `evidence.one_line_summary`. For the new tier with positive net P&L:
 
 - `key`: `some_evidence_more_trades`
-- `text`: **`Some evidence, more trades needed: results held in later trades (DSR {D:.2f}%, assuming N={N} strategy versions tried). {additional_trades_text}`**
+- `text`: **`Some evidence, more trades needed: the last 40% of trades held up (DSR {D:.2f}%, assuming N={N} strategy versions tried). {additional_trades_text}`**
 - `note`: empty, or `A possible downward shift was flagged at trade {index}.` if CUSUM flags a downward shift.
 
 Existing loss and break-even summaries retain their priority: `These trades lost money overall.` (`net_loss`) and `These trades broke even overall.` (`breakeven`). Display `evidence.some_evidence.text` as the accompanying detail in those cases.
 
-If DSR is >= 80% but later trades fail the requirements, the verdict is `MODERATE / UNDER-SAMPLED` and the positive-P&L summary remains `Inconclusive: results weakened in later trades.` (`moderate_later_weaker`) when the walk-forward check weakens the evidence. Other moderate summaries also begin with `Inconclusive`.
+If DSR is >= 80% but later trades fail the requirements, the verdict is `MODERATE / UNDER-SAMPLED` and the positive-P&L summary remains `Inconclusive: the last 40% of trades fell short of the earlier results.` (`moderate_later_weaker`) when the walk-forward check weakens the evidence. Other moderate summaries also begin with `Inconclusive`.
 
 ## Evidence breakdown and plain-English DSR
 
@@ -148,7 +148,7 @@ Synthetic data only. Load with `starting_cash=100000.0` and use the default verd
 | `overfitting.cpcv_stability.prob_oos_negative_pct` | 0 |
 | Evidence supports / weakens / cannot assess | 6 / 1 / 0 |
 | `evidence.verdict_confidence.level` | `low` |
-| `one_line_summary.text` | Some evidence, more trades needed: results held in later trades (DSR 88.49%, assuming N=20 strategy versions tried). About 110 more trades are needed to reach 95% DSR, if the observed results persist. |
+| `one_line_summary.text` | Some evidence, more trades needed: the last 40% of trades held up (DSR 88.49%, assuming N=20 strategy versions tried). About 110 more trades are needed to reach 95% DSR, if the observed results persist. |
 
 `evidence.some_evidence` (identical to `overfitting.some_evidence`):
 
@@ -164,6 +164,6 @@ Synthetic data only. Load with `starting_cash=100000.0` and use the default verd
   "additional_trades_approx": 110,
   "estimate_status": "available",
   "additional_trades_text": "About 110 more trades are needed to reach 95% DSR, if the observed results persist.",
-  "text": "DSR is 88.49% assuming N=20 strategy versions tried, and the later trades met the requirements. About 110 more trades are needed to reach 95% DSR, if the observed results persist."
+  "text": "DSR is 88.49% assuming N=20 strategy versions tried, and the last 40% of trades held up. About 110 more trades are needed to reach 95% DSR, if the observed results persist."
 }
 ```

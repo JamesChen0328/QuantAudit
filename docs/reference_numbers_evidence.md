@@ -12,7 +12,7 @@ The following behaviors are now **enabled by default** across `run_full_audit()`
 | Trade minimums (`5–9` trades) | Returned `INSUFFICIENT DATA` with numeric PSR/DSR | `report_status="DESCRIPTIVE_ONLY"`, `verdict="INSUFFICIENT DATA"`, `psr_pct=None`, `dsr_pct=None` | Any 5–9 trade log |
 | Trade minimums (`10–29` trades) | Normal verdict | `report_status="PROVISIONAL"`, normal verdict (PSR/DSR computed if `std > 1e-12`, flagged provisional) | Any 10–29 trade log |
 | Zero return variance (`std <= 1e-12`) | Could produce `0.0` or degenerate PSR/DSR | `psr_pct=None`, `dsr_pct=None` | Constant-return / all-zero logs |
-| Stability halves (`stability.halves`) | Raw older/newer Sharpe only | Adds `sharpe_change_pct` and `plain_summary` (omits percentage when older Sharpe `<= 0`) | `overfit_scalper_120.csv`: `-69.5%`, `"Per-trade Sharpe in the newer half was about 70% lower (0.303 to 0.092)."` |
+| Stability halves (`stability.halves`) | Raw older/newer Sharpe only | Adds `sharpe_change_pct` and `plain_summary` (omits percentage when older Sharpe `<= 0`) | `overfit_scalper_120.csv`: `-69.5%`, `"Newer half about 70% weaker, but the difference could be chance."` |
 | Profit concentration on losing logs | `k: null` with generic note | `status="NO_NET_PROFIT"`, `headline="No net profit to remove"` (winning logs get `status="BROKEN"` or `"ABOVE_ZERO"` with plain headline) | Losing trade logs; `overfit_scalper_120.csv` -> `"Gone after removing best 12 trades"` |
 | One-line summary | Not generated from evidence breakdown | `audit["one_line_summary"]` and `evidence["one_line_summary"]` generated directly from the 7-check evidence breakdown (uses `"Inconclusive"`, never `"Unproven"`) | All logs |
 | Assumed trials beside DSR | Only numeric `n_trials_assumed` | Adds `overfitting["dsr_trials_note"] = "assuming N=<k> strategy versions tried"` and surfaces it in `evidence` and `verdicts` | All logs |
@@ -74,10 +74,10 @@ In the 70 real-data strategies from the validation study, five changed from lega
 - **`report_status`:** `"FULL"`
 - **`overfitting.verdict` (default / historical 95% study config):** `"LOW OVERFIT RISK"` / `"LOW OVERFIT RISK"`
 - **`dsr_pct` / `psr_pct`:** `99.98` / `100.0` (`dsr_trials_note`: `"assuming N=20 strategy versions tried"`)
-- **`one_line_summary`:** `"Holds up so far: results look stronger than luck and held in later trades."`
+- **`one_line_summary`:** `"Holds up so far: results look stronger than luck and the last 40% of trades held up."`
 - **`evidence`:** `"based on 7 of 7 checks"` (`supports: 7, weakens: 0, cannot_assess: 0`)
 - **`verdict_confidence`:** `level="moderate"`, `simulated_noise_fp_rate_pct=1.0`, `simulated_detection_sr020_pct=8.0`, `simulated_noise_some_evidence_rate_pct=4.4`, `simulated_detection_some_evidence_sr020_pct=17.0`
-- **`stability.halves`:** `sharpe_change_pct=-24.3`, `plain_summary="Per-trade Sharpe in the newer half was about 24% lower (0.479 to 0.362)."`
+- **`stability.halves`:** `sharpe_change_pct=-24.3`, `plain_summary="No clear change between the older and newer halves."`
 - **`robustness.smallest_k_best_removed_net_le_zero`:** `status="ABOVE_ZERO"`, `headline="Still above zero after removing best 36 trades (20%)"`
 - **`time_concentration`:** `flagged=false`; `best_3_months`: `58.11%` (baseline median `51.21%`, p95 `59.50%`, `p=0.0909`, `unusual=false`); `best_quarter` (`2026-Q1`): `44.39%` (baseline median `41.34%`, p95 `51.06%`, `p=0.2717`, `unusual=false`)
 - **`sample_sufficiency`:** `vs_zero`: `mintrl_trades=17` (`sufficient=true`); `vs_deflated` (`benchmark_sharpe=0.1521`): `mintrl_trades=39` (`sufficient=true`)
@@ -91,10 +91,10 @@ In the 70 real-data strategies from the validation study, five changed from lega
 - **`report_status`:** `"FULL"`
 - **`overfitting.verdict` (default / historical 95% study config):** `"MODERATE / UNDER-SAMPLED"` / `"MODERATE / UNDER-SAMPLED"`
 - **`dsr_pct` / `psr_pct`:** `59.25` / `98.04`
-- **`one_line_summary`:** `"Inconclusive: results weakened in later trades."`
+- **`one_line_summary`:** `"Inconclusive: the last 40% of trades fell short of the earlier results."`
 - **`evidence`:** `"based on 7 of 7 checks"` (`supports: 4, weakens: 3, cannot_assess: 0`)
 - **`verdict_confidence`:** `level="moderate"`, `simulated_noise_fp_rate_pct=1.0`, `simulated_detection_sr020_pct=8.0`, `simulated_noise_some_evidence_rate_pct=4.4`, `simulated_detection_some_evidence_sr020_pct=17.0`
-- **`stability.halves`:** `sharpe_change_pct=-69.5`, `plain_summary="Per-trade Sharpe in the newer half was about 70% lower (0.303 to 0.092)."`
+- **`stability.halves`:** `sharpe_change_pct=-69.5`, `plain_summary="Newer half about 70% weaker, but the difference could be chance."`
 - **`robustness.smallest_k_best_removed_net_le_zero`:** `status="BROKEN"`, `k=12` (`10.0%`), `headline="Gone after removing best 12 trades"`
 - **`time_concentration`:** `flagged=false`; `best_3_months`: `86.00%` (baseline median `90.61%`, `p=0.6344`, `unusual=false`); `best_quarter` (`2026-Q1`): `75.67%` (baseline median `66.74%`, `p=0.2907`, `unusual=false`)
 - **`sample_sufficiency`:** `vs_zero`: `mintrl_trades=77` (`sufficient=true`); `vs_deflated` (`benchmark_sharpe=0.1735`): `mintrl_trades=5885` (`sufficient=false`, `trades_needed=5765`, `years_needed=22.36`)
@@ -135,3 +135,7 @@ In the 70 real-data strategies from the validation study, five changed from lega
 2. **Standalone multi-version endpoint:** Call `compute_multi_version_analysis(returns_matrix)` only when the user uploads a `T x k` matrix with `k >= 2`. Never display PBO for a single strategy log (`k < 2` returns `status="NA"`).
 3. **Null-aware rendering:** `overfitting.dsr_pct` and `overfitting.psr_pct` are now `null` when `n < 10` or return variance is zero — display `"n/a"` alongside `overfitting.dsr_trials_note`.
 4. **Legacy and study configurations:** The 95% rule and intermediate tier are the default. To restore the previous 80% rules, pass `verdict_config=LEGACY_VERDICT_CONFIG` to `run_full_audit()`. `PROPOSED_VERDICT_CONFIG` reproduces the study's 95% rules without the intermediate tier. See `docs/verdict_tier_spec.md`.
+
+## 4. Stability headline update
+
+The stability headline uses the existing two-sided Welch test on per-trade returns. When p >= 0.05 or the test is undefined, larger observed differences are described with the caveat "but the difference could be chance."; smaller differences use "No clear change between the older and newer halves." This supersedes the earlier stability wording in section 1 and the summaries in section 1.2. Current values for every sample are in `docs/stability_headline_spec.md`. Detectable wording, verdicts and `sharpe_change_pct` are unchanged.
