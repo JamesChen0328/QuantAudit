@@ -5333,6 +5333,743 @@
         }
       ],
       "notes": "2-Step Standard is the classic plan in Atmos's comparison. There is no consistency rule. Each phase requires three days with at least 0.5% profit per day."
+    },
+    "traderscale_speedy_100k": {
+      "key": "traderscale_speedy_100k",
+      "firm": "Traderscale",
+      "program": "Speedy 1-Step",
+      "market": "cfd",
+      "label": "Traderscale Speedy 1-Step 100K",
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "initial",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "intraday",
+      "trailing_lock_level": 100000,
+      "breach_check": "intraday",
+      "min_trading_days": 1,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Traderscale Speedy Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "initial",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "intraday",
+        "trailing_lock_level": 100000,
+        "breach_check": "intraday",
+        "min_profit": 250,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 10,
+        "min_calendar_days_after_first_trade": 30,
+        "consistency": {
+          "type": "best_day_share_of_profit",
+          "cap": 0.4,
+          "strict": true
+        },
+        "max_days": 60,
+        "withdrawal": {
+          "retain": 0,
+          "minimum": 250
+        },
+        "source_urls": [
+          "https://help.traderscale.com/en/articles/16827454-speedy-rules-at-a-glance/",
+          "https://help.traderscale.com/en/articles/16827514-speedy-payout-terms/",
+          "https://help.traderscale.com/en/articles/16827493-speedy-profit-target-trading-days/",
+          "https://help.traderscale.com/en/articles/16827504-speedy-consistency-rule/",
+          "https://help.traderscale.com/en/articles/16827472-speedy-drawdown/"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "The funded account has the same daily loss limit of $4,000. Its $8,000 trailing loss floor follows the highest account value and stops rising at $100,000. Before each payout, at least ten trading days are required, and the best day must be less than 40% of profit. The first payout is available 30 days after receiving the funded account. Later payouts are available every 14 days after approval of the previous payout. A withdrawal requires at least $250 of account profit. There is no maximum payout. The standard profit split is 80%."
+      },
+      "challenge_fee": {
+        "amount": 716,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.traderscale.com/challenges/",
+        "checked_date": "2027-01-02",
+        "notes": "This is the price for Speedy 100K on the challenges page. Other Speedy prices are $86 for 5K, $146 for 10K, $356 for 25K, $476 for 50K, $1,196 for 200K and $2,296 for 400K."
+      },
+      "source_url": "https://help.traderscale.com/en/articles/16827454-speedy-rules-at-a-glance/",
+      "source_urls": [
+        "https://help.traderscale.com/en/articles/16827454-speedy-rules-at-a-glance/",
+        "https://help.traderscale.com/en/articles/16827472-speedy-drawdown/",
+        "https://help.traderscale.com/en/articles/16827493-speedy-profit-target-trading-days/",
+        "https://www.traderscale.com/challenges/"
+      ],
+      "history": [],
+      "unverified": [
+        "Each phase stops after 60 trading days. This is a simulation limit, not a deadline set by the firm.",
+        "The 30-day wait before the first payout starts when the funded account is received. The simulation counts from the first funded trade."
+      ],
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "checked_date": "2027-01-02",
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The daily loss limit is a fixed $4,000, or 4% of the account's initial balance. At 21:00 UTC, the firm subtracts this amount from the higher of the balance or the account value including open positions. The simulation measures daily loss from the day's starting balance.",
+          "source_url": "https://help.traderscale.com/en/articles/16827472-speedy-drawdown/",
+          "source_urls": [
+            "https://help.traderscale.com/en/articles/16827472-speedy-drawdown/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The firm's trailing loss floor follows the highest account value, including gains on open trades. The simulation uses balances after closed trades. Gains during open trades are not included.",
+          "source_url": "https://help.traderscale.com/en/articles/16827472-speedy-drawdown/",
+          "source_urls": [
+            "https://help.traderscale.com/en/articles/16827472-speedy-drawdown/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The minimum withdrawal requires $250 of account profit before the profit split. With the standard 80% split, the trader would receive $200 from $250. The simulation does not calculate profit splits or later payouts.",
+          "source_url": "https://help.traderscale.com/en/articles/16827514-speedy-payout-terms/",
+          "source_urls": [
+            "https://help.traderscale.com/en/articles/16827514-speedy-payout-terms/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The simulation does not include the ten-day inactivity rule, the requirement to use a stop loss, the two-minute minimum trade duration, the 4% maximum risk per asset or payout reviews for prohibited trading styles.",
+          "source_url": "https://help.traderscale.com/en/articles/16827493-speedy-profit-target-trading-days/",
+          "source_urls": [
+            "https://help.traderscale.com/en/articles/16827493-speedy-profit-target-trading-days/",
+            "https://help.traderscale.com/en/articles/16827454-speedy-rules-at-a-glance/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Paid add-ons that raise the profit split to 90% or shorten the first payout wait to 14 days are not included.",
+          "source_url": "https://help.traderscale.com/en/articles/16827514-speedy-payout-terms/",
+          "source_urls": [
+            "https://help.traderscale.com/en/articles/16827514-speedy-payout-terms/"
+          ]
+        }
+      ],
+      "notes": "Traderscale marks Speedy 1-Step 100K as the most popular on its challenges page. The single evaluation phase requires 10% profit and at least one trading day. The evaluation has no consistency rule and no time limit."
+    },
+    "hyrotrader_one_step_100k": {
+      "history": [],
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "checked_date": "2027-01-02",
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "key": "hyrotrader_one_step_100k",
+      "firm": "HyroTrader",
+      "program": "One-Step",
+      "market": "crypto",
+      "label": "HyroTrader One-Step 100K",
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "initial",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "consistency": {
+        "type": "best_day_vs_target",
+        "cap": 0.4
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "funded": {
+        "label": "HyroTrader One-Step Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "initial",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 31.25,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "retain": 0,
+          "minimum": 31.25
+        },
+        "source_urls": [
+          "https://www.hyrotrader.com/trading-rules/",
+          "https://www.hyrotrader.com/faq/hyrotrader-account/",
+          "https://www.hyrotrader.com/faq/orders-billing-taxes/"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "The funded account keeps the fixed daily loss limit of $4,000 and the fixed maximum loss of $8,000. There is no consistency rule on the funded account. The first payout is available once the trader's share of profit reaches $25. The trader's share starts at 80% and can rise to 90%. Payouts are made in USDT or USDC."
+      },
+      "challenge_fee": {
+        "amount": 749,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.hyrotrader.com/",
+        "checked_date": "2027-01-02",
+        "notes": "This is the One-Step 100K price on the homepage. The refundable fee is returned with the first payout. Other One-Step prices are $69 for 5K, $129 for 10K, $299 for 25K, $499 for 50K and $1,299 for 200K."
+      },
+      "source_url": "https://www.hyrotrader.com/trading-rules/",
+      "source_urls": [
+        "https://www.hyrotrader.com/trading-rules/",
+        "https://www.hyrotrader.com/faq/rules/",
+        "https://www.hyrotrader.com/",
+        "https://www.hyrotrader.com/faq/hyrotrader-account/",
+        "https://www.hyrotrader.com/faq/orders-billing-taxes/"
+      ],
+      "unverified": [
+        "Each phase stops after 60 trading days. This is a simulation limit, not a deadline set by the firm.",
+        "HyroTrader counts a UTC day as a trading day only if it has at least one qualifying closed trade. The simulation counts any day with a closed trade."
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Crypto trades around the clock, and positions may be held overnight and over weekends. The daily loss limit resets at 00:00 UTC every day, including weekends. The simulation groups closed trades by the date recorded in the uploaded log. It keeps Saturdays and Sundays, but does not convert time zones or apply the firm's reset time. Days without closed trades are not simulated.",
+          "source_url": "https://www.hyrotrader.com/faq/getting-started/",
+          "source_urls": [
+            "https://www.hyrotrader.com/faq/getting-started/",
+            "https://www.hyrotrader.com/trading-rules/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The daily loss limit is a fixed $4,000, or 4% of the initial balance. The firm measures it from the account value including open positions at 00:00 UTC. The simulation measures it from the day's starting balance.",
+          "source_url": "https://www.hyrotrader.com/faq/rules/",
+          "source_urls": [
+            "https://www.hyrotrader.com/faq/rules/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The trader must receive at least $25 after the profit split. At the standard 80% split, the simulation requires $31.25 of account profit.",
+          "source_url": "https://www.hyrotrader.com/faq/orders-billing-taxes/",
+          "source_urls": [
+            "https://www.hyrotrader.com/faq/orders-billing-taxes/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The simulation does not include limits on low-cap coins or the closure of accounts after 30 days of inactivity. It also does not include the bans on increasing trade size after losses or holding opposing positions across accounts.",
+          "source_url": "https://www.hyrotrader.com/trading-rules/",
+          "source_urls": [
+            "https://www.hyrotrader.com/trading-rules/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "HyroTrader counts each day's profit only up to 40% of the profit target. The simulation instead raises the required profit when the best day reaches or exceeds that amount. Even a day at exactly 40% can raise the simulated target.",
+          "source_url": "https://www.hyrotrader.com/trading-rules/",
+          "source_urls": [
+            "https://www.hyrotrader.com/trading-rules/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The simulation only checks whether a first payout can be requested. It does not calculate the amount paid to the trader or simulate later payouts.",
+          "source_url": "https://www.hyrotrader.com/faq/orders-billing-taxes/",
+          "source_urls": [
+            "https://www.hyrotrader.com/faq/orders-billing-taxes/"
+          ]
+        }
+      ],
+      "notes": "HyroTrader offers crypto perpetual contracts. Its homepage marks One-Step as the most popular. The single evaluation phase requires 10% profit and at least three trading days, with no deadline. Each evaluation day counts for no more than 40% of the profit target."
+    },
+    "breakout_1step_classic_100k": {
+      "history": [],
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "checked_date": "2027-01-02",
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "key": "breakout_1step_classic_100k",
+      "firm": "Breakout",
+      "program": "1-Step Classic",
+      "market": "crypto",
+      "label": "Breakout 1-Step Classic 100K",
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 3000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 6000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "funded": {
+        "label": "Breakout 1-Step Classic Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 3000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 6000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 62.5,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "retain": 0,
+          "minimum": 62.5
+        },
+        "source_urls": [
+          "https://intercom.help/breakoutprop/en/articles/11647189-what-is-the-maximum-daily-loss-in-a-funded-account",
+          "https://intercom.help/breakoutprop/en/articles/11647194-how-is-the-maximum-drawdown-limit-calculated-for-1-step-classic-funded-accounts",
+          "https://intercom.help/breakoutprop/en/articles/11647230-what-is-the-minimum-payout-amount",
+          "https://intercom.help/breakoutprop/en/articles/11647224-when-can-i-request-a-payout-from-my-funded-account"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "The funded account keeps the 3% daily loss limit and the fixed 6% maximum loss. Payouts can be requested on demand on any day, including weekends, when no positions are open. The trader must receive at least $50 after the profit split. The standard split is 80%, or 90% with an upgrade at checkout."
+      },
+      "challenge_fee": {
+        "amount": 800,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.breakoutprop.com/pricing/",
+        "checked_date": "2027-01-02",
+        "notes": "This is the price for 1-Step Classic 100K. Other Classic prices are $45 for 5K, $85 for 10K, $215 for 25K and $400 for 50K. Classic does not offer a 200K account. Pro 100K costs $545, and Turbo 100K costs $330."
+      },
+      "source_url": "https://intercom.help/breakoutprop/en/articles/11644076-what-is-the-maximum-drawdown-limit-in-a-1-step-classic-breakout-evaluation",
+      "source_urls": [
+        "https://intercom.help/breakoutprop/en/articles/11643732-what-types-of-breakout-evaluations-can-i-purchase",
+        "https://intercom.help/breakoutprop/en/articles/11644066-what-is-the-maximum-daily-loss-limit-in-the-breakout-evaluation",
+        "https://intercom.help/breakoutprop/en/articles/11644076-what-is-the-maximum-drawdown-limit-in-a-1-step-classic-breakout-evaluation",
+        "https://intercom.help/breakoutprop/en/articles/11643842-how-much-time-do-i-have-to-pass-the-breakout-evaluation",
+        "https://www.breakoutprop.com/pricing/",
+        "https://intercom.help/breakoutprop/en/articles/11647189-what-is-the-maximum-daily-loss-in-a-funded-account",
+        "https://intercom.help/breakoutprop/en/articles/11647194-how-is-the-maximum-drawdown-limit-calculated-for-1-step-classic-funded-accounts",
+        "https://intercom.help/breakoutprop/en/articles/11647230-what-is-the-minimum-payout-amount",
+        "https://intercom.help/breakoutprop/en/articles/11647224-when-can-i-request-a-payout-from-my-funded-account"
+      ],
+      "unverified": [
+        "Each phase stops after 60 trading days. This is a simulation limit, not a deadline set by the firm."
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Crypto trades around the clock, and positions may be held over weekends. The daily loss limit resets at 00:30 UTC every day, including weekends. The simulation groups closed trades by the date recorded in the uploaded log. It keeps Saturdays and Sundays, but does not convert time zones or apply the firm's reset time. Days without closed trades are not simulated.",
+          "source_url": "https://intercom.help/breakoutprop/en/articles/11644146-what-hours-can-i-trade-during-a-breakout-evaluation",
+          "source_urls": [
+            "https://intercom.help/breakoutprop/en/articles/11644146-what-hours-can-i-trade-during-a-breakout-evaluation",
+            "https://intercom.help/breakoutprop/en/articles/11644093-can-i-hold-positions-over-the-weekend-during-the-breakout-evaluation"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The daily loss limit is 3% of the balance at 00:30 UTC, excluding gains and losses on open positions. The simulation uses the day's starting balance.",
+          "source_url": "https://intercom.help/breakoutprop/en/articles/11644066-what-is-the-maximum-daily-loss-limit-in-the-breakout-evaluation",
+          "source_urls": [
+            "https://intercom.help/breakoutprop/en/articles/11644066-what-is-the-maximum-daily-loss-limit-in-the-breakout-evaluation"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The trader must receive at least $50 after the profit split. At the standard 80% split, the simulation requires $62.50 of account profit.",
+          "source_url": "https://intercom.help/breakoutprop/en/articles/11647230-what-is-the-minimum-payout-amount",
+          "source_urls": [
+            "https://intercom.help/breakoutprop/en/articles/11647230-what-is-the-minimum-payout-amount"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The simulation only checks whether a first payout can be requested. It does not calculate the amount paid to the trader or simulate later payouts.",
+          "source_url": "https://intercom.help/breakoutprop/en/articles/11647230-what-is-the-minimum-payout-amount",
+          "source_urls": [
+            "https://intercom.help/breakoutprop/en/articles/11647230-what-is-the-minimum-payout-amount"
+          ]
+        }
+      ],
+      "notes": "Breakout is a crypto firm owned by Kraken. Only Breakout is included because Kraken Prop is part of the same company. 1-Step Classic 100K is the largest Classic account. The firm does not mark a particular option as the most popular. The profit target is 10%. There are no minimum trading days, no time limit and no consistency rule."
+    },
+    "daytraders_static_50k": {
+      "history": [],
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "checked_date": "2027-01-02",
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "key": "daytraders_static_50k",
+      "firm": "DayTraders",
+      "program": "Static Evaluation",
+      "market": "futures",
+      "label": "DayTraders Static 50K",
+      "account_size": 50000,
+      "profit_target": 3750,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 1000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 2,
+      "min_profitable_days": 2,
+      "profitable_day_min": 200,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.5
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "funded": {
+        "label": "DayTraders Static Pro 50K",
+        "start_balance": 50000,
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 1000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 2600,
+        "min_profitable_days": 8,
+        "profitable_day_min": 200,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": {
+          "type": "best_day_share_of_profit",
+          "cap": 0.3
+        },
+        "max_days": 60,
+        "withdrawal": {
+          "retain": 2000,
+          "minimum": 500,
+          "max_amount": 2000
+        },
+        "source_urls": [
+          "https://daytraders.com/help/articles/17684716-static-pro-account",
+          "https://daytraders.com/help/articles/17684719-static-payouts",
+          "https://daytraders.com/help/articles/17684722-static-consistency",
+          "https://daytraders.com/help/articles/17704097-qualifying-days-qdays"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "Static Pro keeps the fixed loss floor at $49,000 and has no daily loss limit. A payout requires eight qualifying days since activation or the previous payout. Each day needs at least $200 of profit, and the best day can be at most 30% of the cycle's profit. A payout request must be between $500 and $2,000, in steps of $50. The balance must be at least $52,600 before requesting a payout and at least $52,000 afterwards. The trader receives 100% of the paid profit."
+      },
+      "challenge_fee": {
+        "amount": 60,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://daytraders.com/",
+        "checked_date": "2027-01-02",
+        "notes": "This is the one-time fee for one 50K Static account on ArcTrader. A separate $5 activation fee is due after passing. Other Static accounts on ArcTrader cost $50 for 25K and $95 for 150K."
+      },
+      "source_url": "https://daytraders.com/help/articles/17684709-static-evaluation",
+      "source_urls": [
+        "https://daytraders.com/help/articles/17684709-static-evaluation",
+        "https://daytraders.com/help/articles/17684724-static-drawdown",
+        "https://daytraders.com/",
+        "https://daytraders.com/help/articles/17684716-static-pro-account",
+        "https://daytraders.com/help/articles/17684719-static-payouts",
+        "https://daytraders.com/help/articles/17684722-static-consistency",
+        "https://daytraders.com/help/articles/17704097-qualifying-days-qdays"
+      ],
+      "unverified": [
+        "Each phase stops after 60 trading days. This is a simulation limit, not a deadline set by the firm.",
+        "A qualifying day needs at least $200 of profit and must end within the consistency limit. The simulation counts qualifying days by profit only, and applies the consistency limit separately to the whole phase or payout check.",
+        "The eight qualifying days between payouts are simulated as days with at least $200 of profit each."
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The simulation requires a balance of at least $52,600 before requesting a payout. It checks that a minimum withdrawal leaves at least $52,000 in the account. It does not enforce the requirement that withdrawal requests increase in steps of $50.",
+          "source_url": "https://daytraders.com/help/articles/17684719-static-payouts",
+          "source_urls": [
+            "https://daytraders.com/help/articles/17684719-static-payouts"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The simulation does not include contract limits, the requirement to activate within ten days, the $5 activation fee or the firm's decision to move an account to live trading. On ArcTrader, positions close at 4:55 PM ET each day.",
+          "source_url": "https://daytraders.com/help/articles/17704089-trading-hours-holidays-and-overnight-positions",
+          "source_urls": [
+            "https://daytraders.com/help/articles/17704089-trading-hours-holidays-and-overnight-positions",
+            "https://daytraders.com/help/articles/17684709-static-evaluation"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The simulation only checks whether a first payout can be requested. It does not calculate the amount paid to the trader or simulate later payouts.",
+          "source_url": "https://daytraders.com/help/articles/17684716-static-pro-account",
+          "source_urls": [
+            "https://daytraders.com/help/articles/17684716-static-pro-account"
+          ]
+        }
+      ],
+      "notes": "The homepage plan builder marks the 50K Static account as popular. The profit target is $3,750, and the loss floor is fixed at $49,000. There is no daily loss limit. The evaluation requires two qualifying days, and the best day is limited to 50%."
+    },
+    "vest_evaluation_100k_10pct_6pct": {
+      "history": [],
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "checked_date": "2027-01-02",
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "key": "vest_evaluation_100k_10pct_6pct",
+      "firm": "Vest Markets",
+      "program": "Evaluation (Customizer)",
+      "market": "crypto",
+      "label": "Vest Capital Evaluation 100K, 10% target, 6% drawdown, 80% split",
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 6000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "funded": {
+        "label": "Vest Capital Funded 100K, 6% drawdown",
+        "start_balance": 100000,
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 6000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 1.25,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "retain": 0,
+          "minimum": 1.25
+        },
+        "source_urls": [
+          "https://docs.vestmarkets.com/vest-capital/loss-limits",
+          "https://docs.vestmarkets.com/vest-capital/claiming-profit",
+          "https://docs.vestmarkets.com/vest-capital/overview"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "The funded account keeps the same loss limits. The maximum loss is a fixed 6%, and Customizer accounts have no mandatory daily loss limit. Payouts can be requested on demand and usually arrive within 24 hours. The trader must receive at least $1. The profit split for this account is 80%."
+      },
+      "challenge_fee": {
+        "amount": 1790,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://docs.vestmarkets.com/vest-capital/account-tiers",
+        "checked_date": "2027-01-02",
+        "notes": "This is the standard price listed for the $100,000 account with a 10% target, 6% maximum loss and 80% profit split. It comes from the example table updated on 23 November 2026. Vest says its live pricing page shows the current price. Other $100,000 examples cost $1,110 for a 20% target, 6% maximum loss and 70% split, or $5,200 for a 5% target, 8% maximum loss and 95% split."
+      },
+      "source_url": "https://docs.vestmarkets.com/vest-capital/account-tiers",
+      "source_urls": [
+        "https://docs.vestmarkets.com/vest-capital/account-tiers",
+        "https://docs.vestmarkets.com/vest-capital/overview",
+        "https://docs.vestmarkets.com/vest-capital/loss-limits",
+        "https://docs.vestmarkets.com/vest-capital/claiming-profit"
+      ],
+      "unverified": [
+        "Each phase stops after 60 trading days. This is a simulation limit, not a deadline set by the firm.",
+        "The documentation does not list minimum trading days or a consistency rule, so the simulation applies neither."
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Crypto trades around the clock. Other markets follow their usual weekend schedule. The simulation treats all uploaded trades in the same way. It groups closed trades by the date recorded in the log, including weekends, without converting time zones. Days without closed trades are not simulated. No daily reset time was stated for this account, which has no mandatory daily loss limit.",
+          "source_url": "https://docs.vestmarkets.com/vest-capital/overview",
+          "source_urls": [
+            "https://docs.vestmarkets.com/vest-capital/overview"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Traders can set optional personal daily limits. Reaching one does not fail the account. These optional limits are not included. Accounts can be customized, but this simulation covers only one published example.",
+          "source_url": "https://docs.vestmarkets.com/vest-capital/loss-limits",
+          "source_urls": [
+            "https://docs.vestmarkets.com/vest-capital/loss-limits"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The trader must receive at least $1. At the 80% profit split, the simulation requires $1.25 of account profit.",
+          "source_url": "https://docs.vestmarkets.com/vest-capital/claiming-profit",
+          "source_urls": [
+            "https://docs.vestmarkets.com/vest-capital/claiming-profit"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The simulation only checks whether a first payout can be requested. It does not calculate the amount paid to the trader or simulate later payouts.",
+          "source_url": "https://docs.vestmarkets.com/vest-capital/claiming-profit",
+          "source_urls": [
+            "https://docs.vestmarkets.com/vest-capital/claiming-profit"
+          ]
+        }
+      ],
+      "notes": "Vest Markets offers perpetual contracts. It does not name a main plan, so this uses the middle example published in its documentation. There is no mandatory daily loss limit and no time limit."
+    },
+    "propr_classic_1step_100k": {
+      "history": [],
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "checked_date": "2027-01-02",
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "key": "propr_classic_1step_100k",
+      "firm": "Propr",
+      "program": "Classic 1-Step",
+      "market": "crypto",
+      "label": "Propr Classic 1-Step 100K",
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 3000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 6000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "funded": {
+        "label": "Propr Classic 1-Step Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 3000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 6000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 0,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "retain": 0,
+          "minimum": 20
+        },
+        "source_urls": [
+          "https://www.propr.xyz/rules"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "The funded account keeps the 3% daily loss limit and the fixed 6% maximum loss. Payouts can be requested on demand without a waiting period. The minimum payout is $20. Each payout withdraws all profit above the starting balance, and the trader receives 80%."
+      },
+      "challenge_fee": {
+        "amount": 800,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.propr.xyz/rules",
+        "checked_date": "2027-01-02",
+        "notes": "This is the Classic 1-Step 100K fee in the rulebook. Other Classic 1-Step accounts cost $48 for 5K and $420 for 50K. Turbo 1-Step 100K costs $360."
+      },
+      "source_url": "https://www.propr.xyz/rules",
+      "source_urls": [
+        "https://www.propr.xyz/rules"
+      ],
+      "unverified": [
+        "Each phase stops after 60 trading days. This is a simulation limit, not a deadline set by the firm."
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Crypto markets trade around the clock, and positions may be held over weekends. The daily loss limit resets at 00:00 UTC every day, including weekends. The simulation groups closed trades by the date recorded in the uploaded log. It keeps Saturdays and Sundays, but does not convert time zones or apply the firm's reset time. Days without closed trades are not simulated.",
+          "source_url": "https://www.propr.xyz/rules",
+          "source_urls": [
+            "https://www.propr.xyz/rules"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The daily loss limit is 3% of the balance at 00:00 UTC. The firm checks losses using the account value including open positions. The simulation uses the day's starting balance and checks losses after closed trades, unless an allowance for open-trade losses is set.",
+          "source_url": "https://www.propr.xyz/rules",
+          "source_urls": [
+            "https://www.propr.xyz/rules"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Each payout withdraws all profit and returns the balance to the starting amount. Partial withdrawals are not allowed. The simulation only checks whether the first payout can be requested.",
+          "source_url": "https://www.propr.xyz/rules",
+          "source_urls": [
+            "https://www.propr.xyz/rules"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The simulation only checks whether a first payout can be requested. It does not calculate the amount paid to the trader or simulate later payouts.",
+          "source_url": "https://www.propr.xyz/rules",
+          "source_urls": [
+            "https://www.propr.xyz/rules"
+          ]
+        }
+      ],
+      "notes": "Propr offers perpetual contracts recorded on a blockchain. Classic 1-Step 100K is its main one-step plan. The firm does not mark a particular option as the most popular. The profit target is 10%. There are no minimum trading days and no time limit."
     }
   }
 }

@@ -620,9 +620,11 @@
         },
         "market": {
           "type": "string",
+          "description": "Market traded by the program. Use crypto for cryptocurrency and crypto perpetual contracts, including firms that also offer other perpetual contracts.",
           "enum": [
             "futures",
-            "cfd"
+            "cfd",
+            "crypto"
           ]
         },
         "label": {

@@ -3,7 +3,10 @@ import unittest
 from pathlib import Path
 
 from quantaudit import load_trades, simulate_prop_firm_days
-from quantaudit.import_presets import REPUTATION_RE
+import copy
+from types import SimpleNamespace
+from quantaudit.import_presets import REPUTATION_RE, validate_preset
+from quantaudit.propfirm import _days_with_trades
 
 ROOT = Path(__file__).resolve().parent.parent
 NEW = [
@@ -15,6 +18,12 @@ NEW = [
     "atlas_funded_2step_100k",
     "funded_trader_markets_2step_plus_100k",
     "atmos_funded_2step_standard_100k",
+    "traderscale_speedy_100k",
+    "hyrotrader_one_step_100k",
+    "breakout_1step_classic_100k",
+    "daytraders_static_50k",
+    "vest_evaluation_100k_10pct_6pct",
+    "propr_classic_1step_100k",
 ]
 UPDATED = ["rzr_funded_enhanced_2step_100k"]
 
@@ -66,6 +75,90 @@ class TestPresetsV9(unittest.TestCase):
             self.assertFalse(self.presets[key]["payout_available"])
         for key in ("rzr_funded_enhanced_2step_100k", "funded_family_one_velocity_100k"):
             self.assertTrue(self.presets[key]["payout_available"])
+
+    def test_traderscale_official_limits(self):
+        p = self.presets["traderscale_speedy_100k"]
+        for rules in (p, p["funded"]):
+            self.assertEqual(rules["max_daily_loss"], 4000)
+            self.assertEqual(rules["daily_loss_basis"], "initial")
+            self.assertEqual(rules["max_overall_loss"], 8000)
+            self.assertEqual(rules["drawdown_mode"], "trailing")
+            self.assertEqual(rules["trailing_lock_level"], 100000)
+        f = p["funded"]
+        self.assertEqual(f["min_profit"], 250)
+        self.assertEqual(f["withdrawal"]["minimum"], 250)
+        self.assertEqual(f["min_trading_days"], 10)
+        self.assertEqual(f["min_calendar_days_after_first_trade"], 30)
+        self.assertEqual(f["consistency"], {"type": "best_day_share_of_profit", "cap": 0.4, "strict": True})
+
+    def test_batch_five_markets_and_validation(self):
+        crypto = {
+            "hyrotrader_one_step_100k",
+            "breakout_1step_classic_100k",
+            "vest_evaluation_100k_10pct_6pct",
+            "propr_classic_1step_100k",
+        }
+        for key in crypto:
+            self.assertEqual(self.presets[key]["market"], "crypto")
+            self.assertTrue(any(
+                "date recorded" in e["text"] and "weekends" in e["text"]
+                for e in self.presets[key]["not_modelled"]
+            ))
+        self.assertEqual(self.presets["daytraders_static_50k"]["market"], "futures")
+        schema = json.loads((ROOT / "docs/prop_presets.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$defs"]["preset"]["properties"]["market"]["enum"], ["futures", "cfd", "crypto"])
+        fmt = (ROOT / "docs/prop_presets_format.md").read_text(encoding="utf-8")
+        identity = next(line for line in fmt.splitlines() if line.startswith("- **Identity**:"))
+        self.assertIn('"crypto"', identity)
+        for market in ("futures", "cfd", "crypto"):
+            key = "hyrotrader_one_step_100k"
+            p = copy.deepcopy(self.presets[key])
+            p["market"] = market
+            self.assertEqual(validate_preset(key, p), [])
+        key = "hyrotrader_one_step_100k"
+        p = copy.deepcopy(self.presets[key])
+        p["market"] = "unknown"
+        self.assertTrue(any("market must be" in e for e in validate_preset(key, p)))
+        for key, reset in (
+            ("hyrotrader_one_step_100k", "00:00 UTC"),
+            ("breakout_1step_classic_100k", "00:30 UTC"),
+            ("propr_classic_1step_100k", "00:00 UTC"),
+        ):
+            self.assertTrue(any(reset in e["text"] for e in self.presets[key]["not_modelled"]))
+
+    def test_batch_five_daily_loss_and_payout_thresholds(self):
+        expected = {
+            "hyrotrader_one_step_100k": (4000, "initial", 31.25),
+            "breakout_1step_classic_100k": (3000, "day_start", 62.50),
+            "vest_evaluation_100k_10pct_6pct": (None, None, 1.25),
+            "propr_classic_1step_100k": (3000, "day_start", 20),
+        }
+        for key, (loss, basis, minimum) in expected.items():
+            p = self.presets[key]
+            for rules in (p, p["funded"]):
+                self.assertEqual(rules.get("max_daily_loss"), loss)
+                self.assertEqual(rules.get("daily_loss_basis"), basis)
+            self.assertEqual(p["funded"]["withdrawal"]["minimum"], minimum)
+        daytraders = self.presets["daytraders_static_50k"]
+        self.assertEqual(daytraders["account_size"], 50000)
+        self.assertIsNone(daytraders["max_daily_loss"])
+        self.assertEqual(daytraders["funded"]["min_profit"], 2600)
+        self.assertEqual(daytraders["funded"]["withdrawal"], {"retain": 2000, "minimum": 500, "max_amount": 2000})
+
+    def test_crypto_days_include_weekends_using_recorded_dates(self):
+        trades = [
+            SimpleNamespace(timestamp="2027-01-02T00:15:00+08:00", pnl=100),
+            SimpleNamespace(timestamp="2027-01-02T12:00:00+08:00", pnl=50),
+            SimpleNamespace(timestamp="2027-01-03T12:00:00+08:00", pnl=-20),
+        ]
+        days, undated = _days_with_trades(trades)
+        self.assertEqual(days, [[100.0, 50.0], [-20.0]])
+        self.assertEqual(undated, 0)
+        for key in ("hyrotrader_one_step_100k", "breakout_1step_classic_100k",
+                    "vest_evaluation_100k_10pct_6pct", "propr_classic_1step_100k"):
+            result = simulate_prop_firm_days(trades, preset=key, starting_cash=100000, n_sims=100, seed=42)
+            self.assertNotIn("error", result)
+            self.assertEqual(result["rules"]["account_size"], 100000)
 
     def test_new_preset_reference_numbers(self):
         doc = (ROOT / "docs/reference_numbers_v9.md").read_text(encoding="utf-8")

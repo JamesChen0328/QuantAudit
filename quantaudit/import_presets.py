@@ -240,8 +240,8 @@ def validate_preset(key: str, preset: dict) -> List[str]:
     for sf in ("firm", "program", "label"):
         if not isinstance(preset[sf], str) or not preset[sf].strip():
             errs.append(f"{key}: '{sf}' must be a non-empty string")
-    if preset["market"] not in ("futures", "cfd"):
-        errs.append(f"{key}: market must be 'futures' or 'cfd'")
+    if preset["market"] not in ("futures", "cfd", "crypto"):
+        errs.append(f"{key}: market must be 'futures', 'cfd' or 'crypto'")
 
     status = preset.get("status", "active")
     if status not in ALLOWED_STATUS:
