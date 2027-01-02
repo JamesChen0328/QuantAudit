@@ -49,6 +49,22 @@ def active_prop_presets() -> List[str]:
     return [k for k, v in PROP_FIRM_PRESETS.items() if v.get("status", "active") != "retired"]
 
 
+def get_prop_preset_fees(preset: str) -> dict:
+    """Return a copy of the recorded fee data without converting currencies."""
+    import copy
+
+    if preset not in PROP_FIRM_PRESETS:
+        raise ValueError(f"Unknown preset '{preset}'.")
+    rules = PROP_FIRM_PRESETS[preset]
+    return {
+        "challenge_fee": copy.deepcopy(rules.get("challenge_fee")),
+        "reset_fee": copy.deepcopy(rules.get("reset_fee")),
+        "activation_fee": copy.deepcopy(rules.get("activation_fee")),
+        "activation_timing": rules.get("activation_timing", "all_evaluation_phases"),
+        "free_retry": copy.deepcopy(rules.get("free_retry")),
+    }
+
+
 def _copy_not_modelled(rules: dict) -> List[dict]:
     return [dict(e, source_urls=list(e.get("source_urls", []))) for e in (rules.get("not_modelled") or [])]
 

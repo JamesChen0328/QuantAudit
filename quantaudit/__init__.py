@@ -36,7 +36,9 @@ from .multi_version import compute_multi_version_analysis
 from .cost_scenarios import COST_SCENARIOS, compute_cost_scenarios, compute_all_cost_scenarios
 from .evidence import (
     DEFAULT_VERDICT_CONFIG,
+    LEGACY_VERDICT_CONFIG,
     PROPOSED_VERDICT_CONFIG,
+    SOME_EVIDENCE,
     VerdictConfig,
     classify_report_status,
     compute_evidence_breakdown,
@@ -84,6 +86,8 @@ __all__ = [
     "compute_cost_scenarios",
     "compute_all_cost_scenarios",
     "DEFAULT_VERDICT_CONFIG",
+    "LEGACY_VERDICT_CONFIG",
+    "SOME_EVIDENCE",
     "PROPOSED_VERDICT_CONFIG",
     "VerdictConfig",
     "classify_report_status",

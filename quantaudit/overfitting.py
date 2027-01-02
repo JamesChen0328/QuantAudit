@@ -17,7 +17,8 @@ from typing import List, Optional
 import numpy as np
 
 from .daily import compute_daily_ratios
-from .evidence import DEFAULT_VERDICT_CONFIG, VerdictConfig, classify_report_status
+from .evidence import DEFAULT_VERDICT_CONFIG, SOME_EVIDENCE, VerdictConfig, build_some_evidence, classify_report_status
+from dataclasses import asdict
 from .frequency import infer_periods_per_year
 from .moments import skew_kurtosis as _shared_skew_kurtosis
 from .parsers import Trade
@@ -105,6 +106,21 @@ def min_track_record_length(
     z_alpha = _norm_ppf(1.0 - alpha)
     moment_factor = max(1.0 - skew * sr + ((kurt - 1.0) / 4.0) * (sr ** 2), 1e-9)
     return 1.0 + moment_factor * ((z_alpha / (sr - sr_benchmark)) ** 2)
+
+
+def _tier_details(verdict, n, dsr, trials, sr, benchmark, skew, kurt):
+    if verdict != SOME_EVIDENCE:
+        return None
+    raw = min_track_record_length(sr, benchmark, skew, kurt, alpha=0.05)
+    finite = math.isfinite(raw)
+    return build_some_evidence(
+        n, round(dsr * 100.0, 2), trials,
+        {
+            "benchmark_sharpe": round(float(benchmark), 4),
+            "mintrl_trades": int(math.ceil(raw)) if finite else None,
+            "is_infinite": not finite,
+        },
+    )
 
 
 def compute_overfitting_metrics(
@@ -218,6 +234,9 @@ def compute_overfitting_metrics(
         verdict = "INSUFFICIENT DATA"
     elif dsr >= cfg.dsr_low_risk and n >= cfg.min_trades_full and wf_ok and oos_ok and cpcv_ok:
         verdict = "LOW OVERFIT RISK"
+    elif (cfg.dsr_some_evidence is not None and dsr >= cfg.dsr_some_evidence
+          and n >= cfg.min_trades_full and wf_ok and oos_ok and cpcv_ok):
+        verdict = SOME_EVIDENCE
     elif dsr >= cfg.dsr_moderate:
         verdict = "MODERATE / UNDER-SAMPLED"
     else:
@@ -292,5 +311,15 @@ def compute_overfitting_metrics(
         },
         "cpcv_stability": cpcv,
         "verdict": verdict,
+        "some_evidence": _tier_details(
+            verdict, n, dsr, n_trials_eff, sr_per_trade, sr0_deflated, skew, kurt
+        ),
         "equity_curve": [round(float(x), 2) for x in full_eq.tolist()],
+        **(
+            {
+                "verdict_rules": asdict(cfg),
+                "later_trades_meet_requirements": bool(wf_ok and oos_ok),
+            }
+            if cfg.dsr_some_evidence is not None else {}
+        ),
     }

@@ -140,6 +140,7 @@ def run_full_audit(
         audit["contract_size_known"] = bool(contract_size_known)
     evidence = compute_evidence_breakdown(audit, config=cfg)
     audit["evidence"] = evidence
+    overfit["some_evidence"] = evidence["some_evidence"]
     audit["report_status"] = evidence["report_status"]
     audit["one_line_summary"] = evidence["one_line_summary"]
     audit["verdicts"] = plain_english_verdicts(audit)
@@ -492,14 +493,32 @@ function computeClientAudit(trades, cash, nTrials, targetPct, maxDDPct, dailyPct
     return {{ bps, cost: netPnl - sum, net: sum, retPct: (sum / cash)*100, srAnn: s > 1e-12 ? (m/s)*Math.sqrt(252) : 0 }};
   }});
 
-  let verdict = "HIGH OVERFIT RISK", vCls = "verdict-high";
-  if (dsrVal >= 80 && n >= 30 && (wfRet >= 0.5 || n < 15)) {{ verdict = "LOW OVERFIT RISK"; vCls = "verdict-low"; }}
+  let verdict = "HIGH OVERFIT RISK", vCls = "verdict-high", tierText = "";
+  const laterOk = isSr > 0 && oosSr > 0 && wfRet >= 0.5;
+  if (dsrVal >= 95 && n >= 30 && laterOk && sd > 1e-12) {{ verdict = "LOW OVERFIT RISK"; vCls = "verdict-low"; }}
+  else if (dsrVal >= 80 && dsrVal < 95 && n >= 30 && laterOk && sd > 1e-12) {{
+    verdict = "Some evidence, more trades needed"; vCls = "verdict-mid";
+    let more;
+    if (sr <= sr0 + 1e-9) {{
+      more = "The current results do not allow a finite estimate of how many more trades are needed.";
+    }} else {{
+      const need = Math.max(Math.ceil(1 + Math.max(1 - skew*sr + ((kurt-1)/4)*sr*sr, 1e-9) * ((1.6448536 / (sr-sr0)) ** 2)) - n, 0);
+      if (need === 0) more = "These results are close to 95% DSR; add more trades and reassess.";
+      else if (need > 1000) more = "The current results suggest that a very large number of additional trades (more than 1,000) would be needed.";
+      else {{
+        const step = need < 10 ? 1 : (need < 100 ? 5 : 10);
+        const approx = Math.floor(need / step + 0.5) * step;
+        more = (approx === 1 ? "About 1 more trade is needed" : "About " + approx.toLocaleString("en-US") + " more trades are needed") + " to reach 95% DSR, if the observed results persist.";
+      }}
+    }}
+    tierText = "DSR is " + dsrVal.toFixed(2) + "% assuming N=" + Math.max(1, Math.trunc(nTrials)) + " strategy versions tried, and the later trades met the requirements. " + more;
+  }}
   else if (dsrVal >= 50) {{ verdict = "MODERATE / UNDER-SAMPLED"; vCls = "verdict-mid"; }}
 
   return {{
     n, netPnl, retPct: (netPnl/cash)*100, winRate: (wins.length/Math.max(n,1))*100,
     pf, maxDD, accountDepleted, sr, srAnn, skew, kurt, psrVal, dsrVal, sr0, minTrl,
-    isSr, oosSr, wfRet, verdict, vCls,
+    isSr, oosSr, wfRet, verdict, vCls, tierText,
     passProb: (passed/nPaths)*100, failDDProb: (failDD/nPaths)*100, failDailyProb: (failDaily/nPaths)*100,
     ddMed: pct(dds, 0.5), dd95: pct(dds, 0.95), dd99: pct(dds, 0.99),
     pts, fan, beBps, slipRows
@@ -544,7 +563,7 @@ function render() {{
   const r = computeClientAudit(ds.trades, cash, nTrials, targetPct, maxDDPct, dailyPct);
 
   document.getElementById("kpiRow").innerHTML = `
-    <div class="kpi"><div class="lbl">Overfit Verdict</div><div class="val ${{r.vCls}}" style="font-size:16px;padding-top:4px;">${{r.verdict}}</div><div class="sub">${{r.n}} trades &middot; N=${{nTrials}} trials</div></div>
+    <div class="kpi"><div class="lbl">Overfit Verdict</div><div class="val ${{r.vCls}}" style="font-size:16px;padding-top:4px;">${{r.verdict}}</div><div class="sub">${{r.n}} trades &middot; N=${{nTrials}} trials</div>${{r.tierText ? '<div class="sub">' + r.tierText + '</div>' : ''}}</div>
     <div class="kpi"><div class="lbl">Deflated Sharpe (DSR)</div><div class="val">${{r.dsrVal.toFixed(1)}}%</div><div class="sub">PSR: ${{r.psrVal.toFixed(1)}}% &middot; Ann. SR ${{r.srAnn.toFixed(2)}}</div></div>
     <div class="kpi"><div class="lbl">Prop-Firm Pass Odds</div><div class="val" style="color:${{r.passProb>=50?'#22c55e':'#f59e0b'}}">${{r.passProb.toFixed(1)}}%</div><div class="sub">Fail DD: ${{r.failDDProb.toFixed(1)}}% &middot; Daily: ${{r.failDailyProb.toFixed(1)}}%</div></div>
     <div class="kpi"><div class="lbl">95th Pct Max Drawdown</div><div class="val">-${{r.dd95.toFixed(2)}}%</div><div class="sub">Median: -${{r.ddMed.toFixed(2)}}% &middot; 99th: -${{r.dd99.toFixed(2)}}%</div></div>

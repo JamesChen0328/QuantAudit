@@ -398,7 +398,18 @@ Whenever return variance is zero (`std <= 1e-12`), `psr_pct` and `dsr_pct` are `
 
 The breakdown reports open coverage (`"based on X of 7 checks"`), counts of `supports` / `weakens` / `cannot_assess`, `what_would_change_state`, a `one_line_summary` generated directly from the evidence state (using `"Inconclusive"` for mixed evidence), and `verdict_confidence` grounded in `validation/verdict_validation_results.json`.
 
-`DEFAULT_VERDICT_CONFIG` (80% DSR / 50% WF retention) is active by default. `PROPOSED_VERDICT_CONFIG` (95% DSR / 50% WF retention + positive OOS Sharpe) is available behind the `verdict_config` parameter, off by default pending review of `docs/validation_study.md`.
+### Default verdict rules (adopted 2027-01-02)
+
+`DEFAULT_VERDICT_CONFIG` (`default_95_80`) is active by default. After applying the trade-count and unavailable-DSR rules:
+- `LOW OVERFIT RISK`: at least 30 trades, DSR >= 95%, and the later-trade and split requirements below.
+- `Some evidence, more trades needed`: at least 30 trades, 80% <= DSR < 95%, and the same later-trade and split requirements.
+- Otherwise `MODERATE / UNDER-SAMPLED` if DSR >= 50%, and `HIGH OVERFIT RISK` if DSR < 50%.
+
+Later-trade and split requirements: the first 60% and last 40% of trades both have positive per-trade Sharpe, later/earlier Sharpe >= 50%, and CPCV negative-split share <= 25% (or CPCV is unavailable). Failing these requirements places a log with DSR >= 50% in `MODERATE / UNDER-SAMPLED`.
+
+The intermediate tier reports the approximate additional trades to reach MinTRL at 95% against the deflated benchmark, `sample_sufficiency.vs_deflated`, alongside the assumed number of strategy versions. Infinite estimates and estimates above 1,000 additional trades use fallback wording. Its return-significance check is `weakens` relative to the top 95% threshold, and its verdict confidence level is `low`. The overall verdict, evidence breakdown and one-line summary use the same classification.
+
+`LEGACY_VERDICT_CONFIG` (`current_80_50`) retains the previous default: top verdict at DSR >= 80%, without the additional positive-OOS requirement and without the intermediate tier. `PROPOSED_VERDICT_CONFIG` (`proposed_90_95`) retains the 95% three-category rules evaluated in the study. Pass either option as `verdict_config`. Exact keys and wording are in `docs/verdict_tier_spec.md`; study results are in `docs/validation_study.md`.
 
 ### Sample sufficiency — MinTRL (`sample_sufficiency.py`)
 

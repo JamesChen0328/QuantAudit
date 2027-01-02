@@ -78,7 +78,7 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
             value = {"n_trades": n, "min_trl_trades": int(mintrl), "more_trades_needed": more}
         out.append({"section": "data_sufficiency", "level": "insufficient", "text": text, "value": value})
 
-    # Luck test (DSR), respecting optional proposed_90_95 config switch (defaults off -> 80/50)
+    # Luck test (DSR), respecting the active verdict configuration
     dsr = ov.get("dsr_pct")
     trials = ov.get("n_trials_assumed", 20)
     ev = audit.get("evidence") or {}
@@ -139,8 +139,23 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
                     f"These results are consistent with luck. A random strategy tried {trials} times could "
                     f"plausibly produce them (DSR {x}%)."
                 )
+        luck_value = {"dsr_pct": dsr, "n_trials": trials}
+        tier = ev.get("some_evidence")
+        if tier:
+            level = "moderate"
+            text = f"{tier['label']}. {tier['text']}"
+            luck_value["some_evidence"] = dict(tier)
+        elif 80.0 <= dsr < 95.0 and (
+            ev.get("config_name") == "default_95_80"
+            or (ov.get("verdict_rules") or {}).get("dsr_some_evidence") is not None
+        ):
+            level = "moderate"
+            text = (
+                f"Inconclusive: some evidence beyond luck after allowing for {trials} "
+                f"strategy versions tried (DSR {x}%), but the trade-count or later-trade requirements are not met."
+            )
         out.append({"section": "luck_test", "level": level, "text": text,
-                    "value": {"dsr_pct": dsr, "n_trials": trials}})
+                    "value": luck_value})
 
     # Overfitting (PBO) only when available
     pbo = _extract_pbo(audit)

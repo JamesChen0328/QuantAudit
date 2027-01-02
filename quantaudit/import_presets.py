@@ -11,6 +11,7 @@ import argparse
 import copy
 import datetime
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -120,7 +121,7 @@ FUNDED_FIELDS = frozenset({
 WITHDRAWAL_FIELDS = frozenset({"minimum", "retain", "profit_share", "max_amount", "strict"})
 CONSISTENCY_FIELDS = frozenset({"type", "cap", "strict"})
 KNOWN_PRESET_FIELDS = frozenset(REQUIRED_PRESET_FIELDS) | frozenset({
-    "additional_phases", "breach_check", "challenge_fee", "change_log", "daily_loss_basis",
+    "activation_fee", "activation_timing", "additional_phases", "breach_check", "challenge_fee", "change_log", "daily_loss_basis", "free_retry", "reset_fee",
     "last_reviewed", "min_profitable_days", "optional_daily_loss_limit", "phase_label",
     "profitable_day_min", "sources_meta", "status", "status_reason", "time_limit_days",
 })
@@ -222,6 +223,171 @@ def _check_plain_text(prefix: str, obj, errs: List[str]) -> None:
                 _check_plain_text(path, v, errs)
 
 
+PHASE_FIELDS = frozenset({
+    "phase_label", "account_size", "profit_target", "max_daily_loss", "daily_loss_fails",
+    "daily_loss_basis", "max_overall_loss", "drawdown_mode", "trailing_basis",
+    "trailing_lock_level", "breach_check", "min_trading_days", "min_profitable_days",
+    "profitable_day_min", "consistency", "max_days", "source_url", "checked_date",
+})
+HISTORY_FIELDS = frozenset({
+    "label", "valid_from", "valid_to", "may_return_in_promotions", "rules", "changes",
+    "source_url", "source_urls", "checked_date", "unverified", "not_modelled", "notes",
+})
+HISTORY_CHANGE_FIELDS = PHASE_FIELDS - {"phase_label", "source_url", "checked_date"}
+
+
+def _check_metadata(prefix: str, obj: dict, errs: List[str]) -> None:
+    if "source_url" in obj and (not isinstance(obj["source_url"], str) or not URL_RE.match(obj["source_url"])):
+        errs.append(f"{prefix}.source_url must be an http(s) URL")
+    if "checked_date" in obj and (not isinstance(obj["checked_date"], str) or not ISO_DATE_RE.match(obj["checked_date"])):
+        errs.append(f"{prefix}.checked_date must be YYYY-MM-DD")
+
+
+def _check_rule_fields(prefix: str, obj: dict, errs: List[str]) -> None:
+    for name in ("account_size", "profit_target", "max_daily_loss", "max_overall_loss"):
+        if name not in obj:
+            continue
+        value = obj[name]
+        if name == "max_daily_loss" and value is None:
+            continue
+        if not _is_num(value) or value <= 0:
+            errs.append(f"{prefix}.{name} must be > 0")
+    if "daily_loss_fails" in obj and not isinstance(obj["daily_loss_fails"], bool):
+        errs.append(f"{prefix}.daily_loss_fails must be boolean")
+    for name, allowed in (
+        ("daily_loss_basis", ("initial", "day_start")),
+        ("drawdown_mode", ("static", "trailing")),
+        ("trailing_basis", ("eod", "eod_realtime", "intraday")),
+        ("breach_check", ("intraday", "eod")),
+    ):
+        if name in obj and obj[name] not in allowed:
+            errs.append(f"{prefix}.{name} invalid")
+    if obj.get("trailing_lock_level") is not None and not _is_num(obj["trailing_lock_level"]):
+        errs.append(f"{prefix}.trailing_lock_level must be a number or null")
+    for name, minimum in (("min_trading_days", 0), ("min_profitable_days", 0), ("max_days", 1)):
+        if name in obj:
+            value = obj[name]
+            if not _is_num(value) or value < minimum or (isinstance(value, float) and not value.is_integer()):
+                errs.append(f"{prefix}.{name} must be an integer >= {minimum}")
+    if "profitable_day_min" in obj and (not _is_num(obj["profitable_day_min"]) or obj["profitable_day_min"] < 0):
+        errs.append(f"{prefix}.profitable_day_min must be >= 0")
+    if "consistency" in obj:
+        _check_consistency(prefix, obj["consistency"], errs)
+
+
+def _check_nested_formats(key: str, preset: dict, errs: List[str]) -> None:
+    funded = preset.get("funded")
+    if isinstance(funded, dict) and "start_balance" in funded:
+        start = funded["start_balance"]
+        if start != "account_size" and (not _is_num(start) or start < 0):
+            errs.append(f"{key}: funded.start_balance must be >= 0 or 'account_size'")
+
+    if "additional_phases" in preset:
+        phases = preset["additional_phases"]
+        if not isinstance(phases, list):
+            errs.append(f"{key}: additional_phases must be a list")
+        else:
+            for i, phase in enumerate(phases):
+                prefix = f"{key}: additional_phases[{i}]"
+                if not isinstance(phase, dict):
+                    errs.append(f"{prefix} must be an object")
+                    continue
+                _unknown_fields(prefix, phase, PHASE_FIELDS, errs)
+                if "profit_target" not in phase:
+                    errs.append(f"{prefix}: profit_target missing")
+                if "phase_label" in phase and (not isinstance(phase["phase_label"], str) or not phase["phase_label"]):
+                    errs.append(f"{prefix}.phase_label must be a non-empty string")
+                _check_metadata(prefix, phase, errs)
+                _check_rule_fields(prefix, phase, errs)
+
+    history = preset.get("history")
+    if not isinstance(history, list):
+        errs.append(f"{key}: history must be a list")
+        return
+    for i, h in enumerate(history):
+        prefix = f"{key}: history[{i}]"
+        if not isinstance(h, dict):
+            errs.append(f"{prefix} must be an object")
+            continue
+        _unknown_fields(prefix, h, HISTORY_FIELDS, errs)
+        for name in ("label", "source_urls", "checked_date"):
+            if name not in h:
+                errs.append(f"{prefix}: {name} missing")
+        if "label" in h and (not isinstance(h["label"], str) or not h["label"]):
+            errs.append(f"{prefix}.label must be a non-empty string")
+        forms = [name for name in ("rules", "changes") if name in h]
+        if len(forms) != 1:
+            errs.append(f"{prefix} must contain exactly one of 'rules' or 'changes'")
+        for name in forms:
+            if not isinstance(h[name], dict):
+                errs.append(f"{prefix}.{name} must be an object")
+        if isinstance(h.get("changes"), dict):
+            _unknown_fields(f"{prefix}.changes", h["changes"], HISTORY_CHANGE_FIELDS, errs)
+            _check_rule_fields(f"{prefix}.changes", h["changes"], errs)
+        _check_metadata(prefix, h, errs)
+        if "source_urls" in h:
+            urls = h["source_urls"]
+            if not isinstance(urls, list) or not urls or not all(isinstance(u, str) and URL_RE.match(u) for u in urls):
+                errs.append(f"{prefix}.source_urls must be a non-empty list of http(s) URLs")
+        for name in ("valid_from", "valid_to"):
+            if h.get(name) is not None and (not isinstance(h[name], str) or not ISO_DATE_RE.match(h[name])):
+                errs.append(f"{prefix}.{name} must be YYYY-MM-DD or null")
+
+
+def _check_additional_fees(key: str, preset: dict, errs: List[str]) -> None:
+    challenge = preset.get("challenge_fee")
+    currency = challenge.get("currency") if isinstance(challenge, dict) else None
+    for name in ("reset_fee", "activation_fee"):
+        fee = preset.get(name)
+        if fee is None:
+            continue
+        prefix = f"{key}: {name}"
+        if not isinstance(fee, dict):
+            errs.append(f"{prefix} must be an object or null")
+            continue
+        _unknown_fields(prefix, fee, {"amount", "currency", "source_url", "checked_date", "notes"}, errs)
+        amount = fee.get("amount")
+        if not _is_num(amount) or not math.isfinite(amount) or amount < 0:
+            errs.append(f"{prefix}.amount must be >= 0")
+        cur = fee.get("currency")
+        if not isinstance(cur, str) or not CURRENCY_RE.match(cur):
+            errs.append(f"{prefix}.currency must be 3-letter ISO code")
+        elif currency is not None and cur != currency:
+            errs.append(f"{prefix}.currency must match challenge_fee.currency")
+        _check_metadata(prefix, fee, errs)
+        if "notes" in fee:
+            if not isinstance(fee["notes"], str):
+                errs.append(f"{prefix}.notes must be a string")
+            else:
+                _check_text_hygiene(f"{prefix}.notes", fee["notes"], errs)
+
+    if "activation_timing" in preset and preset["activation_timing"] not in (
+        "first_evaluation_phase", "all_evaluation_phases"
+    ):
+        errs.append(f"{key}: activation_timing must be 'first_evaluation_phase' or 'all_evaluation_phases'")
+
+    retry = preset.get("free_retry")
+    if retry is not None:
+        prefix = f"{key}: free_retry"
+        if not isinstance(retry, dict):
+            errs.append(f"{prefix} must be an object or null")
+            return
+        _unknown_fields(prefix, retry, {"count", "type", "source_url", "checked_date", "notes"}, errs)
+        kind = retry.get("type")
+        count = retry.get("count")
+        if kind not in ("included", "conditional"):
+            errs.append(f"{prefix}.type must be 'included' or 'conditional'")
+        valid_count = isinstance(count, int) and not isinstance(count, bool) and count >= 1
+        if "count" not in retry or not (valid_count or (kind == "conditional" and count is None)):
+            errs.append(f"{prefix}.count must be a positive integer (or null for conditional retries)")
+        _check_metadata(prefix, retry, errs)
+        if "notes" in retry:
+            if not isinstance(retry["notes"], str):
+                errs.append(f"{prefix}.notes must be a string")
+            else:
+                _check_text_hygiene(f"{prefix}.notes", retry["notes"], errs)
+
+
 def validate_preset(key: str, preset: dict) -> List[str]:
     errs: List[str] = []
     if not isinstance(preset, dict):
@@ -277,6 +443,7 @@ def validate_preset(key: str, preset: dict) -> List[str]:
     _check_consistency(key, preset["consistency"], errs)
 
     _check_payout_locations(key, preset, errs)
+    _check_nested_formats(key, preset, errs)
     history = preset.get("history")
     if isinstance(history, list):
         for i, h in enumerate(history):
@@ -327,6 +494,8 @@ def validate_preset(key: str, preset: dict) -> List[str]:
                 errs.append(f"{key}: challenge_fee.source_url must be an http(s) URL")
             if not isinstance(fee.get("checked_date"), str) or not ISO_DATE_RE.match(fee["checked_date"]):
                 errs.append(f"{key}: challenge_fee.checked_date must be YYYY-MM-DD")
+
+    _check_additional_fees(key, preset, errs)
 
     # Sources & dates
     if not isinstance(preset["source_url"], str) or not URL_RE.match(preset["source_url"]):

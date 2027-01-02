@@ -267,6 +267,12 @@
         "max_days": {
           "type": "integer",
           "minimum": 1
+        },
+        "source_url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "checked_date": {
+          "$ref": "#/$defs/iso_date"
         }
       }
     },
@@ -341,8 +347,16 @@
               "minLength": 1
             },
             "start_balance": {
-              "type": "number",
-              "exclusiveMinimum": 0
+              "description": "Funded starting balance: a non-negative number, including zero for accounts that count from zero profit, or \"account_size\" to use the preset account size.",
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "const": "account_size"
+                }
+              ]
             },
             "max_daily_loss": {
               "oneOf": [
@@ -459,7 +473,6 @@
       "type": "object",
       "required": [
         "label",
-        "rules",
         "source_urls",
         "checked_date"
       ],
@@ -520,8 +533,124 @@
         },
         "notes": {
           "type": "string"
+        },
+        "source_url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "changes": {
+          "type": "object",
+          "description": "Historical overrides applied to the current preset. Unspecified rules are inherited from the current preset.",
+          "additionalProperties": false,
+          "properties": {
+            "account_size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "profit_target": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_daily_loss": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              ]
+            },
+            "daily_loss_fails": {
+              "type": "boolean"
+            },
+            "daily_loss_basis": {
+              "type": "string",
+              "enum": [
+                "initial",
+                "day_start"
+              ]
+            },
+            "max_overall_loss": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "drawdown_mode": {
+              "type": "string",
+              "enum": [
+                "static",
+                "trailing"
+              ]
+            },
+            "trailing_basis": {
+              "type": "string",
+              "enum": [
+                "eod",
+                "eod_realtime",
+                "intraday"
+              ]
+            },
+            "trailing_lock_level": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "breach_check": {
+              "type": "string",
+              "enum": [
+                "intraday",
+                "eod"
+              ]
+            },
+            "min_trading_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "min_profitable_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "profitable_day_min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "consistency": {
+              "$ref": "#/$defs/consistency_rule"
+            },
+            "max_days": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
         }
-      }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "rules"
+          ],
+          "not": {
+            "required": [
+              "changes"
+            ]
+          }
+        },
+        {
+          "required": [
+            "changes"
+          ],
+          "not": {
+            "required": [
+              "rules"
+            ]
+          }
+        }
+      ]
     },
     "change_log_entry": {
       "type": "object",
@@ -796,6 +925,23 @@
         "challenge_fee": {
           "$ref": "#/$defs/challenge_fee"
         },
+        "reset_fee": {
+          "$ref": "#/$defs/additional_fee",
+          "description": "Cost of restarting after an unsuccessful evaluation. A restart after an unsuccessful funded phase costs the full challenge fee."
+        },
+        "activation_fee": {
+          "$ref": "#/$defs/additional_fee"
+        },
+        "activation_timing": {
+          "enum": [
+            "first_evaluation_phase",
+            "all_evaluation_phases"
+          ],
+          "description": "When activation is charged. first_evaluation_phase also limits monthly challenge billing to the first evaluation phase."
+        },
+        "free_retry": {
+          "$ref": "#/$defs/free_retry"
+        },
         "source_url": {
           "$ref": "#/$defs/https_url"
         },
@@ -845,6 +991,107 @@
           "type": "string"
         }
       }
+    },
+    "additional_fee": {
+      "description": "Additional fee in the same currency as the challenge fee. Null means unrecorded; zero means no fee.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "source_url": {
+              "$ref": "#/$defs/https_url"
+            },
+            "checked_date": {
+              "$ref": "#/$defs/iso_date"
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "free_retry": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "count",
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "type": {
+              "enum": [
+                "included"
+              ]
+            },
+            "source_url": {
+              "$ref": "#/$defs/https_url"
+            },
+            "checked_date": {
+              "$ref": "#/$defs/iso_date"
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "count",
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "type": {
+              "enum": [
+                "conditional"
+              ]
+            },
+            "source_url": {
+              "$ref": "#/$defs/https_url"
+            },
+            "checked_date": {
+              "$ref": "#/$defs/iso_date"
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        }
+      ]
     }
   }
 }

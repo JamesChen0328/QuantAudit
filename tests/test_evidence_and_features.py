@@ -81,8 +81,8 @@ class TestTradeMinimumsAndThresholds(unittest.TestCase):
         self.assertEqual(a_zv["overfitting"]["verdict"], "INSUFFICIENT DATA")
         self.assertEqual(a_zv["one_line_summary"]["key"], "breakeven")
 
-    def test_proposed_90_95_switch_off_by_default(self):
-        self.assertFalse(DEFAULT_VERDICT_CONFIG.use_proposed_thresholds)
+    def test_default_95_and_historical_study_config(self):
+        self.assertTrue(DEFAULT_VERDICT_CONFIG.use_proposed_thresholds)
         self.assertTrue(PROPOSED_VERDICT_CONFIG.use_proposed_thresholds)
         # Construct a strategy with DSR between 80% and 95%
         rng = np.random.default_rng(11)
@@ -93,9 +93,9 @@ class TestTradeMinimumsAndThresholds(unittest.TestCase):
             tr, starting_cash=100000.0, n_paths=200, prop_n_sims=100,
             verdict_config=PROPOSED_VERDICT_CONFIG,
         )
-        self.assertEqual(a_def["evidence"]["config_name"], "current_80_50")
+        self.assertEqual(a_def["evidence"]["config_name"], "default_95_80")
         self.assertEqual(a_prop["evidence"]["config_name"], "proposed_90_95")
-        self.assertFalse(a_def["evidence"]["use_proposed_thresholds"])
+        self.assertTrue(a_def["evidence"]["use_proposed_thresholds"])
         self.assertTrue(a_prop["evidence"]["use_proposed_thresholds"])
 
 

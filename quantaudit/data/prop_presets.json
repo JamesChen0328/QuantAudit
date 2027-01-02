@@ -64,10 +64,20 @@
         "checked_date": "2026-12-31",
         "unverified": []
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 540,
+        "currency": "EUR",
+        "billing": "one-off",
+        "source_url": "https://ftmo.com/en/",
+        "checked_date": "2027-01-02",
+        "notes": "Original price is EUR 540. The schema accepts any three-letter currency code, so the fee is stored in EUR without conversion."
+      },
       "source_url": "https://ftmo.com/en/trading-objectives/",
       "source_urls": [
-        "https://ftmo.com/en/trading-objectives/"
+        "https://ftmo.com/en/trading-objectives/",
+        "https://ftmo.com/en/",
+        "https://ftmo.com/en/faq/what-fees-do-you-charge-and-are-they-recurrent/",
+        "https://ftmo.com/en/faq/is-the-entry-fee-refunded/"
       ],
       "checked_date": "2026-12-31",
       "history": [],
@@ -124,12 +134,43 @@
           "source_urls": [
             "https://ftmo.com/en/2-step-challenge/"
           ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Fee refund is not deducted from fee estimates. Initial purchase fee refunded when the first Reward withdrawal is requested.",
+          "source_url": "https://ftmo.com/en/faq/is-the-entry-fee-refunded/",
+          "source_urls": [
+            "https://ftmo.com/en/faq/is-the-entry-fee-refunded/",
+            "https://ftmo.com/en/",
+            "https://ftmo.com/en/faq/what-fees-do-you-charge-and-are-they-recurrent/"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Reset fee: no amount for this exact program and account size was confirmed on the official pages checked.",
+          "source_url": "https://ftmo.com/en/",
+          "source_urls": [
+            "https://ftmo.com/en/",
+            "https://ftmo.com/en/faq/what-fees-do-you-charge-and-are-they-recurrent/",
+            "https://ftmo.com/en/faq/is-the-entry-fee-refunded/"
+          ]
         }
       ],
       "notes": "This simulation does not include Swing accounts. Swing accounts bought on or after 17 December 2026 in selected countries have a 3% daily loss limit and a 6% Verification target.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "reset_fee": null,
+      "activation_fee": {
+        "amount": 0,
+        "currency": "EUR",
+        "source_url": "https://ftmo.com/en/faq/what-fees-do-you-charge-and-are-they-recurrent/",
+        "checked_date": "2027-01-02",
+        "notes": "FTMO charges only a one-time purchase fee and no additional or hidden fees."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "topstep_combine_50k": {
       "key": "topstep_combine_50k",
@@ -277,10 +318,20 @@
         "checked_date": "2026-12-31",
         "unverified": []
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 202.7,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://apextraderfunding.com/?picker_balance=50k&picker_fee=standard&picker_type=trail-eod",
+        "checked_date": "2027-01-02",
+        "notes": "Regular price for the Standard option on Tradovate. $79 activation fee after passing. The evaluation expires after 30 days."
+      },
       "source_url": "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/",
       "source_urls": [
-        "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/"
+        "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/",
+        "https://apextraderfunding.com/help-center/billing/evaluation-plan-fees-and-access-explained/",
+        "https://apextraderfunding.com/help-center/billing/pa-activation-process-deadline-explained/",
+        "https://apextraderfunding.com/?picker_balance=50k&picker_fee=standard&picker_type=trail-eod"
       ],
       "checked_date": "2026-12-31",
       "history": [
@@ -399,12 +450,32 @@
           "text": "No deadline is stated for the funded phase. The funded phase stops after 60 trading days. This is a simulation limit, not a payout deadline set by the firm.",
           "source_url": null,
           "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "Reset terms: No reset option. A failed evaluation requires a new evaluation purchase.",
+          "source_url": "https://apextraderfunding.com/help-center/billing/evaluation-plan-fees-and-access-explained/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/billing/evaluation-plan-fees-and-access-explained/",
+            "https://apextraderfunding.com/help-center/billing/pa-activation-process-deadline-explained/",
+            "https://apextraderfunding.com/?picker_balance=50k&picker_fee=standard&picker_type=trail-eod"
+          ]
         }
       ],
       "notes": "A separate version has a loss floor that rises during the day and no daily loss limit. Details: https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "reset_fee": null,
+      "activation_fee": {
+        "amount": 79,
+        "currency": "USD",
+        "source_url": "https://apextraderfunding.com/help-center/billing/pa-activation-process-deadline-explained/",
+        "checked_date": "2027-01-02",
+        "notes": "One-time USD 79 activation fee within 7 days of passing."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "tradeify_select_50k": {
       "key": "tradeify_select_50k",
@@ -1039,13 +1110,24 @@
           "profit_share": 0.5
         }
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 128.43,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://lucidtrading.com/product/lucidflex-50k-nt_tdv/",
+        "checked_date": "2027-01-02",
+        "notes": "Official store regular price; same on Tradovate/NinjaTrader and Rithmic."
+      },
       "source_url": "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account",
       "source_urls": [
         "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account",
         "https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown",
         "https://support.lucidtrading.com/en/articles/12945805-lucidflex-consistency-percentage",
-        "https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization"
+        "https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization",
+        "https://lucidtrading.com/product/lucidflex-50k-nt_tdv/",
+        "https://lucidtrading.com/product/lucidflex-reset-50k-nt_tdv/",
+        "https://lucidtrading.com/product/lucidflex-50k-copy/",
+        "https://lucidtrading.com/product/lucidflex-50k/"
       ],
       "checked_date": "2026-12-31",
       "history": [],
@@ -1095,12 +1177,40 @@
           "text": "The simulation does not apply a payout deadline. Each evaluation phase and the funded phase stop after 60 trading days. This is a simulation limit, not a deadline set by the firm.",
           "source_url": null,
           "source_urls": []
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Payout refund: no explicit statement for this program was found on the official pages checked.",
+          "source_url": "https://lucidtrading.com/product/lucidflex-50k-nt_tdv/",
+          "source_urls": [
+            "https://lucidtrading.com/product/lucidflex-50k-nt_tdv/",
+            "https://lucidtrading.com/product/lucidflex-reset-50k-nt_tdv/",
+            "https://lucidtrading.com/product/lucidflex-50k-copy/",
+            "https://lucidtrading.com/product/lucidflex-50k/",
+            "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account"
+          ]
         }
       ],
       "notes": "The standard consistency limit is 40%, and the daily loss limit is off. Optional extras include a 50% consistency limit with two minimum days and a daily loss limit that only pauses trading. Scaling and contract limits are not included.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "reset_fee": {
+        "amount": 89,
+        "currency": "USD",
+        "source_url": "https://lucidtrading.com/product/lucidflex-reset-50k-nt_tdv/",
+        "checked_date": "2027-01-02",
+        "notes": "USD 89 on both Tradovate/NinjaTrader and Rithmic."
+      },
+      "activation_fee": {
+        "amount": 0,
+        "currency": "USD",
+        "source_url": "https://lucidtrading.com/product/lucidflex-50k-nt_tdv/",
+        "checked_date": "2027-01-02",
+        "notes": "No activation fee."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "earn2trade_tcp_25k": {
       "key": "earn2trade_tcp_25k",
@@ -1212,7 +1322,22 @@
           ]
         }
       ],
-      "notes": "Earn2Trade Trader Career Path 25K requires $1,750 of profit. The daily loss limit is $550. The $1,500 trailing loss follows end-of-day balances and stops at $25,000. The best day can be at most 30% of total profit. The 60-calendar-day limit is simulated as 42 trading days. Checked on 2 January 2027."
+      "notes": "Earn2Trade Trader Career Path 25K requires $1,750 of profit. The daily loss limit is $550. The $1,500 trailing loss follows end-of-day balances and stops at $25,000. The best day can be at most 30% of total profit. The 60-calendar-day limit is simulated as 42 trading days. Checked on 2 January 2027.",
+      "reset_fee": {
+        "amount": 70,
+        "currency": "USD",
+        "source_url": "https://www.earn2trade.com/trader-career-path",
+        "checked_date": "2027-01-02",
+        "notes": "A reset starts a fresh 60 calendar days."
+      },
+      "activation_fee": {
+        "amount": 139,
+        "currency": "USD",
+        "source_url": "https://www.earn2trade.com/help-center/how-do-withdrawals-work",
+        "checked_date": "2027-01-02",
+        "notes": "LiveSim activation fee, taken from the first withdrawal. The Live account has no activation fee."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "bulenox_qual_50k": {
       "key": "bulenox_qual_50k",
@@ -1364,10 +1489,19 @@
         "unverified": [],
         "notes": "This is the standard Master 100K bi-weekly plan. The maximum loss is a fixed 10%, and the daily loss limit is 5% of the day's starting balance. Payouts follow a 14-day cycle and require at least 1% ($1,000) of profit. Other options are weekly payouts at 60%, on-demand payouts at 90% with a 35% consistency rule, and monthly payouts at 100%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 652,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+        "checked_date": "2027-01-02",
+        "notes": "Official checkout total of $652.00 for the $100k 2 Step Standard on MetaTrader 5; no discount was displayed. Checkout shows a dollar sign."
+      },
       "source_url": "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
       "source_urls": [
-        "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard"
+        "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+        "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+        "https://help.fundingpips.com/hc/en-us/articles/44559256768529-Trading-Mechanics"
       ],
       "sources_meta": [
         {
@@ -1409,9 +1543,44 @@
           "source_urls": [
             "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard"
           ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Fee refund is not deducted from fee estimates. Original registration fee refunded at the 4th Reward on a 2 Step Standard Master.",
+          "source_url": "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+          "source_urls": [
+            "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+            "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+            "https://help.fundingpips.com/hc/en-us/articles/44559256768529-Trading-Mechanics"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Fixed reset fee amount: only percentage discounts are published. Activation fee: no explicit statement for this program was found on the official pages checked.",
+          "source_url": "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+          "source_urls": [
+            "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+            "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+            "https://help.fundingpips.com/hc/en-us/articles/44559256768529-Trading-Mechanics"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "Reset terms: Within 7 calendar days after a breach: 12% off in Phase 1, 10% off in Phase 2, 7% off on Master. No fixed reset amount stated.",
+          "source_url": "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+          "source_urls": [
+            "https://app.fundingpips.com/checkout?template=4dff98f4-b408-4a7d-a1de-e405f504a701",
+            "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+            "https://help.fundingpips.com/hc/en-us/articles/44559256768529-Trading-Mechanics"
+          ]
         }
       ],
-      "notes": "This is the standard FundingPips 2-Step 100K account. Phase 1 requires $8,000 (8%) and Phase 2 requires $5,000 (5%). The daily loss limit is 5% of the day's starting balance. The maximum loss is a fixed 10%. Each phase requires three trading days. There is no firm time limit, but each phase is simulated for up to 60 trading days. Checked on 2 January 2027."
+      "notes": "This is the standard FundingPips 2-Step 100K account. Phase 1 requires $8,000 (8%) and Phase 2 requires $5,000 (5%). The daily loss limit is 5% of the day's starting balance. The maximum loss is a fixed 10%. Each phase requires three trading days. There is no firm time limit, but each phase is simulated for up to 60 trading days. Checked on 2 January 2027.",
+      "reset_fee": null,
+      "activation_fee": null
     },
     "the5ers_high_stakes_100k": {
       "key": "the5ers_high_stakes_100k",
@@ -1699,12 +1868,23 @@
         "unverified": [],
         "notes": "The E8 One Performance 100K account has a 4% trailing loss limit that stops rising at $100,000. Its daily loss limit is 3%, and its consistency limit is 40%. A payout requires more than $1,500 of profit and at least three days."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 398,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://e8markets.com/e8-one?a=1S&market=forex&b=100&dr=4&p=80&view=cards#accounts",
+        "checked_date": "2027-01-02",
+        "notes": "Regular price for Classic Markets with 4% drawdown and 80% payout. No activation fee."
+      },
       "source_url": "https://help.e8markets.com/en/articles/11775980-e8-one",
       "source_urls": [
         "https://help.e8markets.com/en/articles/11775980-e8-one",
         "https://help.e8markets.com/en/articles/11782996-dynamic-drawdown",
-        "https://help.e8markets.com/en/articles/11769446-daily-drawdown"
+        "https://help.e8markets.com/en/articles/11769446-daily-drawdown",
+        "https://e8markets.com/e8-one",
+        "https://help.e8markets.com/en/articles/8811411-refund-policy",
+        "https://e8markets.com/e8-one?a=1S&market=forex&b=100&dr=4&p=80&view=cards#accounts",
+        "https://help.e8markets.com/en/articles/8880316-what-is-the-custom-account"
       ],
       "sources_meta": [
         {
@@ -1747,9 +1927,31 @@
           "source_urls": [
             "https://help.e8markets.com/en/articles/11775980-e8-one"
           ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Reset fee: no amount for this exact program and account size was confirmed on the official pages checked.",
+          "source_url": "https://e8markets.com/e8-one",
+          "source_urls": [
+            "https://e8markets.com/e8-one",
+            "https://help.e8markets.com/en/articles/8811411-refund-policy",
+            "https://help.e8markets.com/en/articles/11775980-e8-one",
+            "https://e8markets.com/e8-one?a=1S&market=forex&b=100&dr=4&p=80&view=cards#accounts",
+            "https://help.e8markets.com/en/articles/8880316-what-is-the-custom-account"
+          ]
         }
       ],
-      "notes": "E8 Markets E8 One 100K has one evaluation phase with a $6,000 profit target. The daily loss limit is $3,000, or 3% of the initial balance. The $4,000 trailing loss floor stops rising at $100,000. There is no firm time limit. The simulation runs for up to 60 trading days. Checked on 2 January 2027."
+      "notes": "E8 Markets E8 One 100K has one evaluation phase with a $6,000 profit target. The daily loss limit is $3,000, or 3% of the initial balance. The $4,000 trailing loss floor stops rising at $100,000. There is no firm time limit. The simulation runs for up to 60 trading days. Checked on 2 January 2027.",
+      "reset_fee": null,
+      "activation_fee": {
+        "amount": 0,
+        "currency": "USD",
+        "source_url": "https://e8markets.com/e8-one?a=1S&market=forex&b=100&dr=4&p=80&view=cards#accounts",
+        "checked_date": "2027-01-02",
+        "notes": "No activation fee."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "blue_guardian_2step_100k": {
       "key": "blue_guardian_2step_100k",
@@ -2342,10 +2544,20 @@
         "unverified": [],
         "notes": "The One-Phase Pro Funded 100K account has a fixed maximum loss of 8%. Its daily loss limit is 3% of the day's starting balance. The first payout can be requested on demand after $1,500 (1.5%) of profit. The best day is limited to 40%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 933,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://instantfunding.com/product/one-phase-challenge-moonbase/?attribute_account-size=100000&attribute_platform=cTrader&attribute_account-type=Commission+Free",
+        "checked_date": "2027-01-02",
+        "notes": "Regular price for prepaid One-Phase Pro 100K on cTrader, same for commission-free and raw-spread accounts. The separate delayed-payment option is not included."
+      },
       "source_url": "https://instantfunding.com/help/one-phase/",
       "source_urls": [
-        "https://instantfunding.com/help/one-phase/"
+        "https://instantfunding.com/help/one-phase/",
+        "https://instantfunding.com/product/one-phase-challenge-moonbase/?attribute_account-size=100000&attribute_platform=cTrader&attribute_account-type=Commission+Free",
+        "https://instantfunding.com/help/do-we-have-any-monthly-fees/",
+        "https://instantfunding.com/wp-content/uploads/2026/10/Instant-Funding-Cancellation-and-Refund-Policy.pdf"
       ],
       "sources_meta": [
         {
@@ -2378,9 +2590,22 @@
           "source_urls": [
             "https://instantfunding.com/help/one-phase/"
           ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Reset fee: no amount for this exact program and account size was confirmed on the official pages checked. Activation fee: the product page shows a dash for Activation Fee, which does not explicitly state zero. Payout refund: no explicit statement for this program was found on the official pages checked.",
+          "source_url": "https://instantfunding.com/product/one-phase-challenge-moonbase/?attribute_account-size=100000&attribute_platform=cTrader&attribute_account-type=Commission+Free",
+          "source_urls": [
+            "https://instantfunding.com/product/one-phase-challenge-moonbase/?attribute_account-size=100000&attribute_platform=cTrader&attribute_account-type=Commission+Free",
+            "https://instantfunding.com/help/do-we-have-any-monthly-fees/",
+            "https://instantfunding.com/wp-content/uploads/2026/10/Instant-Funding-Cancellation-and-Refund-Policy.pdf"
+          ]
         }
       ],
-      "notes": "Instant Funding One-Phase Pro 100K has one phase with a $10,000 (10%) profit target. The daily loss limit is 3% of the day's starting balance. The maximum loss is a fixed 8%. At least three trading days are required. There is no firm time limit, but the simulation runs for up to 60 trading days. Checked on 2 January 2027."
+      "notes": "Instant Funding One-Phase Pro 100K has one phase with a $10,000 (10%) profit target. The daily loss limit is 3% of the day's starting balance. The maximum loss is a fixed 8%. At least three trading days are required. There is no firm time limit, but the simulation runs for up to 60 trading days. Checked on 2 January 2027.",
+      "reset_fee": null,
+      "activation_fee": null
     },
     "fxify_2phase_standard_100k": {
       "key": "fxify_2phase_standard_100k",
@@ -2870,7 +3095,15 @@
       "notes": "Reaching the daily loss limit does not fail the account in either phase.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "activation_fee": {
+        "amount": 0,
+        "currency": "USD",
+        "source_url": "https://www.toponefutures.com/",
+        "checked_date": "2027-01-02",
+        "notes": "No activation fee."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "hola_prime_2step_prime_100k": {
       "key": "hola_prime_2step_prime_100k",
@@ -3111,7 +3344,14 @@
       "notes": "Available platforms are cTrader, DXtrade and PropX.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "free_retry": {
+        "count": null,
+        "type": "conditional",
+        "source_url": "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details",
+        "checked_date": "2027-01-02",
+        "notes": "Smart Restart gives free retries if no trade lost more than 1% and the overall loss stayed below 5%."
+      }
     },
     "thinkcapital_dual_step_intraday_100k": {
       "key": "thinkcapital_dual_step_intraday_100k",
@@ -3365,7 +3605,15 @@
       "notes": "There are three stages: Evaluation, Buffer Zone and Sim Funded. The simulation treats Buffer Zone as a second phase.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "activation_fee": {
+        "amount": 99,
+        "currency": "USD",
+        "source_url": "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs",
+        "checked_date": "2027-01-02",
+        "notes": "Launch fee due within 14 days of passing the first evaluation phase."
+      },
+      "activation_timing": "first_evaluation_phase"
     },
     "blueberry_funded_prime_100k": {
       "key": "blueberry_funded_prime_100k",
@@ -3431,14 +3679,28 @@
         "checked_date": "2027-01-02",
         "notes": "A payout can be requested 14 days after activation, or after seven days with the add-on. Prime accounts bought from 17 August 2026 need three active trading days per payout cycle. Each of those days needs at least 0.5% profit from closed trades. The minimum payout is $100 for accounts that are neither synthetic nor Flex. The profit split is 80%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 893,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://blueberryfunded.com/",
+        "checked_date": "2027-01-02",
+        "notes": "Regular price shown on the homepage, matching MT5 and TradeLocker. DXtrade was listed at USD 650."
+      },
       "source_url": "https://help.blueberryfunded.com/en/articles/12136509-what-is-the-prime-challenge",
       "source_urls": [
         "https://help.blueberryfunded.com/en/articles/12136509-what-is-the-prime-challenge",
         "https://help.blueberryfunded.com/en/articles/12136586-what-are-the-drawdown-limits-on-a-prime-account",
         "https://help.blueberryfunded.com/en/articles/9550580-do-you-have-minimum-trading-days",
         "https://help.blueberryfunded.com/en/articles/10622848-how-to-request-a-payout-from-your-earnings-account",
-        "https://blueberryfunded.com/wp-content/uploads/2026/10/bbf-outline-and-fees.pdf"
+        "https://blueberryfunded.com/wp-content/uploads/2026/10/bbf-outline-and-fees.pdf",
+        "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=mt5",
+        "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=tradelocker",
+        "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=dxtrade",
+        "https://blueberryfunded.com/product/bbf-challenge-reset-fee/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_phase=phase-1",
+        "https://help.blueberryfunded.com/en/articles/15285827-account-resets",
+        "https://help.blueberryfunded.com/en/articles/9773783-refund-policy",
+        "https://blueberryfunded.com/"
       ],
       "checked_date": "2027-01-02",
       "history": [],
@@ -3483,12 +3745,43 @@
           "source_urls": [
             "https://help.blueberryfunded.com/en/articles/10622848-how-to-request-a-payout-from-your-earnings-account"
           ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "Reset terms: Current store: Phase 1 USD 625, Phase 2 USD 893, funded USD 1,786. The help-centre table lists different amounts: Phase 1 USD 568, Phase 2 USD 812, funded USD 1,624 (based on an original price of USD 812). Resets must be claimed within 7 days; each account can be reset once.",
+          "source_url": "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=mt5",
+          "source_urls": [
+            "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=mt5",
+            "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=tradelocker",
+            "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=dxtrade",
+            "https://blueberryfunded.com/product/bbf-challenge-reset-fee/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_phase=phase-1",
+            "https://help.blueberryfunded.com/en/articles/15285827-account-resets",
+            "https://help.blueberryfunded.com/en/articles/9773783-refund-policy"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Reset fee: current store and help-centre amounts conflict. Activation fee: no explicit statement for this program was found on the official pages checked.",
+          "source_url": "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=mt5",
+          "source_urls": [
+            "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=mt5",
+            "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=tradelocker",
+            "https://blueberryfunded.com/product/bbf-challenges/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_platform=dxtrade",
+            "https://blueberryfunded.com/product/bbf-challenge-reset-fee/?attribute_pa_challenge_type=prime&attribute_pa_account_size=100k&attribute_pa_phase=phase-1",
+            "https://help.blueberryfunded.com/en/articles/15285827-account-resets",
+            "https://help.blueberryfunded.com/en/articles/9773783-refund-policy",
+            "https://blueberryfunded.com/"
+          ]
         }
       ],
       "notes": "Prime replaced the 2-Step Evaluation, which stopped being sold to new customers on 17 August 2026. There is no maximum number of trading days and no consistency rule.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "reset_fee": null,
+      "activation_fee": null
     },
     "fundedelite_2step_free_retry_100k": {
       "key": "fundedelite_2step_free_retry_100k",
@@ -3553,12 +3846,22 @@
         "checked_date": "2027-01-02",
         "notes": "These are the standard rules. The first payout is available 21 days after the funded account is created, then every 14 days. Three days with at least 0.5% profit each are required since the last payout. The payout page says there is no minimum payout amount. The standard profit split is 80%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 519,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://fundedelite.com/challenges/free-retry",
+        "checked_date": "2027-01-02",
+        "notes": "Regular price with one free retry included."
+      },
       "source_url": "https://fundedelite.com/faq/our-programs",
       "source_urls": [
         "https://fundedelite.com/faq/our-programs",
         "https://fundedelite.com/faq/trading-objectives-and-limits",
-        "https://fundedelite.com/faq/funded-stage-rewards-and-payouts"
+        "https://fundedelite.com/faq/funded-stage-rewards-and-payouts",
+        "https://fundedelite.com/challenges/free-retry",
+        "https://faq.fundedelite.com/en/articles/17437194-2-step-challenge-free-retry",
+        "https://fundedelite.com/the-5-ers"
       ],
       "checked_date": "2027-01-02",
       "history": [],
@@ -3603,12 +3906,32 @@
             "https://fundedelite.com/faq/our-programs",
             "https://fundedelite.com/faq/trading-objectives-and-limits"
           ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Activation fee: no explicit statement for this program was found on the official pages checked. Payout refund: no explicit statement for this program was found on the official pages checked.",
+          "source_url": "https://fundedelite.com/challenges/free-retry",
+          "source_urls": [
+            "https://fundedelite.com/challenges/free-retry",
+            "https://faq.fundedelite.com/en/articles/17437194-2-step-challenge-free-retry",
+            "https://fundedelite.com/the-5-ers"
+          ]
         }
       ],
       "notes": "The homepage advertises Instant Funding, but that account has no evaluation. The simulation uses the standard rules for the 2-Step + Free Retry evaluation.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "reset_fee": null,
+      "activation_fee": null,
+      "free_retry": {
+        "count": 1,
+        "type": "included",
+        "source_url": "https://fundedelite.com/faq/our-programs",
+        "checked_date": "2027-01-02",
+        "notes": "Each purchase includes one free retry after an evaluation breach, restarting from Phase 1 with a 3% daily loss limit and a 50% profit split."
+      }
     },
     "orion_funded_standard_100k": {
       "key": "orion_funded_standard_100k",
@@ -3750,14 +4073,23 @@
         "checked_date": "2027-01-02",
         "notes": "The standard daily loss limit is 5%, and the maximum loss is a fixed 10%. Payouts of at least $100 are available every 14 days. At least 14 calendar days must pass since the first trade. Rise withdrawals require at least $500. At least three days must each reach 0.5%. The profit split is 88%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 855,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.monetafunded.com/product/2-step-program-matchtrader/",
+        "checked_date": "2027-01-02",
+        "notes": "Regular price on MatchTrader for the 5% daily and 10% maximum loss variant."
+      },
       "source_url": "https://help.monetafunded.com/en/articles/13904608-2-step-challenge",
       "source_urls": [
         "https://help.monetafunded.com/en/articles/13904608-2-step-challenge",
         "https://help.monetafunded.com/en/articles/12178562-how-does-my-daily-permitted-loss-work",
         "https://help.monetafunded.com/en/articles/13803356-payout-methods-and-how-to-request-payouts-at-moneta-funded",
         "https://help.monetafunded.com/en/articles/13345418-how-a-profitable-day-is-calculated",
-        "https://monetafunded.com/"
+        "https://monetafunded.com/",
+        "https://www.monetafunded.com/product/2-step-program-matchtrader/",
+        "https://www.monetafunded.com/educational/how-prop-trading-works-you-bring-the-skill-the-firm-brings-the-capital/"
       ],
       "checked_date": "2027-01-02",
       "history": [],
@@ -3793,12 +4125,35 @@
           "source_urls": [
             "https://help.monetafunded.com/en/articles/13904608-2-step-challenge"
           ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Fee refund is not deducted from fee estimates. According to the 2-Step help article: full refund of the initial Challenge registration fee after the 4th payout on the same challenge account.",
+          "source_url": "https://www.monetafunded.com/product/2-step-program-matchtrader/",
+          "source_urls": [
+            "https://www.monetafunded.com/product/2-step-program-matchtrader/",
+            "https://help.monetafunded.com/en/articles/13904608-2-step-challenge"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Reset fee: no amount was confirmed. Activation fee: no explicit statement for this program was found on the official pages checked.",
+          "source_url": "https://www.monetafunded.com/product/2-step-program-matchtrader/",
+          "source_urls": [
+            "https://www.monetafunded.com/product/2-step-program-matchtrader/",
+            "https://help.monetafunded.com/en/articles/13904608-2-step-challenge",
+            "https://www.monetafunded.com/educational/how-prop-trading-works-you-bring-the-skill-the-firm-brings-the-capital/"
+          ]
         }
       ],
       "notes": "The homepage calls the 2-Step Evaluation the firm's main program. The 2-Step help article sets the Phase 1 target at 5% and the Phase 2 target at 10%.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "reset_fee": null,
+      "activation_fee": null
     },
     "rzr_funded_enhanced_2step_100k": {
       "key": "rzr_funded_enhanced_2step_100k",
@@ -4160,7 +4515,15 @@
       "notes": "Core CFD + Crypto 50K is labelled as the most popular. There is no daily loss limit and no evaluation consistency rule.",
       "status": "active",
       "last_reviewed": "2027-01-02",
-      "status_reason": null
+      "status_reason": null,
+      "activation_fee": {
+        "amount": 129,
+        "currency": "USD",
+        "source_url": "https://www.iqcapital.io/cfd",
+        "checked_date": "2027-01-02",
+        "notes": "Due after passing."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "city_traders_imperium_2step_100k": {
       "key": "city_traders_imperium_2step_100k",
@@ -4598,12 +4961,21 @@
         "checked_date": "2027-01-02",
         "notes": "The first payout is available 14 days after the first funded trade, then every 14 days. The minimum payout is $100. Three days with at least 0.5% profit each are required before every payout. There is no consistency rule on 2 Step Standard. The profit split is 90%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 497,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://checkout.aquafunded.com/product/100k-challenge-account/?attribute_platform=Platform+5&attribute_steps=2+Step&attribute_addons=None",
+        "checked_date": "2027-01-02",
+        "notes": "Official checkout regular price for $100K Challenge 2 Step on Platform 5, with no add-ons."
+      },
       "source_url": "https://help.aquafunded.com/en/articles/15281226-2-step-standard",
       "source_urls": [
         "https://help.aquafunded.com/en/articles/15281226-2-step-standard",
         "https://www.aquafunded.com/help/rewards/rewards-cfds",
-        "https://www.aquafunded.com/"
+        "https://www.aquafunded.com/",
+        "https://checkout.aquafunded.com/product/100k-challenge-account/?attribute_platform=Platform+5&attribute_steps=2+Step&attribute_addons=None",
+        "https://help.aquafunded.com/en/articles/9251069-is-the-evaluation-fee-refundable"
       ],
       "not_modelled": [
         {
@@ -4632,9 +5004,33 @@
           "source_urls": [
             "https://help.aquafunded.com/en/articles/15281226-2-step-standard"
           ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Fee refund is not deducted from fee estimates. Evaluation fee fully refunded with the fourth payout; not refunded if the account hard-breaches before then.",
+          "source_url": "https://help.aquafunded.com/en/articles/9251069-is-the-evaluation-fee-refundable",
+          "source_urls": [
+            "https://help.aquafunded.com/en/articles/9251069-is-the-evaluation-fee-refundable",
+            "https://checkout.aquafunded.com/product/100k-challenge-account/?attribute_platform=Platform+5&attribute_steps=2+Step&attribute_addons=None",
+            "https://www.aquafunded.com/"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Reset fee: no amount for this exact program and account size was confirmed on the official pages checked. Activation fee: no explicit statement for this program was found on the official pages checked. The homepage data also contains an unexplained price override of 475.8 for forex 2 Step Standard 100K; its meaning was not labelled, so it was not used as a list price or a promotional price.",
+          "source_url": "https://checkout.aquafunded.com/product/100k-challenge-account/?attribute_platform=Platform+5&attribute_steps=2+Step&attribute_addons=None",
+          "source_urls": [
+            "https://checkout.aquafunded.com/product/100k-challenge-account/?attribute_platform=Platform+5&attribute_steps=2+Step&attribute_addons=None",
+            "https://help.aquafunded.com/en/articles/9251069-is-the-evaluation-fee-refundable",
+            "https://www.aquafunded.com/"
+          ]
         }
       ],
-      "notes": "The homepage marks Instant as the most popular, but Instant has no evaluation. The simulation uses 2 Step Standard, the standard two-step evaluation. The firm marks the $100,000 account as a popular size."
+      "notes": "The homepage marks Instant as the most popular, but Instant has no evaluation. The simulation uses 2 Step Standard, the standard two-step evaluation. The firm marks the $100,000 account as a popular size.",
+      "reset_fee": null,
+      "activation_fee": null
     },
     "fortraders_classic_100k": {
       "trailing_basis": "eod",
@@ -4707,12 +5103,20 @@
         "checked_date": "2027-01-02",
         "notes": "The Master Account follows a 14-day payout cycle. Each cycle allows a payout between $100 and $10,000. Three days with at least 0.5% profit each are required between payouts. There is no consistency rule. The standard profit split is 80%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 599,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://fortraders.com/challenges",
+        "checked_date": "2027-01-02",
+        "notes": "Forex Classic $100K. The page identifies the struck-through figure as the regular price."
+      },
       "source_url": "https://help.fortraders.com/en/articles/15378600-classic-account-forex",
       "source_urls": [
         "https://help.fortraders.com/en/articles/15378600-classic-account-forex",
         "https://help.fortraders.com/en/articles/9259647-what-does-the-daily-drawdown-mean-and-how-is-it-calculated",
-        "https://fortraders.com/challenges"
+        "https://fortraders.com/challenges",
+        "https://help.fortraders.com/en/articles/8074488-do-i-get-my-challenge-fee-back"
       ],
       "not_modelled": [
         {
@@ -4750,9 +5154,38 @@
           "source_urls": [
             "https://help.fortraders.com/en/articles/15378600-classic-account-forex"
           ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Fee refund is not deducted from fee estimates. The fee is returned as a bonus equal to the challenge fee added automatically to the 4th reward on the Master Account.",
+          "source_url": "https://fortraders.com/challenges",
+          "source_urls": [
+            "https://fortraders.com/challenges",
+            "https://help.fortraders.com/en/articles/8074488-do-i-get-my-challenge-fee-back"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Reset fee: no amount for this exact program and account size was confirmed on the official pages checked.",
+          "source_url": "https://fortraders.com/challenges",
+          "source_urls": [
+            "https://fortraders.com/challenges",
+            "https://help.fortraders.com/en/articles/8074488-do-i-get-my-challenge-fee-back"
+          ]
         }
       ],
-      "notes": "The challenges page describes Classic (2-Step) as suitable for most traders and marks Fast (1-Step) as the most popular. The simulation uses the standard Classic rules."
+      "notes": "The challenges page describes Classic (2-Step) as suitable for most traders and marks Fast (1-Step) as the most popular. The simulation uses the standard Classic rules.",
+      "reset_fee": null,
+      "activation_fee": {
+        "amount": 0,
+        "currency": "USD",
+        "source_url": "https://fortraders.com/challenges",
+        "checked_date": "2027-01-02",
+        "notes": "The challenges page says the one-time challenge fee is the only fee paid and that there are no subscriptions or hidden costs."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "funded_family_one_velocity_100k": {
       "trailing_basis": "intraday",
@@ -5052,12 +5485,24 @@
         "checked_date": "2027-01-02",
         "notes": "The funded account has a fixed 10% maximum loss and a fixed 5% daily loss limit. The first payout is available after 14 days, then every 14 days. Each cycle requires five days with at least 0.5% profit from closed trades. A payout requires $100 of profit. The profit split is 90%."
       },
-      "challenge_fee": null,
+      "challenge_fee": {
+        "amount": 443,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://atlasfunded.com/",
+        "checked_date": "2027-01-02",
+        "notes": "Base price for the English USD version of 2-Step 100K, targets 8% then 5%, from the pricing data loaded by the official site. The Hindi version bills separately in INR."
+      },
       "source_url": "https://help.atlasfunded.com/two-step",
       "source_urls": [
         "https://help.atlasfunded.com/two-step",
         "https://help.atlasfunded.com/payouts",
-        "https://help.atlasfunded.com/platforms"
+        "https://help.atlasfunded.com/platforms",
+        "https://atlasfunded.com/",
+        "https://atlasfunded.com/assets/pricing-table.js?v=20261231",
+        "https://atlasfunded.com/assets/atlas-pricing.js?v=20261231",
+        "https://help.atlasfunded.com/fee-refund",
+        "https://help.atlasfunded.com/resets"
       ],
       "not_modelled": [
         {
@@ -5095,9 +5540,50 @@
           "source_urls": [
             "https://help.atlasfunded.com/two-step"
           ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Fee refund is not deducted from fee estimates. Returned as Atlas Balance with the 3rd consecutive payout on that account. Add-ons are excluded, and the credited Reward Balance has an expiry date.",
+          "source_url": "https://help.atlasfunded.com/fee-refund",
+          "source_urls": [
+            "https://help.atlasfunded.com/fee-refund",
+            "https://atlasfunded.com/",
+            "https://atlasfunded.com/assets/pricing-table.js?v=20261231",
+            "https://atlasfunded.com/assets/atlas-pricing.js?v=20261231",
+            "https://help.atlasfunded.com/resets"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "Fee details not confirmed: Fixed reset fee amount: depends on the amount originally paid and the phase. Activation fee: no explicit statement for this program was found on the official pages checked.",
+          "source_url": "https://atlasfunded.com/",
+          "source_urls": [
+            "https://atlasfunded.com/",
+            "https://atlasfunded.com/assets/pricing-table.js?v=20261231",
+            "https://atlasfunded.com/assets/atlas-pricing.js?v=20261231",
+            "https://help.atlasfunded.com/fee-refund",
+            "https://help.atlasfunded.com/resets"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "Reset terms: Within 7 days after a breach: 0.85 times the original amount paid in Phase 1, 1.15 times in Phase 2, 1.55 times when funded. Minimum charge $5; add-ons excluded.",
+          "source_url": "https://atlasfunded.com/",
+          "source_urls": [
+            "https://atlasfunded.com/",
+            "https://atlasfunded.com/assets/pricing-table.js?v=20261231",
+            "https://atlasfunded.com/assets/atlas-pricing.js?v=20261231",
+            "https://help.atlasfunded.com/fee-refund",
+            "https://help.atlasfunded.com/resets"
+          ]
         }
       ],
-      "notes": "This is the standard two-phase evaluation. The firm does not highlight a particular account size, so the $100,000 account is used."
+      "notes": "This is the standard two-phase evaluation. The firm does not highlight a particular account size, so the $100,000 account is used.",
+      "reset_fee": null,
+      "activation_fee": null
     },
     "funded_trader_markets_2step_plus_100k": {
       "trailing_basis": "eod",
@@ -5845,7 +6331,15 @@
           ]
         }
       ],
-      "notes": "The homepage plan builder marks the 50K Static account as popular. The profit target is $3,750, and the loss floor is fixed at $49,000. There is no daily loss limit. The evaluation requires two qualifying days, and the best day is limited to 50%."
+      "notes": "The homepage plan builder marks the 50K Static account as popular. The profit target is $3,750, and the loss floor is fixed at $49,000. There is no daily loss limit. The evaluation requires two qualifying days, and the best day is limited to 50%.",
+      "activation_fee": {
+        "amount": 5,
+        "currency": "USD",
+        "source_url": "https://daytraders.com/help/articles/17704089-trading-hours-holidays-and-overnight-positions",
+        "checked_date": "2027-01-02",
+        "notes": "Due after passing."
+      },
+      "activation_timing": "all_evaluation_phases"
     },
     "vest_evaluation_100k_10pct_6pct": {
       "history": [],

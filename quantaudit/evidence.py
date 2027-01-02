@@ -1,8 +1,8 @@
 """Evidence breakdown, configurable verdict rules, one-line summary, and study-grounded confidence.
 
-Reads all thresholds from a single VerdictConfig so stricter rules (e.g. 90/95 DSR)
-can be switched on without rewriting callers. Defaults to current engine thresholds
-(80/50) with the approved trade-count minimums (<5 no report, 5-9 descriptive only,
+Reads all thresholds from a single VerdictConfig. Defaults to 95% DSR for the top
+verdict and an intermediate tier from 80% to below 95%; the legacy 80% configuration
+remains available. Uses the approved trade-count minimums (<5 no report, 5-9 descriptive only,
 10-29 provisional, PSR/DSR n/a under 10 or zero variance).
 
 Pure statistical diagnostics of supplied past trades; no signals or advice.
@@ -11,8 +11,8 @@ Pure statistical diagnostics of supplied past trades; no signals or advice.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
-from typing import Dict, List, Optional
+from dataclasses import asdict, dataclass
+from typing import Dict, List, Optional, Tuple
 
 
 @dataclass(frozen=True)
@@ -35,11 +35,26 @@ class VerdictConfig:
     max_pbo_pct: float = 25.0
     # Cost survival cut-off (bps per side)
     min_breakeven_bps: float = 3.0
-    # Flag indicating whether stricter proposed 90/95 rules are active
+    # Flag indicating whether strict 95% thresholds (including positive OOS Sharpe) are active
     use_proposed_thresholds: bool = False
+    # Lower bound of the optional intermediate tier; None disables it
+    dsr_some_evidence: Optional[float] = None
 
 
-DEFAULT_VERDICT_CONFIG = VerdictConfig()
+SOME_EVIDENCE = "Some evidence, more trades needed"
+
+LEGACY_VERDICT_CONFIG = VerdictConfig()
+
+DEFAULT_VERDICT_CONFIG = VerdictConfig(
+    name="default_95_80",
+    dsr_low_risk=0.95,
+    dsr_moderate=0.50,
+    dsr_cautious_high=0.95,
+    min_wf_retention=0.50,
+    require_oos_sharpe_positive=True,
+    use_proposed_thresholds=True,
+    dsr_some_evidence=0.80,
+)
 
 PROPOSED_VERDICT_CONFIG = VerdictConfig(
     name="proposed_90_95",
@@ -75,6 +90,93 @@ _VALIDATION_CONFIDENCE_TABLE = {
         (10**9, 0.2, 17.9, "Strict noise control, moderate power at n>=250"),
     ],
 }
+
+
+# Derived after the study: legacy 80% top-verdict rate minus 95% top-verdict rate.
+_TIER_CONFIDENCE = [
+    (59, 6.0, 3.5),
+    (119, 3.8, 8.8),
+    (249, 4.4, 17.0),
+    (499, 1.0, 23.0),
+    (10**9, 0.0, 29.2),
+]
+
+
+def build_some_evidence(n: int, dsr_pct: float, trials: int, deflated: Optional[dict]) -> dict:
+    """Build the intermediate-tier explanation from MinTRL against the deflated benchmark."""
+    d = deflated or {}
+    req = d.get("mintrl_trades")
+    needed = None
+    approx = None
+    if d.get("is_infinite"):
+        status = "infinite"
+        req = None
+        more = "The current results do not allow a finite estimate of how many more trades are needed."
+    elif req is None or not isinstance(req, (int, float)) or not math.isfinite(float(req)):
+        status = "unavailable"
+        req = None
+        more = "An estimate of the additional trades needed is unavailable; more trades are needed to reassess these results."
+    else:
+        req = int(req)
+        needed = max(req - n, 0)
+        if needed == 0:
+            status = "already_reached"
+            more = "These results are close to 95% DSR; add more trades and reassess."
+        elif needed > 1000:
+            status = "very_large"
+            more = "The current results suggest that a very large number of additional trades (more than 1,000) would be needed."
+        else:
+            status = "available"
+            step = 1 if needed < 10 else (5 if needed < 100 else 10)
+            approx = int(math.floor(needed / step + 0.5) * step)
+            phrase = "About 1 more trade is needed" if approx == 1 else f"About {approx:,} more trades are needed"
+            more = f"{phrase} to reach 95% DSR, if the observed results persist."
+    return {
+        "key": "some_evidence_more_trades",
+        "label": SOME_EVIDENCE,
+        "n_trials_assumed": int(trials),
+        "dsr_trials_note": f"assuming N={int(trials)} strategy versions tried",
+        "benchmark_sharpe": d.get("benchmark_sharpe"),
+        "mintrl_trades": req,
+        "additional_trades_needed": needed,
+        "additional_trades_approx": approx,
+        "estimate_status": status,
+        "additional_trades_text": more,
+        "text": (
+            f"DSR is {float(dsr_pct):.2f}% assuming N={int(trials)} strategy versions tried, "
+            f"and the later trades met the requirements. {more}"
+        ),
+    }
+
+
+def _verdict_confidence(n_trades: int, overall_state: str, config: VerdictConfig) -> dict:
+    result = _base_verdict_confidence(n_trades, overall_state, config)
+    if config.dsr_some_evidence is None or result["simulated_noise_fp_rate_pct"] is None:
+        return result
+    for max_n, noise, detection in _TIER_CONFIDENCE:
+        if n_trades <= max_n:
+            break
+    result["simulated_noise_some_evidence_rate_pct"] = noise
+    result["simulated_detection_some_evidence_sr020_pct"] = detection
+    if overall_state == SOME_EVIDENCE:
+        result["level"] = "low"
+    result["note"] += (
+        f' The "{SOME_EVIDENCE}" tier, added after the study, accounted for {noise}% '
+        f"of the corresponding noise cases and {detection}% of detection cases. "
+        "This tier is intermediate evidence, not the top verdict."
+    )
+    return result
+
+
+def _later_trades_ok(audit: dict, config: VerdictConfig) -> bool:
+    wf = (audit.get("overfitting") or {}).get("walk_forward") or {}
+    stored = (audit.get("overfitting") or {}).get("later_trades_meet_requirements")
+    if stored is not None and (audit.get("overfitting") or {}).get("verdict_rules") == asdict(config):
+        return bool(stored)
+    is_sr = float(wf.get("is_sharpe_per_trade") or 0.0)
+    oos_sr = float(wf.get("oos_sharpe_per_trade") or 0.0)
+    wf_ret = float(wf.get("oos_to_is_retention") or 0.0)
+    return is_sr > 0.0 and oos_sr > 0.0 and wf_ret >= config.min_wf_retention
 
 
 def classify_report_status(n_trades: int, config: VerdictConfig = DEFAULT_VERDICT_CONFIG) -> dict:
@@ -133,7 +235,7 @@ def classify_report_status(n_trades: int, config: VerdictConfig = DEFAULT_VERDIC
     }
 
 
-def _verdict_confidence(n_trades: int, overall_state: str, config: VerdictConfig) -> dict:
+def _base_verdict_confidence(n_trades: int, overall_state: str, config: VerdictConfig) -> dict:
     """Empirical confidence context grounded in validation/verdict_validation_results.json."""
     if n_trades < config.min_trades_stats or overall_state in ("NO REPORT", "DESCRIPTIVE ONLY", "INSUFFICIENT DATA"):
         return {
@@ -185,6 +287,9 @@ def _verdict_confidence(n_trades: int, overall_state: str, config: VerdictConfig
 
 def _evaluate_overall_state(audit: dict, config: VerdictConfig) -> str:
     ov = audit.get("overfitting") or {}
+    # Reuse the engine's decision, which classified unrounded values under the same rules.
+    if config.dsr_some_evidence is not None and ov.get("verdict_rules") == asdict(config) and ov.get("verdict"):
+        return str(ov["verdict"])
     n = int(ov.get("n_trades") or 0)
     if n < config.min_trades_report:
         return "NO REPORT"
@@ -212,9 +317,28 @@ def _evaluate_overall_state(audit: dict, config: VerdictConfig) -> str:
 
     if dsr >= config.dsr_low_risk and n >= config.min_trades_full and wf_ok and oos_ok and cpcv_ok:
         return "LOW OVERFIT RISK"
+    if (config.dsr_some_evidence is not None and config.dsr_some_evidence <= dsr
+            and n >= config.min_trades_full and wf_ok and oos_ok and cpcv_ok):
+        return SOME_EVIDENCE
     if dsr >= config.dsr_moderate:
         return "MODERATE / UNDER-SAMPLED"
     return "HIGH OVERFIT RISK"
+
+
+def _effective_trials(ov: dict) -> int:
+    dt = ov.get("dsr_trials") or {}
+    return int(dt.get("n_trials") or ov.get("n_trials_assumed") or 20)
+
+
+def _some_evidence_for_audit(audit: dict) -> dict:
+    ov = audit.get("overfitting") or {}
+    n = int(ov.get("n_trades") or 0)
+    suff = audit.get("sample_sufficiency") or {}
+    if isinstance(suff.get("vs_deflated"), dict):
+        return build_some_evidence(n, float(ov["dsr_pct"]), _effective_trials(ov), suff["vs_deflated"])
+    if ov.get("some_evidence"):
+        return dict(ov["some_evidence"])
+    return build_some_evidence(n, float(ov["dsr_pct"]), _effective_trials(ov), None)
 
 
 def _build_one_line_summary(
@@ -224,7 +348,7 @@ def _build_one_line_summary(
     status_info: dict,
     config: VerdictConfig,
 ) -> dict:
-    """Generate the one-line summary directly from the evidence breakdown (Pulse mapping)."""
+    """Generate the one-line summary directly from the evidence breakdown."""
     ov = audit.get("overfitting") or {}
     n = int(ov.get("n_trades") or 0)
     net_pnl = float(ov.get("net_pnl") or 0.0)
@@ -285,12 +409,46 @@ def _build_one_line_summary(
             "note": note,
         }
 
+    if overall_state == SOME_EVIDENCE:
+        tier = _some_evidence_for_audit(audit)
+        cusum = (audit.get("stability") or {}).get("cusum") or {}
+        note = ""
+        if cusum.get("status") == "OK" and cusum.get("alarm") and cusum.get("direction") == "downward":
+            note = f"A possible downward shift was flagged at trade {cusum.get('alarm_trade_index')}."
+        return {
+            "key": "some_evidence_more_trades",
+            "text": (
+                f"{SOME_EVIDENCE}: results held in later trades "
+                f"(DSR {float(dsr_pct):.2f}%, {tier['dsr_trials_note']}). "
+                f"{tier['additional_trades_text']}"
+            ),
+            "note": note,
+        }
+
     # Priority 6-9: MODERATE / UNDER-SAMPLED
     if overall_state == "MODERATE / UNDER-SAMPLED":
         wf_chk = by_id.get("walk_forward") or {}
         suff_chk = by_id.get("sample_sufficiency") or {}
         cv_chk = by_id.get("cross_validation") or {}
 
+        tier_fallback = (
+            config.dsr_some_evidence is not None
+            and n >= config.min_trades_full
+            and float(dsr_pct) >= config.dsr_some_evidence * 100.0
+        )
+        if tier_fallback and not _later_trades_ok(audit, config):
+            return {
+                "key": "moderate_later_weaker",
+                "text": "Inconclusive: results weakened in later trades." + provisional_suffix,
+                "note": "",
+            }
+        cv = ov.get("cpcv_stability") or {}
+        if tier_fallback and cv.get("status") == "OK" and float(cv.get("prob_oos_negative_pct", 0.0)) > config.max_cpcv_prob_neg_pct:
+            return {
+                "key": "moderate_split_variation",
+                "text": "Inconclusive: results varied across different splits of these trades." + provisional_suffix,
+                "note": "",
+            }
         if wf_chk.get("status") == "weakens":
             return {
                 "key": "moderate_later_weaker",
@@ -688,6 +846,19 @@ def compute_evidence_breakdown(
             "sub_metrics": {"breakeven_slippage_bps_per_side": round(be_val, 2)},
         })
 
+    tier = _some_evidence_for_audit(audit) if overall_state == SOME_EVIDENCE else None
+    if config.dsr_some_evidence is not None:
+        sig_check = next(c for c in checks if c["id"] == "return_significance")
+        sig_check["threshold"] = (
+            f">= {config.dsr_low_risk * 100:.0f}% "
+            f"(some evidence >= {config.dsr_some_evidence * 100:.0f}% and < {config.dsr_low_risk * 100:.0f}%; "
+            f"moderate >= {config.dsr_moderate * 100:.0f}%)"
+        )
+        if tier is not None:
+            sig_check["status"] = "weakens"
+            sig_check["detail"] = tier["text"]
+            trials = tier["n_trials_assumed"]
+
     assessed = sum(1 for c in checks if c["status"] != "cannot_assess")
     total = len(checks)
     supports_n = sum(1 for c in checks if c["status"] == "supports")
@@ -709,6 +880,31 @@ def compute_evidence_breakdown(
     elif overall_state == "INSUFFICIENT DATA":
         what_changes.append(
             "A log with at least 10 closed trades and non-zero variation in per-trade returns is needed to compute DSR and an overall verdict."
+        )
+    elif overall_state == SOME_EVIDENCE:
+        what_changes.append(
+            f"Moving to LOW OVERFIT RISK requires DSR of at least {config.dsr_low_risk * 100:.0f}% "
+            f"(currently {float(dsr_pct):.2f}% assuming N={trials} strategy versions tried), "
+            f"while still meeting the later-trade and split requirements. {tier['additional_trades_text']}"
+        )
+        what_changes.append(
+            f"State would move to MODERATE / UNDER-SAMPLED if later trades no longer meet the requirements, "
+            f"or if DSR fell below {config.dsr_some_evidence * 100:.0f}% and remained at least {config.dsr_moderate * 100:.0f}%; "
+            f"below {config.dsr_moderate * 100:.0f}% DSR it would be HIGH OVERFIT RISK."
+        )
+    elif overall_state == "LOW OVERFIT RISK" and config.dsr_some_evidence is not None:
+        what_changes.append(
+            f"State would move to {SOME_EVIDENCE} if DSR fell below {config.dsr_low_risk * 100:.0f}% "
+            f"and remained at least {config.dsr_some_evidence * 100:.0f}%, while later-trade and split requirements still hold."
+        )
+        what_changes.append(
+            f"State would move to MODERATE / UNDER-SAMPLED if DSR fell below {config.dsr_some_evidence * 100:.0f}% "
+            f"and remained at least {config.dsr_moderate * 100:.0f}%, if walk-forward retention fell below "
+            f"{config.min_wf_retention * 100:.0f}%, if later-period Sharpe was not positive, or if more than "
+            f"{config.max_cpcv_prob_neg_pct:.0f}% of purged CPCV OOS splits turned negative."
+        )
+        what_changes.append(
+            f"State would move to HIGH OVERFIT RISK if DSR fell below {config.dsr_moderate * 100:.0f}%."
         )
     elif overall_state == "LOW OVERFIT RISK":
         what_changes.append(
@@ -752,6 +948,7 @@ def compute_evidence_breakdown(
 
     return {
         "overall_state": overall_state,
+        "some_evidence": tier,
         "config_name": config.name,
         "use_proposed_thresholds": config.use_proposed_thresholds,
         "report_status": status_info["report_status"],
