@@ -280,3 +280,90 @@ p < 0.05 is described as "statistically detectable" and p ≥ 0.05 as "not detec
 - **By weekday.** Trades are grouped by the calendar weekday of their close date.
 - Each bucket reports trade count, net P&L, win rate (P&L > 0) and expectancy (mean P&L).
 - **R-multiples** need each trade's initial risk (stop distance × size), which most broker exports don't include. R_i = net P&L_i / risk_i, computed only for trades with a positive recorded risk (explicit risk column, or |entry − stop| × qty × contract size). Reported: expectancy in R (mean), total R, average win and loss in R (breakevens excluded), largest win and loss in R, % of trades worse than −1R, and coverage (% of trades with risk). Trades without risk show n/a. If any trade is beyond ±20R, a warning says the export probably lacks a contract size, so risk is understated.
+
+## Round 4 additions
+
+### Robustness panel (`robustness.py`, `compute_robustness`)
+
+"What would break this result?" describes how much the recorded net P&L depended on a few trades, on random subsets, and on calendar periods. It needs at least 10 trades; otherwise it returns n/a with a reason.
+
+- **Best-k removal.** Trades are sorted by P&L, largest first. For k = 1, 3, 5 and k = round(0.10 n) the k largest trades are removed and the remaining trades, kept in their original order, give net P&L, per-trade Sharpe and profit factor. Per-trade Sharpe is mean / sample sd (ddof = 1) of r_i = pnl_i / equity_(i-1), with equity rebuilt from the starting cash over the remaining trades. Profit factor is gross profit / gross loss.
+- **Smallest k that breaks the result.** The smallest k such that net P&L minus the sum of the k largest trades is <= 0, searched up to k = floor(0.20 n). If none is found the result is "none up to 20%". If net P&L is already <= 0, k = 0.
+- **Worst-k removal.** The same table with the k smallest trades removed, for symmetry.
+- **Random-drop bootstrap.** For drop fractions 10% and 20%, m = round(fraction x n) trades are removed uniformly at random without replacement, B = 2000 times, numpy `default_rng(42)`. Reported: the share of resamples with net P&L <= 0, the 5th percentile of the per-trade Sharpe, and the median net P&L. This is a subsampling check of sensitivity to which trades are included, not a confidence interval for a future result.
+- **Calendar periods.** Trades are grouped by calendar year, or by calendar quarter when the span from the first to the last trade is under 2 years (730 days). Each period reports n, net P&L and per-trade Sharpe (using each trade's return on the full equity path). The share of periods with net P&L above zero is reported. n/a if any trade lacks a parseable date.
+- **Concentration.** Top-5-trade share = sum of the 5 largest trade P&Ls / net P&L; top-day share = largest calendar-day P&L / net P&L. Reported only when net P&L > 0; shares can exceed 100% when losing trades offset the top winners.
+- These are descriptive decompositions of the supplied trades. No citation is attached beyond the definitions above.
+
+### Prop-rule time machine (`rule_diff.py`, `compare_rule_sets`)
+
+`compare_rule_sets(trades, rules_old, rules_new, seed=42, n_sims=10000, ...)` compares two rule sets on the same simulated paths (common random numbers; Glasserman 2004, ch. 4). Each rule set is a preset name or a dict with an optional `preset` key plus overrides, or a preset's history entry.
+
+- One draw matrix is generated with `default_rng(seed)` of shape (n_sims, max horizon of the two rule sets). Each rule set uses the first `max_days` columns of that matrix, so path s is the same sequence of source days under both rule sets. The day replay follows the same rules as `simulate_prop_firm_days` (day-level resampling, trades in order within a day, EOD or intraday trailing, optional lock, daily loss that fails or pauses, minimum days, consistency).
+- Pass probability under each rule set, and the difference (new minus old) in percentage points.
+- 95% interval for the difference from the paired 2x2 table (pass both, old pass/new fail, old fail/new pass, fail both): Newcombe (1998) method 10 for paired proportions, which combines the Wilson intervals of the two marginal proportions with an estimate of their correlation. A McNemar chi-square p-value with continuity correction is also reported.
+- Flip shares: old pass and new fail, and old fail and new pass. Each flip is attributed to the rule that ended the path under the rule set where it did not pass (maximum overall loss, maximum daily loss, or the end of the horizon without reaching the target); the most common cause is reported.
+- Deterministic replay: the supplied trading days are replayed once in recorded chronological order under each rule set, with no horizon cap. Reported: outcome under each, and, when the outcomes differ, the first trade at which the two replays' states differ, with its date, 1-based trade index, and the rule that ended one of them.
+- Preset history: each preset in `PROP_FIRM_PRESETS` has a `history` list of `{valid_from, valid_to, changes, source_url, checked_date}`. Only changes confirmed on official pages are stored. `apex_eod_50k` carries the legacy 50K evaluation (profit goal $3,000, trailing threshold $2,500 on the highest live balance, no daily max drawdown, minimum seven trading days; retired for new purchase as of March 1, 2026). Sources: https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/ , https://apextraderfunding.com/legacy-products/ , https://apextraderfunding.com/help-center/legacy-products/legacy-products-overview/ (checked 2026-12-31). The legacy start date is not stated, so `valid_from` is null. FTMO and Topstep histories are empty: Topstep's consistency page says the earlier consistency target was 50% with a buffer, versus 55% now, but no effective date was confirmed, and no FTMO change was confirmed. By default `run_full_audit` compares the Apex legacy 50K evaluation with the current Apex 50K EOD evaluation; pass `rule_sets=(old, new)` to compare others.
+
+### Wiring and verdicts
+
+`run_full_audit` adds `robustness` and `rule_comparison`. `check_our_numbers` adds `robustness_inputs` (net P&L, the five largest and five smallest trade P&Ls, the 10% k, the 20% search limit, and the panel tables) and `rule_comparison_inputs` (seed, n_sims, paired counts, interval, flip causes, actual-sequence replay). Verdict sections `robustness` and `rule_comparison` describe past trades and simulated replays only, and avoid the banned words.
+
+## References (round 4)
+
+- Newcombe, R. G. (1998). Improved confidence intervals for the difference between binomial proportions based on paired data. Statistics in Medicine 17, 2635-2650.
+- McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika 12, 153-157.
+- Glasserman, P. (2004). Monte Carlo Methods in Financial Engineering. Springer, ch. 4 (variance reduction, common random numbers).
+- Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. JASA 22, 209-212.
+
+## Round 5 additions
+
+### Additional prop-firm presets (propfirm.py, rule_diff.py)
+
+Five presets are added: tradeify_select_50k, fundednext_stellar_2step_100k, myfundedfutures_rapid_50k, takeprofittrader_classic_50k and lucidflex_50k. Their rules, sources checked on 2026-12-31, and unverified items are listed in docs/reference_numbers_v5.md.
+
+- End-of-day trailing enforced during the day: trailing_basis = "eod_realtime" is an explicit name for the existing "eod" behaviour. The loss floor is updated only from the closing balance, and every closed trade is checked against the floor in force that day. breach_check separates enforcement timing from floor updates. Its default, "intraday", preserves existing behaviour; "eod" checks loss limits and passing only at the end of each day. This applies to evaluation and funded phases and to rule comparisons.
+- Consistency: best_day_share_of_profit accepts any cap (40% or 50% in the new presets). strict: true now also applies during evaluation: the best day must be strictly below cap × total profit, as Take Profit Trader states. Without strict, equality is allowed.
+- Sequential evaluation phases: additional_phases lists later phases. Each inherits the first phase's rules, applies its own overrides, and starts from the original account balance with a fresh horizon. The challenge passes only if every phase passes; phases reports each phase. Later phase k (k = 2, 3, …) uses seed + k. The rule comparison uses the same phase seeds for its bootstrap. Its deterministic replay of the actual log continues into the next phase on the following recorded day. The existing FTMO preset remains a Phase 1 preset.
+- Withdrawal limits: a funded phase may define withdrawal = {minimum, retain, profit_share}. The amount available is profit − retain, capped at profit_share × profit when a share is given. The first payout requires that amount to be at least minimum. Funded min_trading_days adds a minimum number of funded trading days.
+
+run_full_audit simulates these presets along with the original three.
+
+## Conventions
+
+Numbers can differ between QuantAudit and other tools even when both are implemented correctly, because the tools use different statistical conventions. The seven differences below are conventions, not errors.
+
+| Metric | QuantAudit convention | Common alternative | Why the numbers differ |
+|---|---|---|---|
+| Kurtosis and skewness (`moments.py`) | Pearson (non-excess) kurtosis \(m_4/m_2^2\), where a normal distribution has kurtosis 3. Skewness is the bias-corrected sample skew \(G_1\). Excess kurtosis is also reported separately as Pearson kurtosis minus 3. | Fisher excess kurtosis, where a normal distribution has kurtosis 0 (`scipy.stats.kurtosis` default), and the bias-corrected sample kurtosis used by pandas `Series.kurt()`. Some tools also use uncorrected skewness. | Subtracting 3 shifts the value; using \(n-1\)-based or bias-corrected estimators changes it further on small samples. PSR, DSR and MinTRL require Pearson kurtosis, so that is the value passed to them. |
+| VaR and CVaR (`practical.py`) | Historical: VaR is the negative of the linearly interpolated empirical quantile (default 5%). CVaR is the negative mean of returns at or below that quantile. | Parametric Gaussian VaR, \(-\left(\mu + z_{1-\alpha}\sigma\right)\), and a CVaR computed from the Gaussian cutoff or from the normal distribution, as in QuantStats defaults. | Historical values reflect the actual observed tail, including skew and fat tails. Parametric values depend only on the mean and standard deviation and assume a normal shape. Reported values are positive for losses and can be negative if even the lower tail is positive. |
+| Lo (2002) adjusted Sharpe (`significance.py`) | Uses autocorrelations up to \(K=\min(\min(10,\lfloor n/4\rfloor), q-1)\), treating later autocorrelations as zero. | Lo's full formula sums all lags from 1 to \(q-1\) (for example, 251 lags for daily returns). | Short logs give very noisy high-lag autocorrelation estimates. Truncation reduces that noise but drops any genuine dependence beyond lag 10. The result matches Lo's formula when the same truncated lags are used. |
+| Two-sample KS p-value (`live_compare.py`) | Asymptotic Kolmogorov distribution with Stephens' correction: \(\lambda=(\sqrt{n_e}+0.12+0.11/\sqrt{n_e})D\), \(n_e=n_1n_2/(n_1+n_2)\). | Exact permutation p-value (`scipy.stats.ks_2samp(method="exact")`), or the uncorrected asymptotic p-value using \(\sqrt{n_e}D\). | The exact test enumerates discrete arrangements of the combined sample. The approximation is close for moderate and large continuous samples; it can differ noticeably for small samples or samples with many tied values. The statistic \(D\) itself is the same. |
+| Profit factor with no losing trades | `overfitting.profit_factor` returns the numeric sentinel 99.0 when gross profit is positive and gross loss is zero, and 0.0 when both are zero. `practical.trade_stats.profit_factor` returns null, with display "no losses" or "n/a". | Infinity, or a missing value (null). | Dividing by zero gross loss is undefined. The two QuantAudit fields retain their existing output formats; consumers should show the undetermined profit factor consistently and not interpret 99 as a measured ratio. |
+| Live comparison return basis | Two comparisons exist side by side. `risk.compute_live_drift` uses \(\pi_i/E_0\) (fixed starting cash) and a two-sample z-score. `live_compare.compare_live_backtest` uses \(\pi_i/E_{i-1}\) (equity before each trade) and Welch's t-test. | Always using one basis, either fixed starting capital or compounding current equity. Both tests can use normal or Student t reference distributions. | After gains or losses, current equity differs from starting equity, so each percentage return differs. The z-score and Welch statistic are usually close; their p-values differ mainly for small samples because Welch's test uses Student t degrees of freedom. |
+| Sortino downside deviation (`overfitting.py`, `daily.py`) | \(DD=\sqrt{\frac1n\sum_{i=1}^n\min(r_i,0)^2}\): minimum acceptable return 0, averaged over all observations. This agrees with QuantStats Sortino. | Compute the deviation using only losing observations, \(\sqrt{\frac1{n_-}\sum_{r_i<0}r_i^2}\), or divide by \(n-1\) or \(n_- - 1\). | Dividing by fewer observations generally increases downside deviation and lowers Sortino. Using only losing trades also ignores how often the strategy lost relative to the whole log. |
+
+Sharpe ratios use the sample standard deviation (ddof = 1). Per-trade ratios are annualised with the inferred, overridden or fallback trades per year \(k\); daily ratios use 252 days; CAGR uses 365.25 calendar days per year. Tools that use population standard deviation (ddof = 0), 252 for every trade-level series, 365 calendar days, or zero-filled non-trading days will report different annualised values.
+
+## Corrections of 2 January 2027
+
+### Newcombe paired interval
+
+`rule_diff.newcombe_paired_ci(a, b, c, d)` gives the 95% interval for \(p_{new}-p_{old}\), where \(a\) = pass both, \(b\) = old pass and new fail, \(c\) = old fail and new pass, and \(d\) = fail both. With Wilson intervals \([l_{old},u_{old}]\) and \([l_{new},u_{new}]\):
+
+$$ L = (p_{new}-p_{old}) - \sqrt{(p_{new}-l_{new})^2 - 2\phi(p_{new}-l_{new})(u_{old}-p_{old}) + (u_{old}-p_{old})^2} $$
+
+$$ U = (p_{new}-p_{old}) + \sqrt{(u_{new}-p_{new})^2 - 2\phi(u_{new}-p_{new})(p_{old}-l_{old}) + (p_{old}-l_{old})^2} $$
+
+For \(\phi\), the numerator is \(A=ad-bc\); when \(A>0\), Newcombe's method 10 replaces it by \(\max(A-n/2,0)\). The denominator is \(\sqrt{(a+c)(b+d)(a+b)(c+d)}\), and \(\phi=0\) if that denominator is zero. Previously the half-widths were paired for the opposite difference, and a small positive \(A\) (up to \(n/2\)) was left uncorrected.
+
+### Undefined Sortino
+
+If the per-trade downside deviation is zero (\(\le 10^{-12}\)), `overfitting.sortino_annualized` is null instead of 0.0. This covers logs with only winning trades, a single winning trade, and logs with only zero P&L. It matches `daily.sortino_daily`. A `sortino` verdict explains that the value is undefined. Other metrics and the overfit verdict are unaffected.
+
+### Depleted account equity
+
+If starting equity or the equity after any closed trade is at or below zero, `overfitting.account_depleted` and `practical.drawdown.account_depleted` are true. The flag stays true even if later recorded trades bring equity back above zero. When depleted, `max_drawdown_pct` in both places is 100.0, so it remains numeric. Otherwise the drawdown calculation is unchanged and the flag is false.
+
+For a depleted account, `overfitting.return_to_drawdown` and `practical.drawdown.calmar_ratio` are null, because returns after equity reaches zero are not meaningful; `calmar_note` gives the reason. Depletion does not change `overfitting.verdict`, which still uses the same DSR, trade-count, walk-forward and CPCV criteria, because a balance of zero or below is not by itself evidence of overfitting and may result from entering a starting balance that is too small. A separate `account_depletion` verdict reports that the balance reached zero or below and suggests checking the starting balance entered. Dollar equity, net P&L and total return still show the full recorded amounts. Daily Sharpe and Sortino remain unavailable when equity reaches zero or below. An empty log still returns the existing empty-input result without these fields.

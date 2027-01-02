@@ -21,6 +21,8 @@ from .runs import runs_test
 from .live_compare import compare_live_backtest
 from .spa import spa_test
 from .pbo import compute_pbo_cpcv
+from .robustness import compute_robustness
+from .rule_diff import compare_rule_sets
 
 
 def run_full_audit(
@@ -40,6 +42,7 @@ def run_full_audit(
     contract_size_known: Optional[bool] = None,
     strategy_versions=None,
     open_trade_dip_pct: float = 0.0,
+    rule_sets=None,
 ) -> dict:
     """Execute complete overfitting, Monte Carlo, slippage, and optional drift audit."""
     overfit = compute_overfitting_metrics(
@@ -106,6 +109,9 @@ def run_full_audit(
             compare_live_backtest(trades, live_trades, starting_cash=starting_cash)
             if live_trades else None
         ),
+        "robustness": compute_robustness(trades, starting_cash),
+        "rule_comparison": _default_rule_comparison(
+            trades, starting_cash, prop_n_sims, prop_seed, open_trade_dip_pct, rule_sets),
         "trades": [t.to_dict() for t in trades],
     }
     if strategy_versions is not None:
@@ -115,6 +121,25 @@ def run_full_audit(
         audit["contract_size_known"] = bool(contract_size_known)
     audit["verdicts"] = plain_english_verdicts(audit)
     return audit
+
+
+def _default_rule_comparison(trades, starting_cash, n_sims, seed, dip, rule_sets):
+    """Compare two rule sets. Default: Apex legacy 50K evaluation (history entry) vs current Apex 50K EOD."""
+    if rule_sets is not None:
+        old, new = rule_sets
+        labels = None
+    else:
+        hist = (PROP_FIRM_PRESETS.get("apex_eod_50k") or {}).get("history") or []
+        if not hist:
+            return {"status": "NA", "reason": "No confirmed historical rule set is stored for the default comparison."}
+        old = {"preset": "apex_eod_50k", **hist[0]["changes"], "label": hist[0]["label"]}
+        new = "apex_eod_50k"
+    res = compare_rule_sets(trades, old, new, seed=seed, n_sims=n_sims,
+                            starting_cash=starting_cash, open_trade_dip_pct=dip)
+    if rule_sets is None and res.get("status") == "OK":
+        res["comparison"] = "apex_legacy_50k_vs_apex_eod_50k"
+        res["old"]["history_source_url"] = hist[0]["source_url"]
+    return res
 
 
 def render_html_dashboard(
@@ -324,13 +349,16 @@ function computeClientAudit(trades, cash, nTrials, targetPct, maxDDPct, dailyPct
   const pnls = trades.map(t => Number(t.pnl || 0));
   const notionals = trades.map(t => Number(t.notional || cash * 0.1));
   let eq = cash, peak = cash, maxDD = 0;
+  let accountDepleted = n > 0 && cash <= 0;
+  if (accountDepleted) maxDD = 100;
   const rets = [];
   for (let i = 0; i < n; i++) {{
     const prev = Math.max(eq, 1);
     rets.push(pnls[i] / prev);
     eq += pnls[i];
     if (eq > peak) peak = eq;
-    const dd = ((peak - eq) / peak) * 100;
+    if (eq <= 0) accountDepleted = true;
+    const dd = accountDepleted ? 100 : Math.min(100, ((peak - eq) / peak) * 100);
     if (dd > maxDD) maxDD = dd;
   }}
   const mean = rets.reduce((a,b)=>a+b,0)/Math.max(n,1);
@@ -431,7 +459,7 @@ function computeClientAudit(trades, cash, nTrials, targetPct, maxDDPct, dailyPct
 
   return {{
     n, netPnl, retPct: (netPnl/cash)*100, winRate: (wins.length/Math.max(n,1))*100,
-    pf, maxDD, sr, srAnn, skew, kurt, psrVal, dsrVal, sr0, minTrl,
+    pf, maxDD, accountDepleted, sr, srAnn, skew, kurt, psrVal, dsrVal, sr0, minTrl,
     isSr, oosSr, wfRet, verdict, vCls,
     passProb: (passed/nPaths)*100, failDDProb: (failDD/nPaths)*100, failDailyProb: (failDaily/nPaths)*100,
     ddMed: pct(dds, 0.5), dd95: pct(dds, 0.95), dd99: pct(dds, 0.99),
@@ -488,6 +516,7 @@ function render() {{
 
   document.getElementById("overfitTable").innerHTML = `
     <tr><th>Metric</th><th>Value</th></tr>
+    <tr><td>Maximum Drawdown</td><td>-${{r.maxDD.toFixed(2)}}%${{r.accountDepleted ? ' (account equity reached zero or below)' : ''}}</td></tr>
     <tr><td>Win Rate / Profit Factor</td><td>${{r.winRate.toFixed(1)}}% / ${{r.pf.toFixed(2)}}</td></tr>
     <tr><td>Return Skewness / Kurtosis</td><td>${{r.skew.toFixed(2)}} / ${{r.kurt.toFixed(2)}}</td></tr>
     <tr><td>Min Track Record Length (95%)</td><td>${{r.minTrl ? r.minTrl + " trades" : "Unachievable (SR <= 0)"}}</td></tr>

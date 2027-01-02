@@ -28,6 +28,8 @@ from .significance import compute_significance, lo_adjusted_sharpe, clustered_me
 from .runs import runs_test
 from .spa import spa_test
 from .live_compare import compare_live_backtest
+from .robustness import compute_robustness
+from .rule_diff import compare_rule_sets
 
 __all__ = [
     "Trade",
@@ -61,4 +63,6 @@ __all__ = [
     "runs_test",
     "spa_test",
     "compare_live_backtest",
+    "compute_robustness",
+    "compare_rule_sets",
 ]

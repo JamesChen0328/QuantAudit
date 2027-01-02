@@ -49,6 +49,7 @@ PROP_FIRM_PRESETS: Dict[str, dict] = {
         "max_days": 60,
         "source_url": "https://ftmo.com/en/trading-objectives/",
         "checked_date": "2026-12-31",
+        "history": [],
         "unverified": ["max_days: no time limit stated for the 2-Step; 60 trading days is a simulation horizon, not a firm rule"],
         "notes": "Swing accounts bought on/after 17/12/26 in selected countries: daily loss 3% (not modelled by default).",
         # First payout on the FTMO Account (2-Step). Source: https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/
@@ -100,6 +101,7 @@ PROP_FIRM_PRESETS: Dict[str, dict] = {
         "max_days": 60,
         "source_url": "https://help.topstep.com/en/articles/8284197-trading-combine-parameters",
         "checked_date": "2026-12-31",
+        "history": [],
         "unverified": ["max_days: no time limit; 60 trading days is a simulation horizon, not a firm rule"],
         "notes": "Optional Daily Loss Limit $1,000 can be enabled by setting max_daily_loss=1000 (pauses the day, does not fail).",
         # First payout on the Express Funded Account, Standard path. Sources:
@@ -157,6 +159,38 @@ PROP_FIRM_PRESETS: Dict[str, dict] = {
             "max_days: 30 calendar days of access approximated as 21 trading days",
             "trailing_lock_level: platform dependent (Rithmic/Wealthcharts lock at $53,000; Tradovate no lock); default none",
         ],
+        "history": [
+            {
+                "label": "Apex legacy 50K evaluation (Full)",
+                "valid_from": None,
+                "valid_to": "2026-03-01",
+                "changes": {
+                    "profit_target": 3000.0,
+                    "max_overall_loss": 2500.0,
+                    "drawdown_mode": "trailing",
+                    "trailing_basis": "intraday",
+                    "trailing_lock_level": None,
+                    "max_daily_loss": None,
+                    "min_trading_days": 7,
+                },
+                "source_url": "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/",
+                "source_urls": [
+                    "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/",
+                    "https://apextraderfunding.com/legacy-products/",
+                    "https://apextraderfunding.com/help-center/legacy-products/legacy-products-overview/",
+                ],
+                "checked_date": "2026-12-31",
+                "notes": (
+                    "Official legacy pages: 50K Full legacy evaluation profit goal $3,000, trailing threshold $2,500 "
+                    "based on the highest live balance during trades (intraday), no daily max drawdown, minimum seven "
+                    "trading days. Legacy products were retired for new purchase as of March 1, 2026. valid_from is "
+                    "unknown. The intraday threshold is approximated from closed-trade balances unless open_trade_dip_pct "
+                    "is set. Tradovate legacy evaluations trail indefinitely (no lock); Rithmic/Wealthcharts legacy "
+                    "evaluations stop trailing when the threshold reaches the profit target."
+                ),
+                "unverified": ["valid_from: start date of the legacy rules not stated on the pages checked"],
+            }
+        ],
         "notes": "Intraday variant (real-time trailing, no DLL): https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/",
         # First payout on the EOD Performance Account 50K. Sources:
         # https://apextraderfunding.com/help-center/additional-helpful-items/eod-payouts/
@@ -191,6 +225,328 @@ PROP_FIRM_PRESETS: Dict[str, dict] = {
         },
     },
 }
+
+
+# Round 5 presets. Every listed source was checked on the firm's own site on 2026-12-31.
+PROP_FIRM_PRESETS.update({'tradeify_select_50k': {'firm': 'Tradeify',
+                         'label': 'Tradeify Select 50K',
+                         'account_size': 50000.0,
+                         'profit_target': 3000.0,
+                         'max_daily_loss': None,
+                         'daily_loss_fails': False,
+                         'max_overall_loss': 2000.0,
+                         'drawdown_mode': 'trailing',
+                         'trailing_basis': 'eod_realtime',
+                         'trailing_lock_level': None,
+                         'min_trading_days': 3,
+                         'consistency': {'type': 'best_day_share_of_profit', 'cap': 0.4},
+                         'max_days': 60,
+                         'time_limit_days': None,
+                         'source_url': 'https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts',
+                         'source_urls': ['https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts',
+                                         'https://help.tradeify.co/en/articles/10495897-rules-trailing-max-drawdowns',
+                                         'https://help.tradeify.co/en/articles/12268494-common-faqs'],
+                         'checked_date': '2026-12-31',
+                         'history': [],
+                         'unverified': ['max_days: 60 trading days is a simulation horizon, not a firm rule'],
+                         'notes': 'Default 40% consistency (exactly 40% is allowed). Alternatives: 30% with '
+                                  '4 minimum days, or a 50% add-on with 2 days. Evaluation floor does not '
+                                  'lock; funded floor locks at $50,100. Funded phase modelled as Select '
+                                  'Flex; Select Daily is not the default. Earlier $2,500 target has no '
+                                  'documented change date, so history is empty. Inactivity rules are not '
+                                  'modelled.',
+                         'funded': {'label': 'Tradeify Select Flex 50K',
+                                    'start_balance': 'account_size',
+                                    'max_daily_loss': None,
+                                    'daily_loss_fails': False,
+                                    'max_overall_loss': 2000.0,
+                                    'drawdown_mode': 'trailing',
+                                    'trailing_basis': 'eod_realtime',
+                                    'trailing_lock_level': 50100.0,
+                                    'min_calendar_days_after_first_trade': 0,
+                                    'min_profitable_days': 5,
+                                    'profitable_day_min': 150.0,
+                                    'min_profit': 0.0,
+                                    'consistency': None,
+                                    'max_days': 60,
+                                    'source_urls': ['https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies',
+                                                    'https://help.tradeify.co/en/articles/10495897-rules-trailing-max-drawdowns',
+                                                    'https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts'],
+                                    'checked_date': '2026-12-31',
+                                    'unverified': ['max_days: no payout deadline used; 60 trading days is a '
+                                                   'simulation horizon',
+                                                   'withdrawal: minimum payout $250 and up to 50% of profit '
+                                                   'imply $500 profit; the same page also says the first '
+                                                   'Flex payout has no minimum balance requirement'],
+                                    'withdrawal': {'minimum': 250.0, 'retain': 0.0, 'profit_share': 0.5}}},
+ 'fundednext_stellar_2step_100k': {'firm': 'FundedNext',
+                                   'label': 'FundedNext Stellar 2-Step 100K (Phases 1 and 2)',
+                                   'account_size': 100000.0,
+                                   'profit_target': 8000.0,
+                                   'max_daily_loss': 5000.0,
+                                   'daily_loss_fails': True,
+                                   'max_overall_loss': 10000.0,
+                                   'drawdown_mode': 'static',
+                                   'trailing_basis': 'eod',
+                                   'trailing_lock_level': None,
+                                   'min_trading_days': 5,
+                                   'consistency': None,
+                                   'max_days': 60,
+                                   'time_limit_days': None,
+                                   'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                   'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                                   'https://fundednext.com/general-rules/cfds/trading-objectives',
+                                                   'https://help.fundednext.com/en/articles/8019811-how-can-i-calculate-the-daily-loss-limit',
+                                                   'https://help.fundednext.com/en/articles/14702484-understanding-the-quick-strike-parameter-on-fundednext'],
+                                   'checked_date': '2026-12-31',
+                                   'history': [],
+                                   'unverified': ['max_days: 60 trading days is a simulation horizon, not a '
+                                                  'firm rule',
+                                                  'quick_strike: profit share from trades closed within 30 '
+                                                  'seconds must stay below 30%; trade durations are not '
+                                                  'simulated',
+                                                  'min_trading_days: general rules count only days with '
+                                                  'non-zero P&L, challenge page counts days with at least '
+                                                  'one trade; every simulated day is counted',
+                                                  'loss boundary: FundedNext wording mainly refers to '
+                                                  'exceeding the limits; as for other presets, touching a '
+                                                  'limit is treated as a breach',
+                                                  'additional_phases: Phase 2 is reset to the starting '
+                                                  'balance at the beginning of the next simulated day'],
+                                   'notes': '$100,000 account, standard rules without add-ons. Phase 1 '
+                                            'target 8%, Phase 2 target 5%; both phases must pass. Daily loss '
+                                            'is a fixed 5% of initial balance measured from the start of '
+                                            'each day. 60-day inactivity rule is not a challenge deadline. '
+                                            'Set additional_phases=[] to simulate Phase 1 only.',
+                                   'phase_label': 'Phase 1',
+                                   'additional_phases': [{'phase_label': 'Phase 2',
+                                                          'profit_target': 5000.0,
+                                                          'min_trading_days': 5}],
+                                   'funded': {'label': 'FundedNext Stellar 2-Step 100K Account (21-day '
+                                                       'cycle)',
+                                              'start_balance': 'account_size',
+                                              'max_daily_loss': 5000.0,
+                                              'daily_loss_fails': True,
+                                              'max_overall_loss': 10000.0,
+                                              'drawdown_mode': 'static',
+                                              'trailing_basis': 'eod',
+                                              'trailing_lock_level': None,
+                                              'min_calendar_days_after_first_trade': 21,
+                                              'min_profitable_days': 0,
+                                              'profitable_day_min': 0.0,
+                                              'min_profit': 0.0,
+                                              'consistency': None,
+                                              'max_days': 60,
+                                              'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                                              'https://fundednext.com/general-rules/cfds/trading-objectives',
+                                                              'https://help.fundednext.com/en/articles/8019811-how-can-i-calculate-the-daily-loss-limit'],
+                                              'checked_date': '2026-12-31',
+                                              'unverified': ['max_days: no payout deadline used; 60 trading '
+                                                             'days is a simulation horizon',
+                                                             'min_profit: no minimum withdrawal amount '
+                                                             'published on the pages checked; any positive '
+                                                             'profit is used',
+                                                             'min_calendar_days_after_first_trade: 21 '
+                                                             "calendar days converted with the log's average "
+                                                             'calendar days per trading day; payout is '
+                                                             'checked on each simulated day from then on, '
+                                                             'not only at cycle boundaries',
+                                                             'risk rule: funded 3% per-trade risk limit and '
+                                                             'news-profit adjustment are not modelled',
+                                                             'quick_strike: requires trade durations; not '
+                                                             'modelled']}},
+ 'myfundedfutures_rapid_50k': {'firm': 'MyFundedFutures',
+                               'label': 'MyFundedFutures Rapid 50K',
+                               'account_size': 50000.0,
+                               'profit_target': 3000.0,
+                               'max_daily_loss': None,
+                               'daily_loss_fails': False,
+                               'max_overall_loss': 2000.0,
+                               'drawdown_mode': 'trailing',
+                               'trailing_basis': 'eod_realtime',
+                               'trailing_lock_level': 50100.0,
+                               'min_trading_days': 2,
+                               'consistency': {'type': 'best_day_share_of_profit', 'cap': 0.5},
+                               'max_days': 60,
+                               'time_limit_days': None,
+                               'source_url': 'https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                               'source_urls': ['https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                               'https://help.myfundedfutures.com/en/articles/11994562-consistency-rule-at-my-fundedfutures',
+                                               'https://help.myfundedfutures.com/en/articles/8348565-end-of-day-eod-drawdown-explained',
+                                               'https://myfundedfutures.com/how-it-works'],
+                               'checked_date': '2026-12-31',
+                               'history': [],
+                               'unverified': ['max_days: 60 trading days is a simulation horizon, not a firm '
+                                              'rule'],
+                               'notes': 'Default Rapid plan without the optional $1,000 daily loss limit; '
+                                        'distinct from the separate Rapid EOD plan. Best day must not exceed '
+                                        '50% of total profit. Inactivity and news rules are not modelled.',
+                               'optional_daily_loss_limit': 1000.0,
+                               'funded': {'label': 'MyFundedFutures Rapid 50K Sim Funded',
+                                          'start_balance': 0.0,
+                                          'max_daily_loss': None,
+                                          'daily_loss_fails': False,
+                                          'max_overall_loss': 2000.0,
+                                          'drawdown_mode': 'trailing',
+                                          'trailing_basis': 'intraday',
+                                          'trailing_lock_level': 100.0,
+                                          'min_calendar_days_after_first_trade': 0,
+                                          'min_profitable_days': 0,
+                                          'profitable_day_min': 0.0,
+                                          'min_profit': 0.0,
+                                          'consistency': None,
+                                          'max_days': 60,
+                                          'source_urls': ['https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                                          'https://help.myfundedfutures.com/en/articles/13745661-payout-policy-overview-best-and-fastest-prop-firm-payouts'],
+                                          'checked_date': '2026-12-31',
+                                          'unverified': ['max_days: no payout deadline used; 60 trading days '
+                                                         'is a simulation horizon',
+                                                         'min_trading_days: first payout 24 hours after the '
+                                                         'first trade, approximated as the second funded '
+                                                         'trading day',
+                                                         'trailing_basis: intraday high-water mark uses '
+                                                         'closed-trade balances; unrealised intraday peaks '
+                                                         'are not modelled',
+                                                         'withdrawal: payout overview states minimum '
+                                                         'withdrawal after the $2,100 buffer is $500, giving '
+                                                         '$2,600'],
+                                          'withdrawal': {'minimum': 500.0,
+                                                         'retain': 2100.0,
+                                                         'profit_share': None},
+                                          'min_trading_days': 2}},
+ 'takeprofittrader_classic_50k': {'firm': 'Take Profit Trader',
+                                  'label': 'Take Profit Trader Classic 50K',
+                                  'account_size': 50000.0,
+                                  'profit_target': 3000.0,
+                                  'max_daily_loss': None,
+                                  'daily_loss_fails': False,
+                                  'max_overall_loss': 2000.0,
+                                  'drawdown_mode': 'trailing',
+                                  'trailing_basis': 'eod_realtime',
+                                  'trailing_lock_level': 50000.0,
+                                  'min_trading_days': 3,
+                                  'consistency': {'type': 'best_day_share_of_profit',
+                                                  'cap': 0.5,
+                                                  'strict': True},
+                                  'max_days': 60,
+                                  'time_limit_days': None,
+                                  'source_url': 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications',
+                                  'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications',
+                                                  'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15170316538013-Rule-5-Be-Consistent',
+                                                  'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15170265979165-Rule-3-Stay-Within-Your-Drawdown-and-Daily-Loss-Limit'],
+                                  'checked_date': '2026-12-31',
+                                  'history': [{'label': 'Take Profit Trader legacy 50K Test',
+                                               'valid_from': None,
+                                               'valid_to': '2026-11-23',
+                                               'changes': {'profit_target': 3000.0,
+                                                           'max_overall_loss': 2000.0,
+                                                           'max_daily_loss': None,
+                                                           'drawdown_mode': 'trailing',
+                                                           'trailing_basis': 'eod_realtime',
+                                                           'trailing_lock_level': 50000.0},
+                                               'source_url': 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account',
+                                               'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account',
+                                                               'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15170265979165-Rule-3-Stay-Within-Your-Drawdown-and-Daily-Loss-Limit',
+                                                               'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules',
+                                                               'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules'],
+                                               'checked_date': '2026-12-31',
+                                               'notes': 'Accounts purchased before November 23, 2026 are '
+                                                        'legacy accounts and keep their original rules. '
+                                                        'Legacy 50K Test: profit target $3,000, max trailing '
+                                                        'drawdown $2,000, no daily loss limit; same drawdown '
+                                                        'structure as Classic. Legacy 50K PRO buffer was '
+                                                        'also $52,000. The documented 50K parameters equal '
+                                                        'the current Classic ones.',
+                                               'unverified': ['valid_from: start date of the legacy rules '
+                                                              'not stated',
+                                                              'min_trading_days and consistency: legacy '
+                                                              'values not separately stated; current values '
+                                                              'inherited']}],
+                                  'unverified': ['max_days: 60 trading days is a simulation horizon, not a '
+                                                 'firm rule'],
+                                  'notes': 'Classic plan. Best day must be strictly below 50% of total net '
+                                           'profit. No time limit. Monthly PRO activity and news '
+                                           'restrictions are not modelled.',
+                                  'funded': {'label': 'Take Profit Trader Classic 50K PRO',
+                                             'start_balance': 'account_size',
+                                             'max_daily_loss': None,
+                                             'daily_loss_fails': False,
+                                             'max_overall_loss': 2000.0,
+                                             'drawdown_mode': 'trailing',
+                                             'trailing_basis': 'intraday',
+                                             'trailing_lock_level': 50000.0,
+                                             'min_calendar_days_after_first_trade': 0,
+                                             'min_profitable_days': 0,
+                                             'profitable_day_min': 0.0,
+                                             'min_profit': 2000.0,
+                                             'consistency': None,
+                                             'max_days': 60,
+                                             'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications',
+                                                             'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules',
+                                                             'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules'],
+                                             'checked_date': '2026-12-31',
+                                             'unverified': ['max_days: no payout deadline used; 60 trading '
+                                                            'days is a simulation horizon',
+                                                            'min_profit: withdrawal page allows withdrawals '
+                                                            'on reaching $52,000; plan overview says profits '
+                                                            'above the buffer; $52,000 is used and no '
+                                                            'minimum withdrawal amount is applied',
+                                                            'trailing_basis: intraday high-water mark uses '
+                                                            'closed-trade balances; unrealised intraday '
+                                                            'peaks are not modelled',
+                                                            'daily profit limit: PRO daily profit limit of '
+                                                            '$10,000 is not modelled']}},
+ 'lucidflex_50k': {'firm': 'Lucid Trading',
+                   'label': 'LucidFlex 50K',
+                   'account_size': 50000.0,
+                   'profit_target': 3000.0,
+                   'max_daily_loss': None,
+                   'daily_loss_fails': False,
+                   'max_overall_loss': 2000.0,
+                   'drawdown_mode': 'trailing',
+                   'trailing_basis': 'eod_realtime',
+                   'trailing_lock_level': 50100.0,
+                   'min_trading_days': 3,
+                   'consistency': {'type': 'best_day_share_of_profit', 'cap': 0.4},
+                   'max_days': 60,
+                   'time_limit_days': None,
+                   'source_url': 'https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account',
+                   'source_urls': ['https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account',
+                                   'https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown',
+                                   'https://support.lucidtrading.com/en/articles/12945805-lucidflex-consistency-percentage',
+                                   'https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization'],
+                   'checked_date': '2026-12-31',
+                   'history': [],
+                   'unverified': ['max_days: 60 trading days is a simulation horizon, not a firm rule',
+                                  'max_daily_loss: no checkout default is stated; the configuration with '
+                                  "daily loss limit off is used, and the optional limit's amount was not "
+                                  "confirmed on Lucid's pages checked",
+                                  'breach_check: Lucid states that reaching the maximum loss limit breaches '
+                                  'the account; intraday enforcement is assumed from the general wording'],
+                   'notes': 'Standard 40% consistency, daily loss limit off. Checkout offers a 50% '
+                            'consistency add-on (2 minimum days) and an optional soft daily loss limit. '
+                            'Scaling plan and contract limits are not modelled.',
+                   'funded': {'label': 'LucidFlex 50K Funded',
+                              'start_balance': 'account_size',
+                              'max_daily_loss': None,
+                              'daily_loss_fails': False,
+                              'max_overall_loss': 2000.0,
+                              'drawdown_mode': 'trailing',
+                              'trailing_basis': 'eod_realtime',
+                              'trailing_lock_level': 50100.0,
+                              'min_calendar_days_after_first_trade': 0,
+                              'min_profitable_days': 5,
+                              'profitable_day_min': 150.0,
+                              'min_profit': 0.0,
+                              'consistency': None,
+                              'max_days': 60,
+                              'source_urls': ['https://support.lucidtrading.com/en/articles/12945795-lucidflex-funded-account',
+                                              'https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown',
+                                              'https://support.lucidtrading.com/en/articles/12945796-lucidflex-payouts'],
+                              'checked_date': '2026-12-31',
+                              'unverified': ['max_days: no payout deadline used; 60 trading days is a '
+                                             'simulation horizon'],
+                              'withdrawal': {'minimum': 500.0, 'retain': 0.0, 'profit_share': 0.5}}}})
 
 
 def wilson_interval(k: int, n: int, z: float = Z95) -> tuple[float, float]:
@@ -304,7 +660,7 @@ def simulate_prop_firm_days(
     dll_fails = bool(rules.get("daily_loss_fails", True))
     max_loss = float(rules["max_overall_loss"])
     mode = str(rules.get("drawdown_mode", "static")).lower()
-    basis = str(rules.get("trailing_basis", "eod")).lower()
+    basis = _trailing_basis(rules)
     lock = rules.get("trailing_lock_level")
     lock = None if lock is None else float(lock)
     min_days = int(rules.get("min_trading_days") or 0)
@@ -312,6 +668,8 @@ def simulate_prop_firm_days(
     max_days = int(rules.get("max_days") or 60)
     if mode not in ("static", "trailing"):
         return {"error": f"Unsupported drawdown_mode '{mode}'"}
+    if rules.get("breach_check", "intraday") not in ("intraday", "eod"):
+        return {"error": f"Unsupported breach_check '{rules.get('breach_check')}'"}
     dip = float(open_trade_dip_pct or 0.0)
     if not math.isfinite(dip) or dip < 0:
         return {"error": "open_trade_dip_pct must be a non-negative number"}
@@ -322,57 +680,28 @@ def simulate_prop_firm_days(
     rng = np.random.default_rng(seed)
     draws = rng.integers(0, n_days_src, size=(int(n_sims), max_days))
 
-    outcomes: List[str] = []
-    event_day: List[int] = []
-    for s in range(int(n_sims)):
-        balance = acct
-        peak_eod = acct          # highest end-of-day balance (or intraday peak)
-        threshold = acct - max_loss
-        best_day = 0.0
-        result = "unresolved"
-        day_done = 0
-        for d in range(max_days):
-            day_start = balance
-            day_done = d + 1
-            paused = False
-            for p in days[draws[s, d]]:
-                if paused:
-                    break
-                balance += p
-                if mode == "trailing" and basis == "intraday":
-                    peak_eod = max(peak_eod, balance)
-                    threshold = peak_eod - max_loss
-                    if lock is not None:
-                        threshold = min(threshold, lock)
-                # Overall loss: touching the threshold fails.
-                if low(balance) <= threshold + 1e-9:
-                    result = "max_overall_loss"
-                    break
-                if dll is not None and low(balance) <= day_start - dll + 1e-9:
-                    if dll_fails:
-                        result = "max_daily_loss"
-                        break
-                    balance = day_start - dll  # paused for the rest of the day
-                    paused = True
-                if _can_pass(balance, acct, target, day_done, min_days, max(best_day, balance - day_start), cons):
-                    result = "pass"
-                    break
-            if result != "unresolved":
-                break
-            day_pnl = balance - day_start
-            best_day = max(best_day, day_pnl)
-            if mode == "trailing" and basis == "eod":
-                peak_eod = max(peak_eod, balance)
-                threshold = peak_eod - max_loss
-                if lock is not None:
-                    threshold = min(threshold, lock)
-            if _can_pass(balance, acct, target, day_done, min_days, best_day, cons):
-                result = "pass"
-                break
-        # Horizon reached without passing or breaking a loss rule: unresolved
-        # (reported as "time_limit" only when the horizon is a firm time limit).
-        outcomes.append(result)
-        event_day.append(day_done)
+    outcomes, event_day = _simulate_evaluation(days, draws, rules, acct, dip)
+
+    phase_results = []
+    additional = rules.get("additional_phases") or []
+    if additional:
+        phase_results.append(_phase_summary(rules.get("phase_label", "Phase 1"), rules, outcomes, seed))
+        for i, phase in enumerate(additional, start=2):
+            pr = _phase_rules(rules, phase)
+            ph_mode = str(pr.get("drawdown_mode", "static")).lower()
+            if ph_mode not in ("static", "trailing"):
+                return {"error": f"Unsupported drawdown_mode '{ph_mode}'"}
+            if str(pr.get("breach_check", "intraday")) not in ("intraday", "eod"):
+                return {"error": f"Unsupported breach_check '{pr.get('breach_check')}'"}
+            ph_days = int(pr.get("max_days") or 60)
+            ph_seed = int(seed) + i
+            ph_draws = np.random.default_rng(ph_seed).integers(0, n_days_src, size=(int(n_sims), ph_days))
+            ph_out, ph_event = _simulate_evaluation(days, ph_draws, pr, acct, dip, active=outcomes)
+            phase_results.append(_phase_summary(pr.get("phase_label", f"Phase {i}"), pr, ph_out, ph_seed))
+            for s_i, o in enumerate(outcomes):
+                if o == "pass":
+                    outcomes[s_i] = ph_out[s_i]
+                    event_day[s_i] += ph_event[s_i]
 
     payout = None
     funded = funded_rules if funded_rules is not None else rules.get("funded")
@@ -409,6 +738,7 @@ def simulate_prop_firm_days(
             "min_trading_days": min_days,
             "consistency": cons,
             "max_days": max_days,
+            **({"breach_check": "eod"} if rules.get("breach_check") == "eod" else {}),
         },
         "source_url": rules.get("source_url"),
         "checked_date": rules.get("checked_date"),
@@ -430,8 +760,39 @@ def simulate_prop_firm_days(
         "most_common_failure_label": RULE_LABELS.get(most_common) if most_common else None,
         "open_trade_dip_pct": dip,
         "payout": payout,
+        **({"phases": phase_results} if phase_results else {}),
+        **({"source_urls": list(rules["source_urls"])} if rules.get("source_urls") else {}),
         "note": "Simulation of the supplied past trades under editable rule parameters. Not a forecast or recommendation.",
     }
+
+
+def _trailing_basis(rules: dict) -> str:
+    """'eod' and 'eod_realtime' both update the floor at the close."""
+    basis = str(rules.get("trailing_basis", "eod")).lower()
+    return "eod" if basis == "eod_realtime" else basis
+
+
+def _phase_rules(base: dict, phase: dict) -> dict:
+    """A later evaluation phase inherits the first phase's rules unless it overrides them."""
+    merged = dict(base)
+    merged.update(phase)
+    merged.pop("additional_phases", None)
+    return merged
+
+
+def _withdrawal_ok(profit: float, w: Optional[dict]) -> bool:
+    """Check whether the minimum withdrawal is available above a retained buffer
+    and within an optional cap expressed as a share of profit."""
+    if not w:
+        return True
+    available = profit - float(w.get("retain") or 0.0)
+    share = w.get("profit_share")
+    if share is not None:
+        available = min(available, profit * float(share))
+    minimum = float(w.get("minimum") or 0.0)
+    if w.get("strict"):
+        return available > minimum + 1e-9
+    return available >= minimum - 1e-9
 
 
 def _can_pass(balance, acct, target, day_no, min_days, best_day, cons) -> bool:
@@ -450,9 +811,118 @@ def _can_pass(balance, acct, target, day_no, min_days, best_day, cons) -> bool:
             if cap > 0 and best_day >= cap * target and not (profit > best_day / cap + 1e-9):
                 return False
         elif kind == "best_day_share_of_profit":
-            if profit <= 0 or best_day > cap * profit + 1e-9:
+            if profit <= 0:
+                return False
+            if cons.get("strict"):
+                # TPT: best day must be strictly below cap x total net profit.
+                if not (best_day < cap * profit - 1e-12):
+                    return False
+            elif best_day > cap * profit + 1e-9:
                 return False
     return True
+
+
+def _phase_summary(label, rules, outcomes, seed) -> dict:
+    n = len(outcomes)
+    reached = sum(1 for o in outcomes if o != "not_reached")
+    passed = sum(1 for o in outcomes if o == "pass")
+    return {
+        "label": label,
+        "profit_target": float(rules["profit_target"]),
+        "min_trading_days": int(rules.get("min_trading_days") or 0),
+        "max_days": int(rules.get("max_days") or 60),
+        "seed": int(seed),
+        "pass_count": passed,
+        "pass_prob_pct": round(passed / n * 100.0, 2) if n else None,
+        "pass_given_reached_pct": round(passed / reached * 100.0, 2) if reached else None,
+    }
+
+
+def _simulate_evaluation(days, draws, rules: dict, acct: float, dip: float, active=None):
+    """Run one evaluation phase from a fresh balance. Inactive paths keep no outcome."""
+    max_days = draws.shape[1]
+    target = float(rules["profit_target"])
+    dll = rules.get("max_daily_loss")
+    dll = None if dll is None else float(dll)
+    dll_fails = bool(rules.get("daily_loss_fails", True))
+    max_loss = float(rules["max_overall_loss"])
+    mode = str(rules.get("drawdown_mode", "static")).lower()
+    basis = _trailing_basis(rules)
+    lock = rules.get("trailing_lock_level")
+    lock = None if lock is None else float(lock)
+    min_days = int(rules.get("min_trading_days") or 0)
+    cons = rules.get("consistency")
+    close_only = rules.get("breach_check", "intraday") == "eod"
+
+    def low(bal: float) -> float:
+        return bal - abs(bal) * dip / 100.0
+
+    outcomes: List[str] = []
+    event_day: List[int] = []
+    for s in range(draws.shape[0]):
+        if active is not None and active[s] != "pass":
+            outcomes.append("not_reached")
+            event_day.append(0)
+            continue
+        balance = acct
+        peak_eod = acct          # highest end-of-day balance (or intraday peak)
+        threshold = acct - max_loss
+        best_day = 0.0
+        result = "unresolved"
+        day_done = 0
+        for d in range(max_days):
+            day_start = balance
+            day_done = d + 1
+            paused = False
+            for p in days[draws[s, d]]:
+                if paused:
+                    break
+                balance += p
+                if mode == "trailing" and basis == "intraday":
+                    peak_eod = max(peak_eod, balance)
+                    threshold = peak_eod - max_loss
+                    if lock is not None:
+                        threshold = min(threshold, lock)
+                # Overall loss: touching the threshold fails.
+                if not close_only and low(balance) <= threshold + 1e-9:
+                    result = "max_overall_loss"
+                    break
+                if not close_only and dll is not None and low(balance) <= day_start - dll + 1e-9:
+                    if dll_fails:
+                        result = "max_daily_loss"
+                        break
+                    balance = day_start - dll  # paused for the rest of the day
+                    paused = True
+                if not close_only and _can_pass(balance, acct, target, day_done, min_days, max(best_day, balance - day_start), cons):
+                    result = "pass"
+                    break
+            if result != "unresolved":
+                break
+            if close_only:
+                if low(balance) <= threshold + 1e-9:
+                    result = "max_overall_loss"
+                    break
+                if dll is not None and low(balance) <= day_start - dll + 1e-9:
+                    if dll_fails:
+                        result = "max_daily_loss"
+                        break
+                    balance = day_start - dll
+            day_pnl = balance - day_start
+            best_day = max(best_day, day_pnl)
+            if mode == "trailing" and basis == "eod":
+                peak_eod = max(peak_eod, balance)
+                threshold = peak_eod - max_loss
+                if lock is not None:
+                    threshold = min(threshold, lock)
+            if _can_pass(balance, acct, target, day_done, min_days, best_day, cons):
+                result = "pass"
+                break
+        # Horizon reached without passing or breaking a loss rule: unresolved
+        # (reported as "time_limit" only when the horizon is a firm time limit).
+        outcomes.append(result)
+        event_day.append(day_done)
+
+    return outcomes, event_day
 
 
 def _simulate_payout(days, draws, outcomes, rules, funded, acct, dip, trades, seed) -> dict:
@@ -470,7 +940,10 @@ def _simulate_payout(days, draws, outcomes, rules, funded, acct, dip, trades, se
     dll_fails = bool(funded.get("daily_loss_fails", True))
     max_loss = float(funded["max_overall_loss"])
     mode = str(funded.get("drawdown_mode", "static")).lower()
-    basis = str(funded.get("trailing_basis", "eod")).lower()
+    basis = _trailing_basis(funded)
+    close_only = funded.get("breach_check", "intraday") == "eod"
+    withdrawal = funded.get("withdrawal")
+    f_min_days = int(funded.get("min_trading_days") or 0)
     lock = funded.get("trailing_lock_level")
     lock = None if lock is None else float(lock)
     need_days = int(funded.get("min_profitable_days") or 0)
@@ -515,15 +988,25 @@ def _simulate_payout(days, draws, outcomes, rules, funded, acct, dip, trades, se
                     threshold = peak - max_loss
                     if lock is not None:
                         threshold = min(threshold, lock)
-                if low(bal) <= threshold + 1e-9:
+                if not close_only and low(bal) <= threshold + 1e-9:
                     state = "max_overall_loss"
                     break
-                if dll is not None and low(bal) <= day_start - dll + 1e-9:
+                if not close_only and dll is not None and low(bal) <= day_start - dll + 1e-9:
                     if dll_fails:
                         state = "max_daily_loss"
                         break
                     bal = day_start - dll
                     paused = True
+            if state != "unresolved":
+                break
+            if close_only:
+                if low(bal) <= threshold + 1e-9:
+                    state = "max_overall_loss"
+                elif dll is not None and low(bal) <= day_start - dll + 1e-9:
+                    if dll_fails:
+                        state = "max_daily_loss"
+                    else:
+                        bal = day_start - dll
             if state != "unresolved":
                 break
             day_pnl = bal - day_start
@@ -538,6 +1021,10 @@ def _simulate_payout(days, draws, outcomes, rules, funded, acct, dip, trades, se
             profit = bal - start_bal
             ok = (qual >= need_days and day_no >= trading_wait and profit >= min_profit - 1e-9
                   and profit > 0)
+            if ok and f_min_days and day_no < f_min_days:
+                ok = False
+            if ok and withdrawal:
+                ok = _withdrawal_ok(profit, withdrawal)
             if ok and cons:
                 cap = float(cons.get("cap", 0.5))
                 if cons.get("strict"):
@@ -575,6 +1062,9 @@ def _simulate_payout(days, draws, outcomes, rules, funded, acct, dip, trades, se
             "calendar_days_per_trading_day": round(cal_per_trading, 4),
             "consistency": cons,
             "max_days": f_days,
+            **({"withdrawal": dict(withdrawal)} if withdrawal else {}),
+            **({"min_trading_days": f_min_days} if f_min_days else {}),
+            **({"breach_check": "eod"} if close_only else {}),
         },
         "source_urls": list(funded.get("source_urls", [])),
         "checked_date": funded.get("checked_date"),

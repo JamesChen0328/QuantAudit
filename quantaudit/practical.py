@@ -172,6 +172,7 @@ def _drawdown(
     equity: np.ndarray, starting_cash: float, dates: List[Optional[date]]
 ) -> dict:
     n = len(equity) - 1
+    account_depleted = bool(n > 0 and np.any(equity <= 0.0))
     peak = float(starting_cash)
     peak_idx = 0
     max_dd_usd = 0.0
@@ -251,6 +252,11 @@ def _drawdown(
                 calmar = None
                 note = "Calmar unavailable: ratio is not finite."
 
+    if account_depleted:
+        max_dd_pct = 100.0
+        calmar = None
+        note = "Calmar unavailable: account equity reached zero or below."
+
     if max_episode_idx is None:
         recovered = True
         dd_note = "no drawdown"
@@ -264,6 +270,7 @@ def _drawdown(
         "net_profit_usd": _usd(net),
         "max_drawdown_usd": _usd(max_dd_usd),
         "max_drawdown_pct": _round(max_dd_pct),
+        "account_depleted": account_depleted,
         "recovery_factor": _round(recovery),
         "span_days": int(span_days),
         "cagr_pct": _round(cagr_pct),

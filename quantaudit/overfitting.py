@@ -136,15 +136,21 @@ def compute_overfitting_metrics(
     # True downside semi-deviation relative to MAR = 0 across all n observations
     downside_sq = np.minimum(acct_rets, 0.0) ** 2
     down_dev = float(np.sqrt(np.mean(downside_sq)))
-    sortino_annual = (mean_r / down_dev) * math.sqrt(periods_per_year) if down_dev > 1e-12 else 0.0
+    sortino_annual = (mean_r / down_dev) * math.sqrt(periods_per_year) if down_dev > 1e-12 else None
     daily = compute_daily_ratios(trades, starting_cash)
 
     full_eq = np.concatenate([[starting_cash], equity])
     peaks = np.maximum.accumulate(full_eq)
     dd_pcts = (full_eq - peaks) / np.maximum(peaks, 1.0) * 100.0
-    max_dd_pct = abs(float(np.min(dd_pcts)))
+    max_dd_pct = min(100.0, abs(float(np.min(dd_pcts))))
+    account_depleted = bool(np.any(full_eq <= 0.0))
+    if account_depleted:
+        max_dd_pct = 100.0
     total_return_pct = ((float(full_eq[-1]) - starting_cash) / max(starting_cash, 1.0)) * 100.0
     calmar = (total_return_pct / max_dd_pct) if max_dd_pct > 1e-9 else 0.0
+    if account_depleted:
+        # Ratios based on returns after depletion are not meaningful, even if later trades recover the balance.
+        calmar = None
 
     wins = pnls[pnls > 0]
     losses = pnls[pnls < 0]
@@ -209,11 +215,12 @@ def compute_overfitting_metrics(
         "profit_factor": round(profit_factor, 3),
         "expectancy_usd": round(expectancy, 2),
         "max_drawdown_pct": round(max_dd_pct, 3),
+        "account_depleted": account_depleted,
         # Total return / max drawdown (not annualised). Annualised Calmar lives in practical.drawdown.
-        "return_to_drawdown": round(calmar, 3),
+        "return_to_drawdown": None if calmar is None else round(calmar, 3),
         "sharpe_per_trade": round(sr_per_trade, 4),
         "sharpe_annualized": round(sr_annual, 3),
-        "sortino_annualized": round(sortino_annual, 3),
+        "sortino_annualized": None if sortino_annual is None else round(sortino_annual, 3),
         "periods_per_year": round(periods_per_year, 4),
         "periods_per_year_source": freq["periods_per_year_source"],
         "periods_per_year_detail": {

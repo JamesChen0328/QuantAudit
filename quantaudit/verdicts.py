@@ -157,6 +157,28 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
     out.extend(_stability_sentences(audit))
     out.extend(_runs_sentences(audit))
     out.extend(_live_sentences(audit))
+    out.extend(_robustness_sentences(audit))
+    out.extend(_rule_comparison_sentences(audit))
+
+    if ov.get("account_depleted"):
+        out.append({
+            "section": "account_depletion",
+            "level": "depleted",
+            "text": (
+                "The account balance reached zero or below at least once in this trade log. "
+                "Check that the starting balance entered is correct. "
+                "Maximum drawdown is reported as 100%, and ratios of return to drawdown are unavailable. "
+                "This does not by itself indicate overfitting, and the overfit verdict is unchanged."
+            ),
+            "value": {"account_depleted": True, "max_drawdown_pct": ov.get("max_drawdown_pct")},
+        })
+    if "sortino_annualized" in ov and ov["sortino_annualized"] is None and n > 0:
+        out.append({
+            "section": "sortino",
+            "level": "unavailable",
+            "text": "Sortino is undefined because the downside deviation of the trades is zero.",
+            "value": {"sortino_annualized": None},
+        })
 
     out.append({"section": "footer", "level": "fixed", "text": FOOTER, "value": None})
     return out
@@ -248,6 +270,84 @@ def _live_sentences(audit: dict) -> List[dict]:
     level = "statistically_detectable" if any(x is not None and x < 0.05 for x in (pw, pk)) else "not_detectable"
     return [{"section": "live_comparison", "level": level, "text": text,
              "value": {"welch_p_value": pw, "ks_p_value": pk, "prob_live_mean_or_worse": pb}}]
+
+
+def _money(x) -> str:
+    v = float(x)
+    return f"-${abs(v):,.2f}" if v < 0 else f"${v:,.2f}"
+
+
+def _robustness_sentences(audit: dict) -> List[dict]:
+    rb = audit.get("robustness") or {}
+    if rb.get("status") != "OK":
+        return []
+    best = {row["label"]: row for row in rb.get("remove_best") or []}
+    row3 = best.get("3")
+    brk = rb.get("smallest_k_best_removed_net_le_zero") or {}
+    n = rb.get("n_trades")
+    parts = []
+    if row3 and row3.get("status") == "OK":
+        parts.append(f"Removing the best 3 trades leaves net P&L at {_money(row3['net_pnl'])}")
+    if brk.get("k") == 0:
+        parts.append("net P&L for the full log was already at or below zero")
+    elif brk.get("k") is not None:
+        parts.append(f"net P&L reached zero or below after removing the best {brk['k']} trades "
+                     f"({_pct(brk['pct_of_log'])}% of the {n}-trade log)")
+    else:
+        parts.append("net P&L stayed above zero after removing the best trades, up to 20% of the log")
+    text = "; ".join(parts) + "."
+    rd = [x for x in (rb.get("random_drop") or {}).get("results") or [] if x.get("status") == "OK"]
+    for x in rd:
+        if abs(x["drop_fraction"] - 0.10) < 1e-9:
+            text += (f" Dropping 10% of trades at random, net P&L was at or below zero in "
+                     f"{_pct(x['prob_net_pnl_le_zero'] * 100.0)}% of resamples.")
+    bp = rb.get("by_period") or {}
+    if bp.get("status") == "OK" and bp.get("n_periods"):
+        unit = "quarters" if bp.get("period_type") == "quarter" else "years"
+        above = sum(1 for q in bp["periods"] if q["net_pnl"] > 0)
+        text += f" {above} of {bp['n_periods']} calendar {unit} in the log finished above zero."
+    cc = rb.get("concentration") or {}
+    if cc.get("status") == "OK":
+        text += (f" The top 5 trades accounted for {_pct(cc['top5_trades_share'] * 100.0)}% of net P&L, "
+                 f"and the best day for {_pct(cc['top_day_share'] * 100.0)}%.")
+    text += " This describes the supplied past trades only."
+    level = "held_up" if brk.get("k") is None else "depended_on_best_trades"
+    return [{"section": "robustness", "level": level, "text": text,
+             "value": {"remove_best_3_net_pnl": row3.get("net_pnl") if row3 else None,
+                        "smallest_k": brk.get("k")}}]
+
+
+def _rule_comparison_sentences(audit: dict) -> List[dict]:
+    rc = audit.get("rule_comparison") or {}
+    if rc.get("status") != "OK":
+        return []
+    o, nw = rc["old"], rc["new"]
+    lo_name = o.get("label") or "the old rules"
+    nw_name = nw.get("label") or "the new rules"
+    ci = rc.get("difference_ci95_points") or [None, None]
+    text = (f"Under {lo_name}, {_pct(o['pass_prob_pct'])}% of simulated replays passed; under {nw_name}, "
+            f"{_pct(nw['pass_prob_pct'])}% (difference {_pct(rc['difference_points'])} points, 95% range "
+            f"{_pct(ci[0])} to {_pct(ci[1])} points).")
+    if rc.get("most_common_flip_cause"):
+        text += (f" {_pct(rc['flip_pass_to_fail_pct'])}% of paths passed under the first rule set but not the second, and "
+                 f"{_pct(rc['flip_fail_to_pass_pct'])}% did the reverse; the most common cause of a changed outcome was "
+                 f"{rc['most_common_flip_cause']}.")
+    act = rc.get("actual_sequence") or {}
+    ao, an = act.get("old") or {}, act.get("new") or {}
+    def word(x):
+        return "passed" if x == "pass" else ("did not finish" if x == "unresolved" else "failed")
+    text += (f" Replaying your actual sequence of days, the log {word(ao.get('outcome'))} under {lo_name} and "
+             f"{word(an.get('outcome'))} under {nw_name}")
+    dv = act.get("divergence")
+    if dv:
+        text += (f"; the outcome changes on {dv['date']} (trade {dv['trade_index']}), when the {dv['rule']} "
+                 f"under the {dv['under']} rules decided it.")
+    else:
+        text += "; the outcome did not change between the two rule sets."
+    text += " This is a simulation of past trades, not a forecast."
+    return [{"section": "rule_comparison", "level": "changed" if dv else "unchanged", "text": text,
+             "value": {"old_pass_prob_pct": o["pass_prob_pct"], "new_pass_prob_pct": nw["pass_prob_pct"],
+                        "difference_points": rc["difference_points"], "divergence": dv}}]
 
 
 def _extract_pbo(audit: dict) -> Optional[float]:

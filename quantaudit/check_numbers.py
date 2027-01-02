@@ -59,6 +59,7 @@ def check_our_numbers(trades, starting_cash: float = 100000.0, n_trials: int = 2
 
     daily = compute_daily_ratios(trades, starting_cash)
     extra = _round3_inputs(trades, starting_cash, trades_per_year, live_trades)
+    extra.update(_round4_inputs(trades, starting_cash))
     denom_sq = None
     if skew is not None and kurt is not None:
         denom_sq = max(1.0 - skew * sr + ((kurt - 1.0) / 4.0) * sr ** 2, 1e-9)
@@ -102,6 +103,8 @@ def check_our_numbers(trades, starting_cash: float = 100000.0, n_trials: int = 2
             "downside_deviation_daily": _f(daily["downside_deviation_daily"]),
             "annualization": "sqrt(252)",
         },
+        "account_depleted": bool(n > 0 and (starting_cash <= 0 or np.any(equity <= 0.0))),
+        "downside_deviation_per_trade": _f(float(np.sqrt(np.mean(np.minimum(rets, 0.0) ** 2)))) if n else None,
         "totals": {
             "gross_pnl": _f(net + fees),
             "net_pnl": _f(net),
@@ -110,6 +113,50 @@ def check_our_numbers(trades, starting_cash: float = 100000.0, n_trials: int = 2
         },
         **extra,
     }
+
+
+def _round4_inputs(trades, starting_cash) -> dict:
+    """Intermediate inputs for the robustness panel and the default rule comparison."""
+    from .robustness import compute_robustness
+    from .rule_diff import compare_rule_sets
+    from .propfirm import PROP_FIRM_PRESETS
+
+    rb = compute_robustness(trades, starting_cash)
+    pn = np.array([float(t.pnl) if t.pnl is not None and math.isfinite(float(t.pnl)) else 0.0 for t in trades])
+    out = {
+        "robustness_inputs": {
+            "status": rb.get("status"),
+            "reason": rb.get("reason"),
+            "n_trades": len(trades),
+            "net_pnl": float(np.sum(pn)) if len(pn) else 0.0,
+            "top5_trade_pnls": [float(x) for x in np.sort(pn)[::-1][:5]],
+            "bottom5_trade_pnls": [float(x) for x in np.sort(pn)[:5]],
+            "ten_pct_k": max(1, int(round(0.10 * len(trades)))) if len(trades) else 0,
+            "break_search_limit_trades": int(math.floor(0.20 * len(trades))),
+            "remove_best": rb.get("remove_best"),
+            "remove_worst": rb.get("remove_worst"),
+            "smallest_k_best_removed_net_le_zero": rb.get("smallest_k_best_removed_net_le_zero"),
+            "random_drop": rb.get("random_drop"),
+            "by_period": rb.get("by_period"),
+            "concentration": rb.get("concentration"),
+        },
+    }
+    hist = (PROP_FIRM_PRESETS.get("apex_eod_50k") or {}).get("history") or []
+    if hist:
+        old = {"preset": "apex_eod_50k", **hist[0]["changes"], "label": hist[0]["label"]}
+        rc = compare_rule_sets(trades, old, "apex_eod_50k", starting_cash=starting_cash)
+        out["rule_comparison_inputs"] = {
+            "comparison": "apex_legacy_50k_vs_apex_eod_50k",
+            "status": rc.get("status", "NA" if rc.get("error") else None),
+            "error": rc.get("error"),
+            "seed": rc.get("seed"),
+            "n_sims": rc.get("n_sims"),
+            "paired_counts": rc.get("paired_counts"),
+            "difference_ci95_points": rc.get("difference_ci95_points"),
+            "flip_causes": rc.get("flip_causes"),
+            "actual_sequence": rc.get("actual_sequence"),
+        }
+    return out
 
 
 def _round3_inputs(trades, starting_cash, trades_per_year, live_trades) -> dict:
@@ -159,6 +206,25 @@ def _round3_inputs(trades, starting_cash, trades_per_year, live_trades) -> dict:
             "expected_runs": rt.get("expected_runs"),
             "longest_losing_streak": rt.get("longest_losing_streak"),
         },
+    }
+    from .robustness import compute_robustness
+    rb = compute_robustness(trades, starting_cash)
+    pn = np.array([float(t.pnl) if t.pnl is not None and math.isfinite(float(t.pnl)) else 0.0 for t in trades])
+    out["robustness_inputs"] = {
+        "status": rb.get("status"),
+        "reason": rb.get("reason"),
+        "n_trades": len(trades),
+        "net_pnl": float(np.sum(pn)) if len(pn) else 0.0,
+        "top5_trade_pnls": [float(x) for x in np.sort(pn)[::-1][:5]],
+        "bottom5_trade_pnls": [float(x) for x in np.sort(pn)[:5]],
+        "ten_pct_k": max(1, int(round(0.10 * len(trades)))) if len(trades) else 0,
+        "break_search_limit_trades": int(math.floor(0.20 * len(trades))),
+        "remove_best": rb.get("remove_best"),
+        "remove_worst": rb.get("remove_worst"),
+        "smallest_k_best_removed_net_le_zero": rb.get("smallest_k_best_removed_net_le_zero"),
+        "random_drop": rb.get("random_drop"),
+        "by_period": rb.get("by_period"),
+        "concentration": rb.get("concentration"),
     }
     if live_trades:
         lv = compare_live_backtest(trades, live_trades, starting_cash)
