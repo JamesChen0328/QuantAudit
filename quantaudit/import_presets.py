@@ -110,6 +110,80 @@ def _check_screening(key: str, scr, errs: List[str]) -> None:
         errs.append(f"{key}: screening.evidence_links must be a list of http(s) URLs")
 
 
+FUNDED_FIELDS = frozenset({
+    "label", "start_balance", "max_daily_loss", "daily_loss_fails", "daily_loss_basis",
+    "max_overall_loss", "drawdown_mode", "trailing_basis", "trailing_lock_level",
+    "breach_check", "min_profit", "min_trading_days", "min_profitable_days",
+    "profitable_day_min", "min_calendar_days_after_first_trade", "consistency",
+    "withdrawal", "max_days", "source_urls", "checked_date", "unverified", "notes",
+})
+WITHDRAWAL_FIELDS = frozenset({"minimum", "retain", "profit_share", "max_amount", "strict"})
+CONSISTENCY_FIELDS = frozenset({"type", "cap", "strict"})
+KNOWN_PRESET_FIELDS = frozenset(REQUIRED_PRESET_FIELDS) | frozenset({
+    "additional_phases", "breach_check", "challenge_fee", "change_log", "daily_loss_basis",
+    "last_reviewed", "min_profitable_days", "optional_daily_loss_limit", "phase_label",
+    "profitable_day_min", "sources_meta", "status", "status_reason", "time_limit_days",
+})
+PAYOUT_FIELD_RE = re.compile(
+    r"payout|funded|withdraw|reward|winning|min_profit|profitable|calendar|buffer|min_amount|profit_share|profit_split",
+    re.I,
+)
+FUNDED_ALIASES = {
+    "min_winning_days": "min_profitable_days",
+    "winning_day_min": "profitable_day_min",
+    "min_calendar_days": "min_calendar_days_after_first_trade",
+}
+WITHDRAWAL_ALIASES = {
+    "min_amount": "minimum",
+    "keep_buffer": "retain",
+    "max_share_of_profit": "profit_share",
+}
+
+
+def _unknown_fields(prefix: str, obj: dict, allowed, errs: List[str], aliases=None) -> None:
+    for f in obj:
+        if f not in allowed:
+            hint = ""
+            if aliases and f in aliases:
+                hint = f" (use '{aliases[f]}' in stored presets)"
+            errs.append(f"{prefix}: unknown field '{f}'{hint}")
+
+
+def _check_funded_fields(prefix: str, funded, errs: List[str]) -> None:
+    if funded is None:
+        return
+    if not isinstance(funded, dict):
+        errs.append(f"{prefix}: funded must be an object or null")
+        return
+    _unknown_fields(prefix, funded, FUNDED_FIELDS, errs, FUNDED_ALIASES)
+    for name, allowed, aliases in (
+        ("withdrawal", WITHDRAWAL_FIELDS, WITHDRAWAL_ALIASES),
+        ("consistency", CONSISTENCY_FIELDS, None),
+    ):
+        obj = funded.get(name)
+        if obj is None:
+            continue
+        if not isinstance(obj, dict):
+            errs.append(f"{prefix}.{name} must be an object or null")
+        else:
+            _unknown_fields(f"{prefix}.{name}", obj, allowed, errs, aliases)
+
+
+def _check_payout_locations(prefix: str, obj: dict, errs: List[str]) -> None:
+    if "funded" in obj:
+        _check_funded_fields(f"{prefix}: funded", obj["funded"], errs)
+    phases = obj.get("additional_phases")
+    if isinstance(phases, list):
+        for i, ph in enumerate(phases):
+            if isinstance(ph, dict):
+                for f in ph:
+                    if PAYOUT_FIELD_RE.search(str(f)) and f not in ("min_profitable_days", "profitable_day_min"):
+                        errs.append(f"{prefix}: additional_phases[{i}]: unknown payout/funded field '{f}'")
+    for f in obj:
+        if f not in KNOWN_PRESET_FIELDS and PAYOUT_FIELD_RE.search(str(f)):
+            errs.append(f"{prefix}: unknown payout/funded field '{f}'")
+
+
 def validate_preset(key: str, preset: dict) -> List[str]:
     errs: List[str] = []
     if not isinstance(preset, dict):
@@ -163,6 +237,18 @@ def validate_preset(key: str, preset: dict) -> List[str]:
     if not isinstance(preset["max_days"], int) or isinstance(preset["max_days"], bool) or preset["max_days"] < 1:
         errs.append(f"{key}: max_days must be an integer >= 1")
     _check_consistency(key, preset["consistency"], errs)
+
+    _check_payout_locations(key, preset, errs)
+    history = preset.get("history")
+    if isinstance(history, list):
+        for i, h in enumerate(history):
+            if not isinstance(h, dict):
+                continue
+            for part in ("rules", "changes"):
+                if isinstance(h.get(part), dict):
+                    _check_payout_locations(f"{key}: history[{i}].{part}", h[part], errs)
+            if "funded" in h:
+                _check_funded_fields(f"{key}: history[{i}].funded", h["funded"], errs)
 
     # Payout availability consistency
     pa = preset["payout_available"]

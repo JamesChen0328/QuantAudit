@@ -63,7 +63,7 @@ class TestPresetsV6(unittest.TestCase):
         store = json.loads(STORE_PATH.read_text(encoding="utf-8"))
         errs = validate_store(store)
         self.assertEqual(errs, [], f"Store validation errors: {errs}")
-        self.assertEqual(len(store["presets"]), 28)
+        self.assertEqual(len(store["presets"]), 37)
         self.assertEqual(len(DEFAULT_PROP_PRESETS), 8)
         for k in BATCH1_KEYS:
             self.assertIn(k, PROP_FIRM_PRESETS)
@@ -198,9 +198,9 @@ BATCH2_KEYS = [
 class TestCleanupAndBatch2(unittest.TestCase):
     def test_public_store_has_no_screening_and_statuses_are_active(self):
         store = json.loads(STORE_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(len(store["presets"]), 28)
+        self.assertEqual(len(store["presets"]), 37)
         firms = {p["firm"] for p in store["presets"].values()}
-        self.assertEqual(len(firms), 28)
+        self.assertEqual(len(firms), 37)
         self.assertNotIn("screening", store)
         for key, preset in store["presets"].items():
             self.assertNotIn("screening", preset, key)
@@ -287,11 +287,11 @@ class TestCleanupAndBatch2(unittest.TestCase):
         )
         self.assertLess(alias["payout"]["first_payout_prob_pct"], base["pass_prob_pct"])
 
-    def test_batch2_imported_and_held_firms_absent(self):
+    def test_batch2_imported_and_previously_held_firms_added(self):
         for key in BATCH2_KEYS:
             self.assertIn(key, PROP_FIRM_PRESETS)
-        self.assertNotIn("city_traders_imperium_2step_100k", PROP_FIRM_PRESETS)
-        self.assertNotIn("traders_launch_premium_100k", PROP_FIRM_PRESETS)
+        self.assertIn("city_traders_imperium_2step_100k", PROP_FIRM_PRESETS)
+        self.assertIn("traders_launch_premium_100k", PROP_FIRM_PRESETS)
         phases = PROP_FIRM_PRESETS["blusky_launch_50k"].get("additional_phases") or []
         self.assertEqual(phases[0].get("phase_label"), "Buffer Zone")
         self.assertEqual(phases[0].get("profit_target"), 3000)
