@@ -83,14 +83,32 @@ def _smallest_k_to_break(pnls: np.ndarray) -> dict:
     order = np.argsort(-pnls, kind="stable")
     net = float(np.sum(pnls))
     if net <= 0:
-        return {"k": 0, "pct_of_log": 0.0, "note": "Net P&L is already at or below zero."}
+        return {
+            "k": 0,
+            "pct_of_log": 0.0,
+            "status": "NO_NET_PROFIT",
+            "headline": "No net profit to remove",
+            "note": "Net P&L is already at or below zero.",
+        }
     removed = 0.0
     for k in range(1, limit + 1):
         removed += float(pnls[order[k - 1]])
         if net - removed <= 1e-9:
-            return {"k": k, "pct_of_log": 100.0 * k / n, "note": ""}
-    return {"k": None, "pct_of_log": None,
-            "note": f"none up to 20% ({limit} trades)"}
+            unit = "trade" if k == 1 else "trades"
+            return {
+                "k": k,
+                "pct_of_log": 100.0 * k / n,
+                "status": "BROKEN",
+                "headline": f"Gone after removing best {k} {unit}",
+                "note": "",
+            }
+    return {
+        "k": None,
+        "pct_of_log": None,
+        "status": "ABOVE_ZERO",
+        "headline": f"Still above zero after removing best {limit} trades (20%)",
+        "note": f"none up to 20% ({limit} trades)",
+    }
 
 
 def _random_drop(pnls: np.ndarray, starting_cash: float, n_boot: int, seed: int) -> List[dict]:

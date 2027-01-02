@@ -23,6 +23,11 @@ from .spa import spa_test
 from .pbo import compute_pbo_cpcv
 from .robustness import compute_robustness
 from .rule_diff import compare_rule_sets
+from .sample_sufficiency import compute_sample_sufficiency
+from .time_concentration import compute_time_concentration
+from .multi_version import compute_multi_version_analysis
+from .cost_scenarios import compute_all_cost_scenarios
+from .evidence import DEFAULT_VERDICT_CONFIG, VerdictConfig, compute_evidence_breakdown
 
 
 def run_full_audit(
@@ -44,14 +49,17 @@ def run_full_audit(
     open_trade_dip_pct: float = 0.0,
     rule_sets=None,
     prop_presets=None,
+    verdict_config: Optional[VerdictConfig] = None,
 ) -> dict:
     """Execute complete overfitting, Monte Carlo, slippage, and optional drift audit."""
+    cfg = verdict_config or DEFAULT_VERDICT_CONFIG
     overfit = compute_overfitting_metrics(
         trades=trades,
         starting_cash=starting_cash,
         n_trials=n_trials,
         trades_per_year=trades_per_year,
         trial_sharpe_variance=trial_sharpe_variance,
+        verdict_config=cfg,
     )
     mc = run_monte_carlo(
         trades=trades,
@@ -111,15 +119,29 @@ def run_full_audit(
             if live_trades else None
         ),
         "robustness": compute_robustness(trades, starting_cash),
+        "time_concentration": compute_time_concentration(trades, starting_cash),
+        "sample_sufficiency": compute_sample_sufficiency(
+            trades, starting_cash=starting_cash, n_trials=n_trials,
+            trades_per_year=trades_per_year, trial_sharpe_variance=trial_sharpe_variance,
+        ),
+        "cost_scenarios": compute_all_cost_scenarios(
+            trades, starting_cash=starting_cash, trades_per_year=trades_per_year,
+        ),
         "rule_comparison": _default_rule_comparison(
             trades, starting_cash, prop_n_sims, prop_seed, open_trade_dip_pct, rule_sets),
         "trades": [t.to_dict() for t in trades],
     }
     if strategy_versions is not None:
-        audit["pbo"] = compute_pbo_cpcv(strategy_versions)
-        audit["spa"] = spa_test(strategy_versions)
+        mv = compute_multi_version_analysis(strategy_versions)
+        audit["multi_version"] = mv
+        audit["pbo"] = mv["cscv_pbo"] if mv.get("status") == "OK" else compute_pbo_cpcv(strategy_versions)
+        audit["spa"] = mv["spa"] if mv.get("status") == "OK" else spa_test(strategy_versions)
     if contract_size_known is not None:
         audit["contract_size_known"] = bool(contract_size_known)
+    evidence = compute_evidence_breakdown(audit, config=cfg)
+    audit["evidence"] = evidence
+    audit["report_status"] = evidence["report_status"]
+    audit["one_line_summary"] = evidence["one_line_summary"]
     audit["verdicts"] = plain_english_verdicts(audit)
     return audit
 

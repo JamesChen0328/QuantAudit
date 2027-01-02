@@ -37,10 +37,33 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
     n = int(ov.get("n_trades") or 0)
     mintrl = ov.get("min_trl_trades")
 
-    # Step 0: data sufficiency
+    # Step 0: data sufficiency (with approved trade-count minimums: <5 no report, 5-9 descriptive only, 10-29 provisional)
     insufficient = n < 30 or mintrl is None or n < mintrl
     if insufficient:
-        if mintrl is None:
+        if n < 5:
+            need_rep = 5 - n
+            text = (
+                f"Not enough trades to judge yet. Found {n} closed trades; at least {need_rep} more "
+                "are needed to generate a report, and at least 10 for statistical tests."
+            )
+            value = {
+                "n_trades": n,
+                "min_trl_trades": None if mintrl is None else int(mintrl),
+                "trades_needed_for_report": need_rep,
+                "trades_needed_for_stats": 10 - n,
+            }
+        elif n < 10:
+            need_stats = 10 - n
+            text = (
+                f"Not enough trades to judge yet. Descriptive summary only for {n} trades; "
+                f"at least {need_stats} more are needed for statistical tests. Treat everything below as provisional."
+            )
+            value = {
+                "n_trades": n,
+                "min_trl_trades": None if mintrl is None else int(mintrl),
+                "trades_needed_for_stats": need_stats,
+            }
+        elif mintrl is None:
             text = (
                 "Not enough trades to judge yet. The minimum track record length is undefined "
                 "because the per-trade Sharpe does not exceed the benchmark. Treat everything below as provisional."
@@ -55,26 +78,67 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
             value = {"n_trades": n, "min_trl_trades": int(mintrl), "more_trades_needed": more}
         out.append({"section": "data_sufficiency", "level": "insufficient", "text": text, "value": value})
 
-    # Luck test (DSR)
+    # Luck test (DSR), respecting optional proposed_90_95 config switch (defaults off -> 80/50)
     dsr = ov.get("dsr_pct")
     trials = ov.get("n_trials_assumed", 20)
-    if dsr is not None:
+    ev = audit.get("evidence") or {}
+    use_proposed = bool(ev.get("use_proposed_thresholds", False))
+    if dsr is None and n > 0:
+        out.append({
+            "section": "luck_test",
+            "level": "unavailable",
+            "text": (
+                f"Deflated Sharpe Ratio is unavailable (assuming N={trials} strategy versions tried): "
+                "needs at least 10 closed trades with non-zero return variance."
+            ),
+            "value": {"dsr_pct": None, "n_trials": trials},
+        })
+    elif dsr is not None:
         x = _pct(min(float(dsr), 99.99))
-        if dsr >= 80.0:
-            level = "higher"
-            text = (
-                f"These results are unlikely to be explained by luck alone, after allowing for {trials} "
-                f"strategy versions tried (DSR {x}%)."
-            )
-        elif dsr >= 50.0:
-            level = "moderate"
-            text = f"Some evidence beyond luck, but not conclusive. Luck remains a reasonable explanation (DSR {x}%)."
+        if use_proposed:
+            if dsr >= 95.0:
+                level = "higher"
+                text = (
+                    f"These results are unlikely to be explained by luck alone, after allowing for {trials} "
+                    f"strategy versions tried (DSR {x}%)."
+                )
+            elif dsr >= 90.0:
+                level = "moderate"
+                text = (
+                    f"Limited evidence beyond luck; still inconclusive after allowing for {trials} "
+                    f"strategy versions tried (DSR {x}%)."
+                )
+            elif dsr >= 50.0:
+                level = "moderate"
+                text = (
+                    f"Inconclusive: luck could still explain these results after allowing for {trials} "
+                    f"strategy versions tried (DSR {x}%)."
+                )
+            else:
+                level = "lower"
+                text = (
+                    f"These results are consistent with luck. A random strategy tried {trials} times could "
+                    f"plausibly produce them (DSR {x}%)."
+                )
         else:
-            level = "lower"
-            text = (
-                f"These results are consistent with luck. A random strategy tried {trials} times could "
-                f"plausibly produce them (DSR {x}%)."
-            )
+            if dsr >= 80.0:
+                level = "higher"
+                text = (
+                    f"These results are unlikely to be explained by luck alone, after allowing for {trials} "
+                    f"strategy versions tried (DSR {x}%)."
+                )
+            elif dsr >= 50.0:
+                level = "moderate"
+                text = (
+                    f"Some evidence beyond luck, but not conclusive. Luck remains a reasonable explanation "
+                    f"after allowing for {trials} strategy versions tried (DSR {x}%)."
+                )
+            else:
+                level = "lower"
+                text = (
+                    f"These results are consistent with luck. A random strategy tried {trials} times could "
+                    f"plausibly produce them (DSR {x}%)."
+                )
         out.append({"section": "luck_test", "level": level, "text": text,
                     "value": {"dsr_pct": dsr, "n_trials": trials}})
 
@@ -154,7 +218,7 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
             )
             out.append({"section": "prop_firm", "level": key, "text": text,
                         "value": {"preset": key, "pass_prob_pct": sim["pass_prob_pct"],
-                                  "ci95_pct": ci, "n_sims": sims}})
+                                  "unresolved_pct": unres, "ci95_pct": ci, "n_sims": sims}})
 
     out.extend(_stability_sentences(audit))
     out.extend(_runs_sentences(audit))
@@ -216,7 +280,9 @@ def _stability_sentences(audit: dict) -> List[dict]:
             f"and the newer half finished {side} on its own."
         )
         out.append({"section": "edge_decay", "level": _detect(p).replace(" ", "_"), "text": text,
-                    "value": {"welch_p_value": p, "newer_half_above_zero": h.get("newer_half_above_zero")}})
+                    "value": {"welch_p_value": p, "newer_half_above_zero": h.get("newer_half_above_zero"),
+                              "sharpe_change_pct": h.get("sharpe_change_pct"),
+                              "plain_summary": h.get("plain_summary")}})
     c = st.get("cusum") or {}
     if c.get("status") == "OK":
         if c.get("alarm"):

@@ -184,6 +184,44 @@ def _check_payout_locations(prefix: str, obj: dict, errs: List[str]) -> None:
             errs.append(f"{prefix}: unknown payout/funded field '{f}'")
 
 
+SNAKE_CASE_RE = re.compile(r"(?<!\w)[A-Za-z][A-Za-z0-9]*_+(?:[A-Za-z0-9]+_*[A-Za-z0-9]*|[A-Za-z0-9]+)(?!\w)")
+TEXT_URL_RE = re.compile(r"https?://[^\s<>()]+", re.I)
+PLAIN_TEXT_KEYS = frozenset({"notes", "unverified", "reason"})
+
+
+def _check_plain_text(prefix: str, obj, errs: List[str]) -> None:
+    """Reject snake_case identifiers in user-facing preset text, including nested history."""
+    def check(path: str, value) -> None:
+        if isinstance(value, str):
+            # Source links may legitimately contain underscores in their addresses.
+            visible = TEXT_URL_RE.sub("", value)
+            found = list(dict.fromkeys(m.group(0) for m in SNAKE_CASE_RE.finditer(visible)))
+            for token in found:
+                errs.append(f"{path}: use plain language instead of field name '{token}' in user-facing text")
+        elif isinstance(value, list):
+            for i, item in enumerate(value):
+                check(f"{path}[{i}]", item)
+
+    if isinstance(obj, list):
+        for i, item in enumerate(obj):
+            _check_plain_text(f"{prefix}[{i}]", item, errs)
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            path = f"{prefix}.{k}"
+            if k in ("change_log", "screening", "sources_meta"):
+                continue
+            if k in PLAIN_TEXT_KEYS or k.endswith("_reason"):
+                check(path, v)
+            elif k == "not_modelled" and isinstance(v, list):
+                for i, item in enumerate(v):
+                    if isinstance(item, dict):
+                        check(f"{path}[{i}].text", item.get("text"))
+                    else:
+                        _check_plain_text(f"{path}[{i}]", item, errs)
+            elif isinstance(v, (dict, list)):
+                _check_plain_text(path, v, errs)
+
+
 def validate_preset(key: str, preset: dict) -> List[str]:
     errs: List[str] = []
     if not isinstance(preset, dict):
@@ -363,6 +401,7 @@ def validate_preset(key: str, preset: dict) -> List[str]:
 
     if isinstance(preset["notes"], str):
         _check_text_hygiene(f"{key}.notes", preset["notes"], errs)
+    _check_plain_text(key, preset, errs)
     return errs
 
 

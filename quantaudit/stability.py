@@ -122,6 +122,30 @@ def compute_stability(trades, starting_cash: float = 100000.0,
             "newer_half_above_zero": bool(float(np.sum(p[split:])) > 0),
             "welch": w if w["status"] == "OK" else w,
         }
+        old_sr = halves["older"]["sharpe_per_trade"]
+        new_sr = halves["newer"]["sharpe_per_trade"]
+        if old_sr is not None and new_sr is not None and old_sr > 1e-9:
+            chg_pct = ((new_sr - old_sr) / old_sr) * 100.0
+            halves["sharpe_change_pct"] = round(chg_pct, 1)
+            if chg_pct <= -5.0:
+                halves["plain_summary"] = (
+                    f"Per-trade Sharpe in the newer half was about {abs(chg_pct):.0f}% lower "
+                    f"({old_sr:.3f} to {new_sr:.3f})."
+                )
+            elif chg_pct >= 5.0:
+                halves["plain_summary"] = (
+                    f"Per-trade Sharpe in the newer half was about {abs(chg_pct):.0f}% higher "
+                    f"({old_sr:.3f} to {new_sr:.3f})."
+                )
+            else:
+                halves["plain_summary"] = (
+                    f"Per-trade Sharpe in the newer half was similar ({old_sr:.3f} to {new_sr:.3f})."
+                )
+        else:
+            halves["sharpe_change_pct"] = None
+            so = "n/a" if old_sr is None else f"{old_sr:.3f}"
+            sn = "n/a" if new_sr is None else f"{new_sr:.3f}"
+            halves["plain_summary"] = f"Per-trade Sharpe was {so} in the older half and {sn} in the newer half."
         if w["status"] == "OK":
             halves["welch_t"] = w["t"]
             halves["welch_df"] = w["df"]

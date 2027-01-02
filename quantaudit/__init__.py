@@ -30,6 +30,17 @@ from .spa import spa_test
 from .live_compare import compare_live_backtest
 from .robustness import compute_robustness
 from .rule_diff import compare_rule_sets
+from .sample_sufficiency import compute_sample_sufficiency
+from .time_concentration import compute_time_concentration
+from .multi_version import compute_multi_version_analysis
+from .cost_scenarios import COST_SCENARIOS, compute_cost_scenarios, compute_all_cost_scenarios
+from .evidence import (
+    DEFAULT_VERDICT_CONFIG,
+    PROPOSED_VERDICT_CONFIG,
+    VerdictConfig,
+    classify_report_status,
+    compute_evidence_breakdown,
+)
 
 __all__ = [
     "Trade",
@@ -66,4 +77,15 @@ __all__ = [
     "compare_live_backtest",
     "compute_robustness",
     "compare_rule_sets",
+    "compute_sample_sufficiency",
+    "compute_time_concentration",
+    "compute_multi_version_analysis",
+    "COST_SCENARIOS",
+    "compute_cost_scenarios",
+    "compute_all_cost_scenarios",
+    "DEFAULT_VERDICT_CONFIG",
+    "PROPOSED_VERDICT_CONFIG",
+    "VerdictConfig",
+    "classify_report_status",
+    "compute_evidence_breakdown",
 ]

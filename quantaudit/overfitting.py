@@ -17,6 +17,7 @@ from typing import List, Optional
 import numpy as np
 
 from .daily import compute_daily_ratios
+from .evidence import DEFAULT_VERDICT_CONFIG, VerdictConfig, classify_report_status
 from .frequency import infer_periods_per_year
 from .moments import skew_kurtosis as _shared_skew_kurtosis
 from .parsers import Trade
@@ -114,6 +115,7 @@ def compute_overfitting_metrics(
     sr_benchmark_per_trade: float = 0.0,
     sr_std_trials: Optional[float] = None,
     trial_sharpe_variance: Optional[float] = None,
+    verdict_config: Optional[VerdictConfig] = None,
 ) -> dict:
     """Compute core performance, PSR, DSR, MinTRL, walk-forward, and CPCV stability diagnostics."""
     n = len(trades)
@@ -160,8 +162,13 @@ def compute_overfitting_metrics(
     profit_factor = (gross_profit / gross_loss) if gross_loss > 1e-9 else (99.0 if gross_profit > 0 else 0.0)
     expectancy = float(np.mean(pnls))
 
+    cfg = verdict_config or DEFAULT_VERDICT_CONFIG
+    status_info = classify_report_status(n, cfg)
+    zero_var = bool(n < 2 or std_r <= 1e-12)
+    stats_na = bool(n < cfg.min_trades_stats or zero_var)
+
     skew, kurt = _skew_kurtosis(acct_rets)
-    psr = probabilistic_sharpe_ratio(sr_per_trade, sr_benchmark_per_trade, n, skew, kurt)
+    psr = None if stats_na else probabilistic_sharpe_ratio(sr_per_trade, sr_benchmark_per_trade, n, skew, kurt)
 
     if trial_sharpe_variance is not None:
         var_trials = float(trial_sharpe_variance)
@@ -177,16 +184,17 @@ def compute_overfitting_metrics(
         var_source = "default"
     n_trials_eff = max(1, int(n_trials))
     sr0_deflated = expected_max_sharpe(n_trials_eff, sr_std=sr_std_null)
-    dsr = probabilistic_sharpe_ratio(sr_per_trade, sr0_deflated, n, skew, kurt)
+    dsr = None if stats_na else probabilistic_sharpe_ratio(sr_per_trade, sr0_deflated, n, skew, kurt)
     dsr_curve = []
     for n_k in DSR_CURVE_TRIALS:
         sr0_k = expected_max_sharpe(n_k, sr_std=sr_std_null)
+        dsr_k = None if stats_na else round(probabilistic_sharpe_ratio(sr_per_trade, sr0_k, n, skew, kurt) * 100.0, 2)
         dsr_curve.append({
             "n_trials": int(n_k),
             "sr0": round(sr0_k, 4),
-            "dsr_pct": round(probabilistic_sharpe_ratio(sr_per_trade, sr0_k, n, skew, kurt) * 100.0, 2),
+            "dsr_pct": dsr_k,
         })
-    mintrl = min_track_record_length(sr_per_trade, sr_benchmark_per_trade, skew, kurt, alpha=0.05)
+    mintrl = float("inf") if zero_var else min_track_record_length(sr_per_trade, sr_benchmark_per_trade, skew, kurt, alpha=0.05)
 
     split = max(2, int(n * 0.6))
     is_rets = acct_rets[:split]
@@ -197,10 +205,20 @@ def compute_overfitting_metrics(
 
     cpcv = compute_cpcv_stability(acct_rets)
 
-    cpcv_ok = (cpcv.get("status") != "OK") or (cpcv.get("prob_oos_negative_pct", 0.0) <= 25.0)
-    if dsr >= 0.80 and n >= 30 and (wf_retention >= 0.5 or n < 15) and cpcv_ok:
+    cpcv_ok = (cpcv.get("status") != "OK") or (cpcv.get("prob_oos_negative_pct", 0.0) <= cfg.max_cpcv_prob_neg_pct)
+    oos_ok = (oos_sr > 0.0) if cfg.require_oos_sharpe_positive else True
+    wf_ok = (wf_retention >= cfg.min_wf_retention) or (not cfg.use_proposed_thresholds and n < 15)
+    if cfg.require_oos_sharpe_positive and is_sr <= 0.0:
+        wf_ok = False
+    if n < cfg.min_trades_report:
+        verdict = "NO REPORT"
+    elif n < cfg.min_trades_stats:
+        verdict = "DESCRIPTIVE ONLY"
+    elif dsr is None:
+        verdict = "INSUFFICIENT DATA"
+    elif dsr >= cfg.dsr_low_risk and n >= cfg.min_trades_full and wf_ok and oos_ok and cpcv_ok:
         verdict = "LOW OVERFIT RISK"
-    elif dsr >= 0.50:
+    elif dsr >= cfg.dsr_moderate:
         verdict = "MODERATE / UNDER-SAMPLED"
     else:
         verdict = "HIGH OVERFIT RISK"
@@ -242,10 +260,16 @@ def compute_overfitting_metrics(
         "kurtosis_pearson": round(kurt, 3),
         "kurtosis_non_excess": round(kurt, 3),
         "excess_kurtosis": round(kurt - 3.0, 3),
-        "psr_pct": round(psr * 100.0, 2),
+        "report_status": status_info["report_status"],
+        "provisional": status_info["provisional"],
+        "trades_needed_for_report": status_info["trades_needed_for_report"],
+        "trades_needed_for_stats": status_info["trades_needed_for_stats"],
+        "report_status_message": status_info["message"],
+        "psr_pct": None if psr is None else round(psr * 100.0, 2),
         "n_trials_assumed": int(n_trials),
         "sr0_deflated_threshold": round(sr0_deflated, 4),
-        "dsr_pct": round(dsr * 100.0, 2),
+        "dsr_pct": None if dsr is None else round(dsr * 100.0, 2),
+        "dsr_trials_note": f"assuming N={n_trials_eff} strategy versions tried",
         "dsr_trials": {
             "n_trials": int(n_trials_eff),
             "trial_sharpe_std": round(sr_std_null, 6),

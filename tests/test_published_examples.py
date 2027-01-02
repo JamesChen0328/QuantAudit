@@ -239,7 +239,10 @@ class TestDepletedAccount(unittest.TestCase):
 
     def test_exact_zero_equity(self):
         out = self.assert_depleted([-50000.0, -50000.0])
-        self.assertEqual(out["verdict"], "MODERATE / UNDER-SAMPLED")
+        # Under approved trade minimums (<5 trades), no statistical report is generated and DSR is unavailable.
+        self.assertEqual(out["verdict"], "NO REPORT")
+        self.assertIsNone(out["dsr_pct"])
+        self.assertEqual(out["trades_needed_for_report"], 3)
 
     def test_later_recovery_remains_depleted(self):
         pnls = [5000.0] * 5 + [-200000.0] + [3000.0 + i * 40 for i in range(60)]

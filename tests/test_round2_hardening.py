@@ -236,7 +236,7 @@ class TestVerdicts(unittest.TestCase):
         t, c = load_trades(ROOT / "samples" / "sample_ibkr_flex.csv")
         v = run_full_audit(t, starting_cash=c, prop_n_sims=100)["verdicts"]
         self.assertEqual(v[0]["section"], "data_sufficiency")
-        self.assertTrue(v[0]["text"].startswith("Not enough trades to judge yet. About "))
+        self.assertTrue(v[0]["text"].startswith("Not enough trades to judge yet. Found 3 closed trades; at least 2 more"))
 
     def test_thresholds(self):
         base = {"overfitting": {"n_trades": 100, "min_trl_trades": 10, "n_trials_assumed": 20, "net_pnl": 1000.0}}

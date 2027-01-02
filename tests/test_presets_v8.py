@@ -28,7 +28,6 @@ KEYS = [
 ]
 UNAVAILABLE = [
     "orion_funded_standard_100k",
-    "rzr_funded_enhanced_2step_100k",
     "bem_funding_one_100k",
     "traders_launch_premium_100k",
 ]

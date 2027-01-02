@@ -368,3 +368,60 @@ If the per-trade downside deviation is zero (\(\le 10^{-12}\)), `overfitting.sor
 If starting equity or the equity after any closed trade is at or below zero, `overfitting.account_depleted` and `practical.drawdown.account_depleted` are true. The flag stays true even if later recorded trades bring equity back above zero. When depleted, `max_drawdown_pct` in both places is 100.0, so it remains numeric. Otherwise the drawdown calculation is unchanged and the flag is false.
 
 For a depleted account, `overfitting.return_to_drawdown` and `practical.drawdown.calmar_ratio` are null, because returns after equity reaches zero are not meaningful; `calmar_note` gives the reason. Depletion does not change `overfitting.verdict`, which still uses the same DSR, trade-count, walk-forward and CPCV criteria, because a balance of zero or below is not by itself evidence of overfitting and may result from entering a starting balance that is too small. A separate `account_depletion` verdict reports that the balance reached zero or below and suggests checking the starting balance entered. Dollar equity, net P&L and total return still show the full recorded amounts. Daily Sharpe and Sortino remain unavailable when equity reaches zero or below. An empty log still returns the existing empty-input result without these fields.
+
+
+---
+
+## Evidence Breakdown, Trade Minimums & Extended Diagnostics
+
+### Trade minimums and report status (`overfitting.py`, `evidence.py`)
+
+`classify_report_status(n_trades)` assigns every audit one of four explicit states before statistical verdicts are shown:
+
+- **`NO_REPORT` (`n < 5`):** No statistical report is generated; the summary states how many additional trades (`5 - n`) are needed. `psr_pct` and `dsr_pct` are `null` (`n/a`).
+- **`DESCRIPTIVE_ONLY` (`5 <= n < 10`):** Descriptive P&L and trade statistics are shown, but `psr_pct` and `dsr_pct` remain `null` (`n/a`) because higher-moment Sharpe tests are unreliable below 10 trades.
+- **`PROVISIONAL` (`10 <= n < 30`):** PSR and DSR are computed when return variance is non-zero (`std > 1e-12`), while the verdict remains `INSUFFICIENT DATA` until at least 30 trades are available.
+- **`FULL` (`n >= 30`):** Full statistical audit and overfit-risk verdict.
+
+Whenever return variance is zero (`std <= 1e-12`), `psr_pct` and `dsr_pct` are `null` regardless of trade count. Every DSR output carries `dsr_trials_note` (`"assuming N=<k> strategy versions tried"`) so the multiple-testing assumption is always visible beside the number.
+
+### Evidence breakdown & verdict config switch (`evidence.py`)
+
+`compute_evidence_breakdown()` aggregates the audit into **7 non-overlapping check groups** so correlated tests are never double-counted:
+1. `return_significance` (groups DSR, PSR, and month-clustered t-test under one significance check)
+2. `sample_sufficiency` (trade count vs minimum and deflated MinTRL)
+3. `walk_forward` (chronological OOS Sharpe retention)
+4. `cross_validation` (purged CPCV negative-OOS split share)
+5. `stability_drift` (older-vs-newer half Sharpe change and CUSUM drift)
+6. `concentration` (top-trade removal and time-concentration permutation check)
+7. `cost_survival` (break-even slippage in bps per side)
+
+The breakdown reports open coverage (`"based on X of 7 checks"`), counts of `supports` / `weakens` / `cannot_assess`, `what_would_change_state`, a `one_line_summary` generated directly from the evidence state (using `"Inconclusive"` for mixed evidence), and `verdict_confidence` grounded in `validation/verdict_validation_results.json`.
+
+`DEFAULT_VERDICT_CONFIG` (80% DSR / 50% WF retention) is active by default. `PROPOSED_VERDICT_CONFIG` (95% DSR / 50% WF retention + positive OOS Sharpe) is available behind the `verdict_config` parameter, off by default pending review of `docs/validation_study.md`.
+
+### Sample sufficiency — MinTRL (`sample_sufficiency.py`)
+
+`compute_sample_sufficiency()` computes Bailey & Lopez de Prado's Minimum Track Record Length at 95% confidence (`alpha = 0.05`) against two benchmarks:
+- **`vs_zero`:** benchmark per-trade Sharpe `0.0`.
+- **`vs_deflated`:** benchmark equal to the expected maximum Sharpe under `N` trials (`expected_max_sharpe`).
+
+For each benchmark, it reports `mintrl_trades`, `trades_needed`, and estimated `calendar_days_needed` / `years_needed` at the log's observed trade cadence. When observed per-trade Sharpe does not exceed the benchmark, `is_infinite = True` and `mintrl_trades = null`.
+
+### Time concentration (`time_concentration.py`)
+
+`compute_time_concentration()` measures the share of net P&L coming from the best 3 calendar months (when `>= 4` months exist) and best calendar quarter (when `>= 2` quarters exist). Because even i.i.d. trades naturally cluster in top periods, each share is compared against a seeded permutation baseline (`n_perms = 1000`, `seed = 42`) that randomly permutes trade P&Ls across periods while preserving the exact trade count per period. A period is flagged as `unusual` only when `p_value <= 0.05` and the observed share is `>= 50%`. Logs with `net_pnl <= 0` or insufficient calendar span return `status = "NA"`.
+
+### Multi-version analysis (`multi_version.py`)
+
+`compute_multi_version_analysis(returns_matrix)` operates on a `T x k` matrix of period returns across `k >= 2` strategy versions (returning `status = "NA"` for `k < 2` so pseudo-PBO is never fabricated for a single trade log). It reuses `compute_pbo_cpcv()` and `spa_test()`, exposing CSCV PBO, in-sample to out-of-sample degradation slope/intercept, probability of OOS loss (`Sharpe < 0` and `mean < 0`), and robust sensitivity statistics that avoid coefficient of variation (which blows up near zero mean): share of versions with positive Sharpe/mean, Sharpe quartiles and IQR, and chronological half-split Spearman rank correlation plus the second-half rank of the first-half leader.
+
+### Editable cost scenarios by asset class (`cost_scenarios.py`)
+
+`compute_all_cost_scenarios()` and `compute_cost_scenarios()` evaluate `low`, `typical`, and `high` all-in per-side basis-point assumptions across four asset classes (`futures`, `fx_majors`, `large_cap_stocks`, `crypto`) with public reference sources and editable overrides. To avoid double-counting fees already recorded in `Trade.commission`, the engine computes `observed_bps_per_side` from the log's recorded commissions and applies only the incremental `max(0, scenario_bps - observed_bps)` per side.
+
+### Additional plain-English diagnostics
+
+- **Stability (`stability.py`):** `halves` includes `sharpe_change_pct` and `plain_summary` (e.g. `"Per-trade Sharpe in the newer half was about 70% lower (0.303 to 0.092)."`), omitting the percentage whenever the older half's Sharpe is `<= 0`.
+- **Profit concentration on losing logs (`robustness.py`):** When `net_pnl <= 0`, `smallest_k_best_removed_net_le_zero` returns `status = "NO_NET_PROFIT"` and `headline = "No net profit to remove"`.
+- **Prop-firm unresolved share (`verdicts.py`):** Prop-firm verdict `value` objects expose `unresolved_pct` alongside pass and fail probabilities.
