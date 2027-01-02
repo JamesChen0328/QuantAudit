@@ -29,13 +29,15 @@ RULE_LABELS = {
 # not be confirmed on the official page. All presets are user-editable.
 # ---------------------------------------------------------------------------
 PROP_FIRM_PRESETS: Dict[str, dict] = {
-    # FTMO 2-Step, Challenge (Phase 1). Source: https://ftmo.com/en/trading-objectives/
+    # FTMO 2-Step, Challenge and Verification (Phases 1 and 2). Source: https://ftmo.com/en/trading-objectives/
+    # The key ftmo_2step_phase1 is kept for compatibility.
+    # Verification checked 2027-01-02: profit target 5%, same loss limits and 4 minimum trading days.
     # Checked 2026-12-31. Profit target 10%, max daily loss 5% of initial capital
     # (from the balance at 00:00 CE(S)T), max loss 10% static, minimum 4 trading days.
     # No time limit is stated on that page for the 2-Step (treated as none).
     "ftmo_2step_phase1": {
         "firm": "FTMO",
-        "label": "FTMO 2-Step Challenge (Phase 1)",
+        "label": "FTMO 2-Step (Phases 1 and 2)",
         "account_size": 100000.0,
         "profit_target": 10000.0,
         "max_daily_loss": 5000.0,
@@ -51,7 +53,17 @@ PROP_FIRM_PRESETS: Dict[str, dict] = {
         "checked_date": "2026-12-31",
         "history": [],
         "unverified": ["max_days: no time limit stated for the 2-Step; 60 trading days is a simulation horizon, not a firm rule"],
-        "notes": "Swing accounts bought on/after 17/12/26 in selected countries: daily loss 3% (not modelled by default).",
+        "notes": "Swing accounts bought on/after 17/12/26 in selected countries: daily loss 3% and Verification target 6% (not modelled by default).",
+        "phase_label": "Phase 1 (Challenge)",
+        "additional_phases": [
+            {
+                "phase_label": "Phase 2 (Verification)",
+                "profit_target": 5000.0,
+                "min_trading_days": 4,
+                "source_url": "https://ftmo.com/en/trading-objectives/",
+                "checked_date": "2027-01-02",
+            }
+        ],
         # First payout on the FTMO Account (2-Step). Source: https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/
         # and https://ftmo.com/en/trading-objectives/ (2-Step FTMO Account: daily loss 5%, max loss 10% static).
         # Checked 2026-12-31. Reward can be claimed on the 14th day or later after the first trade on the account.
@@ -164,6 +176,7 @@ PROP_FIRM_PRESETS: Dict[str, dict] = {
                 "label": "Apex legacy 50K evaluation (Full)",
                 "valid_from": None,
                 "valid_to": "2026-03-01",
+                "may_return_in_promotions": True,
                 "changes": {
                     "profit_target": 3000.0,
                     "max_overall_loss": 2500.0,
@@ -183,7 +196,9 @@ PROP_FIRM_PRESETS: Dict[str, dict] = {
                 "notes": (
                     "Official legacy pages: 50K Full legacy evaluation profit goal $3,000, trailing threshold $2,500 "
                     "based on the highest live balance during trades (intraday), no daily max drawdown, minimum seven "
-                    "trading days. Legacy products were retired for new purchase as of March 1, 2026. valid_from is "
+                    "trading days. Legacy products are no longer generally sold since March 1, 2026, but Apex may bring "
+                    "legacy accounts back in limited promotions. valid_to marks the end of general sales; legacy "
+                    "rules still apply to existing legacy accounts and to accounts bought during promotions. valid_from is "
                     "unknown. The intraday threshold is approximated from closed-trade balances unless open_trade_dip_pct "
                     "is set. Tradovate legacy evaluations trail indefinitely (no lock); Rithmic/Wealthcharts legacy "
                     "evaluations stop trailing when the threshold reaches the profit target."
@@ -549,6 +564,381 @@ PROP_FIRM_PRESETS.update({'tradeify_select_50k': {'firm': 'Tradeify',
                               'withdrawal': {'minimum': 500.0, 'retain': 0.0, 'profit_share': 0.5}}}})
 
 
+# User-facing limits of each preset, reviewed 2027-01-02.
+_PRESET_NOT_MODELLED = {'ftmo_2step_phase1': [{'status': 'not_modelled',
+                        'scope': 'all',
+                        'text': 'Swing accounts are not modelled. For Swing 2-Step accounts purchased on or '
+                                'after 17 December 2026 in selected countries, the daily loss limit is 3% '
+                                'and the Verification target is 6%.',
+                        'source_url': 'https://ftmo.com/en/trading-objectives/',
+                        'source_urls': ['https://ftmo.com/en/trading-objectives/']},
+                       {'status': 'approximated',
+                        'scope': 'funded',
+                        'text': 'The 14-calendar-day wait before the first payout is converted into trading '
+                                'days using the spacing of days in the supplied log.',
+                        'source_url': 'https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/',
+                        'source_urls': ['https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/']},
+                       {'status': 'approximated',
+                        'scope': 'funded',
+                        'text': 'The first payout assumes a minimum of $20, which applies to bank wire and '
+                                'card withdrawals. The minimum for crypto withdrawals is $50.',
+                        'source_url': 'https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/',
+                        'source_urls': ['https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/']},
+                       {'status': 'not_modelled',
+                        'scope': 'funded',
+                        'text': 'Profit splits are not calculated. The simulation only checks whether a '
+                                'payout can be requested.',
+                        'source_url': 'https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/',
+                        'source_urls': ['https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/']},
+                       {'status': 'approximated',
+                        'scope': 'all',
+                        'text': 'The simulation uses closed trades and groups them by the dates recorded in '
+                                "the log. Price moves during open trades and the firm's own daily reset time "
+                                'are not fully represented.',
+                        'source_url': None,
+                        'source_urls': []},
+                       {'status': 'not_modelled',
+                        'scope': 'all',
+                        'text': 'Each evaluation phase and the funded phase stop after 60 simulated trading '
+                                'days. This is a simulation setting, not a deadline set by the firm.',
+                        'source_url': 'https://ftmo.com/en/2-step-challenge/',
+                        'source_urls': ['https://ftmo.com/en/2-step-challenge/']}],
+ 'topstep_combine_50k': [{'status': 'not_modelled',
+                          'scope': 'all',
+                          'text': 'The optional $1,000 daily loss limit is off by default.',
+                          'source_url': 'https://help.topstep.com/en/articles/8284197-trading-combine-parameters',
+                          'source_urls': ['https://help.topstep.com/en/articles/8284197-trading-combine-parameters']},
+                         {'status': 'not_modelled',
+                          'scope': 'funded',
+                          'text': 'The maximum payout per request (50% of the account balance, up to $2,000 '
+                                  'on the 50K Standard path) and profit splits are not calculated. The '
+                                  'simulation only checks payout eligibility.',
+                          'source_url': 'https://help.topstep.com/en/articles/8284233-topstep-payout-policy',
+                          'source_urls': ['https://help.topstep.com/en/articles/8284233-topstep-payout-policy']},
+                         {'status': 'approximated',
+                          'scope': 'all',
+                          'text': 'The simulation uses closed trades and groups them by the dates recorded '
+                                  "in the log. Price moves during open trades and the firm's own daily reset "
+                                  'time are not fully represented.',
+                          'source_url': None,
+                          'source_urls': []},
+                         {'status': 'not_modelled',
+                          'scope': 'all',
+                          'text': 'Each evaluation phase and the funded phase stop after 60 simulated '
+                                  'trading days. This is a simulation setting, not a deadline set by the '
+                                  'firm.',
+                          'source_url': None,
+                          'source_urls': []}],
+ 'apex_eod_50k': [{'status': 'unconfirmed',
+                   'scope': 'funded',
+                   'text': 'The funded Performance Account has a daily loss limit that depends on the '
+                           "account's tier. The tier amounts could not be confirmed, so this daily loss "
+                           'limit is not modelled.',
+                   'source_url': 'https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-performance-accounts-pa/',
+                   'source_urls': ['https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-performance-accounts-pa/']},
+                  {'status': 'approximated',
+                   'scope': 'evaluation',
+                   'text': 'The loss floor keeps following the highest end-of-day balance, as on Tradovate. '
+                           'On Rithmic and Wealthcharts, the evaluation floor stops at $53,000.',
+                   'source_url': 'https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-drawdown-explained/',
+                   'source_urls': ['https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-drawdown-explained/']},
+                  {'status': 'approximated',
+                   'scope': 'evaluation',
+                   'text': 'The 30 calendar days of access are approximated as 21 trading days.',
+                   'source_url': 'https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/',
+                   'source_urls': ['https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/']},
+                  {'status': 'not_modelled',
+                   'scope': 'evaluation',
+                   'text': 'The separate intraday-trailing evaluation is not the default modelled here.',
+                   'source_url': 'https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/',
+                   'source_urls': ['https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/']},
+                  {'status': 'not_modelled',
+                   'scope': 'funded',
+                   'text': 'Profit splits are not calculated. The simulation only checks whether a payout '
+                           'can be requested.',
+                   'source_url': 'https://apextraderfunding.com/help-center/additional-helpful-items/eod-payouts/',
+                   'source_urls': ['https://apextraderfunding.com/help-center/additional-helpful-items/eod-payouts/']},
+                  {'status': 'unconfirmed',
+                   'scope': 'legacy',
+                   'text': 'Apex does not state when its legacy evaluation rules began.',
+                   'source_url': 'https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/',
+                   'source_urls': ['https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/']},
+                  {'status': 'unconfirmed',
+                   'scope': 'legacy',
+                   'text': 'Apex may offer legacy accounts again during limited promotions; the dates of any '
+                           'future promotion are not known.',
+                   'source_url': 'https://apextraderfunding.com/legacy-products/',
+                   'source_urls': ['https://apextraderfunding.com/legacy-products/',
+                                   'https://apextraderfunding.com/help-center/legacy-products/legacy-products-overview/']},
+                  {'status': 'approximated',
+                   'scope': 'legacy',
+                   'text': 'The legacy loss floor follows closed-trade balances in the simulation, whereas '
+                           'Apex follows the highest value during open trades. The legacy model uses '
+                           "Tradovate's floor with no lock; Rithmic and Wealthcharts stop at the "
+                           'profit-target balance.',
+                   'source_url': 'https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/',
+                   'source_urls': ['https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/']},
+                  {'status': 'approximated',
+                   'scope': 'all',
+                   'text': 'The simulation uses closed trades and groups them by the dates recorded in the '
+                           "log. Price moves during open trades and the firm's own daily reset time are not "
+                           'fully represented.',
+                   'source_url': None,
+                   'source_urls': []},
+                  {'status': 'approximated',
+                   'scope': 'funded',
+                   'text': 'The funded phase stops after 60 simulated trading days. This is a simulation '
+                           'setting, not a payout deadline set by the firm.',
+                   'source_url': None,
+                   'source_urls': []}],
+ 'tradeify_select_50k': [{'status': 'unconfirmed',
+                          'scope': 'funded',
+                          'text': 'Select Flex first payout is modelled as requiring $500 of profit, because '
+                                  'the minimum payout is $250 and at most 50% of profit can be withdrawn. '
+                                  'Tradeify also says the first Flex payout can be requested after five '
+                                  'winning days regardless of balance.',
+                          'source_url': 'https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies',
+                          'source_urls': ['https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies']},
+                         {'status': 'not_modelled',
+                          'scope': 'all',
+                          'text': 'Only the default 40% consistency and the Select Flex payout option are '
+                                  'modelled. The 30% and 50% consistency options, the Select Daily payout '
+                                  'option, and inactivity rules are not modelled.',
+                          'source_url': 'https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts',
+                          'source_urls': ['https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts',
+                                          'https://help.tradeify.co/en/articles/12268494-common-faqs']},
+                         {'status': 'unconfirmed',
+                          'scope': 'legacy',
+                          'text': 'Some earlier Tradeify Select accounts retain a $2,500 profit target. The '
+                                  'date this target changed was not confirmed.',
+                          'source_url': 'https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts',
+                          'source_urls': ['https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts']},
+                         {'status': 'not_modelled',
+                          'scope': 'funded',
+                          'text': 'The maximum amount per payout and profit splits are not calculated. The '
+                                  'simulation only checks payout eligibility.',
+                          'source_url': 'https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies',
+                          'source_urls': ['https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies']},
+                         {'status': 'approximated',
+                          'scope': 'all',
+                          'text': 'The simulation uses closed trades and groups them by the dates recorded '
+                                  "in the log. Price moves during open trades and the firm's own daily reset "
+                                  'time are not fully represented.',
+                          'source_url': None,
+                          'source_urls': []},
+                         {'status': 'not_modelled',
+                          'scope': 'all',
+                          'text': 'Each evaluation phase and the funded phase stop after 60 simulated '
+                                  'trading days. This is a simulation setting, not a deadline set by the '
+                                  'firm.',
+                          'source_url': None,
+                          'source_urls': []}],
+ 'fundednext_stellar_2step_100k': [{'status': 'not_modelled',
+                                    'scope': 'funded',
+                                    'text': 'The On-Demand payout option is not modelled. It requires the '
+                                            'account to grow by at least 2%, with the best day no more than '
+                                            '40% of total profit. The simulation uses the standard 21-day '
+                                            'cycle, because the option chosen for a given account is '
+                                            'unknown.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge']},
+                                   {'status': 'unconfirmed',
+                                    'scope': 'funded',
+                                    'text': 'FundedNext does not publish the minimum withdrawal amount on '
+                                            'the pages checked. The simulation treats any positive profit as '
+                                            'sufficient after the waiting period.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge']},
+                                   {'status': 'not_modelled',
+                                    'scope': 'all',
+                                    'text': 'Quick Strike is not modelled: profit from trades closed within '
+                                            '30 seconds must stay below 30%.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/14702484-understanding-the-quick-strike-parameter-on-fundednext',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/14702484-understanding-the-quick-strike-parameter-on-fundednext']},
+                                   {'status': 'approximated',
+                                    'scope': 'evaluation',
+                                    'text': 'Touching a daily or maximum loss limit fails the account in the '
+                                            'simulation. FundedNext mostly describes a breach as going '
+                                            'beyond the limit.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge']},
+                                   {'status': 'approximated',
+                                    'scope': 'evaluation',
+                                    'text': "Every simulated day counts as a trading day. FundedNext's "
+                                            'general rules count days with non-zero profit or loss, while '
+                                            'its challenge page counts days with at least one trade.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                                    'https://fundednext.com/general-rules/cfds/trading-objectives']},
+                                   {'status': 'approximated',
+                                    'scope': 'evaluation',
+                                    'text': 'Phase 2 starts at the original balance on the next simulated '
+                                            'day after Phase 1.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge']},
+                                   {'status': 'approximated',
+                                    'scope': 'funded',
+                                    'text': 'The 21-calendar-day wait is converted into trading days. After '
+                                            'that, payout eligibility is checked every simulated day rather '
+                                            'than only at the end of each payout cycle.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge']},
+                                   {'status': 'not_modelled',
+                                    'scope': 'funded',
+                                    'text': "The funded account's 3% risk limit, reduced profits around "
+                                            'major news, and profit splits are not modelled.',
+                                    'source_url': 'https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                    'source_urls': ['https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge',
+                                                    'https://help.fundednext.com/en/articles/10701447-is-news-trading-allowed-at-fundednext']},
+                                   {'status': 'approximated',
+                                    'scope': 'all',
+                                    'text': 'The simulation uses closed trades and groups them by the dates '
+                                            'recorded in the log. Price moves during open trades and the '
+                                            "firm's own daily reset time are not fully represented.",
+                                    'source_url': None,
+                                    'source_urls': []},
+                                   {'status': 'not_modelled',
+                                    'scope': 'all',
+                                    'text': 'Each evaluation phase and the funded phase stop after 60 '
+                                            'simulated trading days. This is a simulation setting, not a '
+                                            'deadline set by the firm.',
+                                    'source_url': None,
+                                    'source_urls': []}],
+ 'myfundedfutures_rapid_50k': [{'status': 'approximated',
+                                'scope': 'funded',
+                                'text': 'The funded loss floor follows closed-trade balances, whereas '
+                                        'MyFundedFutures also follows gains on open trades.',
+                                'source_url': 'https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                'source_urls': ['https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look']},
+                               {'status': 'approximated',
+                                'scope': 'funded',
+                                'text': 'The first payout is available 24 hours after the first funded '
+                                        'trade. The simulation allows it from the second funded trading day.',
+                                'source_url': 'https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                'source_urls': ['https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look']},
+                               {'status': 'approximated',
+                                'scope': 'funded',
+                                'text': 'The first payout is modelled as requiring $2,600: the $2,100 buffer '
+                                        'plus the $500 minimum withdrawal after the buffer.',
+                                'source_url': 'https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                'source_urls': ['https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                                'https://help.myfundedfutures.com/en/articles/13745661-payout-policy-overview-best-and-fastest-prop-firm-payouts']},
+                               {'status': 'not_modelled',
+                                'scope': 'all',
+                                'text': 'The optional $1,000 daily loss limit, inactivity rules, news '
+                                        'restrictions and profit splits are not modelled.',
+                                'source_url': 'https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                'source_urls': ['https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look',
+                                                'https://myfundedfutures.com/how-it-works']},
+                               {'status': 'approximated',
+                                'scope': 'all',
+                                'text': 'The simulation uses closed trades and groups them by the dates '
+                                        "recorded in the log. Price moves during open trades and the firm's "
+                                        'own daily reset time are not fully represented.',
+                                'source_url': None,
+                                'source_urls': []},
+                               {'status': 'not_modelled',
+                                'scope': 'all',
+                                'text': 'Each evaluation phase and the funded phase stop after 60 simulated '
+                                        'trading days. This is a simulation setting, not a deadline set by '
+                                        'the firm.',
+                                'source_url': None,
+                                'source_urls': []}],
+ 'takeprofittrader_classic_50k': [{'status': 'approximated',
+                                   'scope': 'funded',
+                                   'text': 'The funded loss floor follows closed-trade balances, whereas '
+                                           'Take Profit Trader also follows gains on open trades.',
+                                   'source_url': 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules',
+                                   'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules']},
+                                  {'status': 'approximated',
+                                   'scope': 'funded',
+                                   'text': 'The first payout is modelled at a balance of $52,000 or more. '
+                                           'One Take Profit Trader page allows withdrawals on reaching '
+                                           '$52,000; another says profits above that buffer can be '
+                                           'withdrawn.',
+                                   'source_url': 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules',
+                                   'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules',
+                                                   'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications']},
+                                  {'status': 'not_modelled',
+                                   'scope': 'funded',
+                                   'text': 'The PRO daily profit limit of $10,000, news restrictions, '
+                                           'monthly activity requirements and profit splits are not '
+                                           'modelled.',
+                                   'source_url': 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications',
+                                   'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications',
+                                                   'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules']},
+                                  {'status': 'unconfirmed',
+                                   'scope': 'legacy',
+                                   'text': 'The legacy Take Profit Trader evaluation does not separately '
+                                           'state its minimum trading days or consistency rule. The '
+                                           'simulation uses the current values: 3 days and a best day below '
+                                           '50%.',
+                                   'source_url': 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account',
+                                   'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account']},
+                                  {'status': 'unconfirmed',
+                                   'scope': 'legacy',
+                                   'text': 'Take Profit Trader does not state when its legacy evaluation '
+                                           'rules began.',
+                                   'source_url': 'https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account',
+                                   'source_urls': ['https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account']},
+                                  {'status': 'approximated',
+                                   'scope': 'all',
+                                   'text': 'The simulation uses closed trades and groups them by the dates '
+                                           'recorded in the log. Price moves during open trades and the '
+                                           "firm's own daily reset time are not fully represented.",
+                                   'source_url': None,
+                                   'source_urls': []},
+                                  {'status': 'not_modelled',
+                                   'scope': 'all',
+                                   'text': 'Each evaluation phase and the funded phase stop after 60 '
+                                           'simulated trading days. This is a simulation setting, not a '
+                                           'deadline set by the firm.',
+                                   'source_url': None,
+                                   'source_urls': []}],
+ 'lucidflex_50k': [{'status': 'unconfirmed',
+                    'scope': 'all',
+                    'text': "The amount of Lucid's optional daily loss limit could not be confirmed, and "
+                            'Lucid does not state a default choice. The simulation uses the configuration '
+                            'without a daily loss limit in both the evaluation and funded phases.',
+                    'source_url': 'https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization',
+                    'source_urls': ['https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization',
+                                    'https://support.lucidtrading.com/en/articles/12945795-lucidflex-funded-account']},
+                   {'status': 'approximated',
+                    'scope': 'all',
+                    'text': 'Loss limits are checked after each closed trade during the day. Lucid says '
+                            'reaching the maximum loss limit breaches the account but does not explicitly '
+                            'state the timing.',
+                    'source_url': 'https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown',
+                    'source_urls': ['https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown']},
+                   {'status': 'not_modelled',
+                    'scope': 'all',
+                    'text': 'The optional 50% consistency add-on, contract and scaling limits, maximum '
+                            'payout per request and profit splits are not modelled.',
+                    'source_url': 'https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account',
+                    'source_urls': ['https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account',
+                                    'https://support.lucidtrading.com/en/articles/12945796-lucidflex-payouts']},
+                   {'status': 'approximated',
+                    'scope': 'all',
+                    'text': 'The simulation uses closed trades and groups them by the dates recorded in the '
+                            "log. Price moves during open trades and the firm's own daily reset time are not "
+                            'fully represented.',
+                    'source_url': None,
+                    'source_urls': []},
+                   {'status': 'not_modelled',
+                    'scope': 'all',
+                    'text': 'Each evaluation phase and the funded phase stop after 60 simulated trading '
+                            'days. This is a simulation setting, not a deadline set by the firm.',
+                    'source_url': None,
+                    'source_urls': []}]}
+for _key, _entries in _PRESET_NOT_MODELLED.items():
+    PROP_FIRM_PRESETS[_key]["not_modelled"] = _entries
+del _key, _entries
+
+
+def _copy_not_modelled(rules: dict) -> List[dict]:
+    return [dict(e, source_urls=list(e.get("source_urls", []))) for e in (rules.get("not_modelled") or [])]
+
+
 def wilson_interval(k: int, n: int, z: float = Z95) -> tuple[float, float]:
     """Wilson score interval for a binomial proportion."""
     if n <= 0:
@@ -743,6 +1133,7 @@ def simulate_prop_firm_days(
         "source_url": rules.get("source_url"),
         "checked_date": rules.get("checked_date"),
         "unverified": list(rules.get("unverified", [])),
+        "not_modelled": _copy_not_modelled(rules),
         "n_sims": n,
         "seed": int(seed),
         "pnl_scale": round(scale, 6),

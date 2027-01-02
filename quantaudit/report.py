@@ -139,6 +139,10 @@ def _default_rule_comparison(trades, starting_cash, n_sims, seed, dip, rule_sets
     if rule_sets is None and res.get("status") == "OK":
         res["comparison"] = "apex_legacy_50k_vs_apex_eod_50k"
         res["old"]["history_source_url"] = hist[0]["source_url"]
+        res["old"]["history_notes"] = hist[0].get("notes", "")
+        res["old"]["history_valid_from"] = hist[0].get("valid_from")
+        res["old"]["history_valid_to"] = hist[0].get("valid_to")
+        res["old"]["history_may_return_in_promotions"] = bool(hist[0].get("may_return_in_promotions", False))
     return res
 
 

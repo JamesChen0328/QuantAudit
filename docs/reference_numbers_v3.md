@@ -19,7 +19,7 @@ Prop firm on robust_momentum_180 (seed 42, 10,000 sims, dip 0):
 
 | Preset | P(pass) | P(first payout) | 95% CI | P(payout given pass) | Median funded days to payout |
 |---|---|---|---|---|---|
-| FTMO 2-Step | 68.24% | 68.23% | 67.31–69.14 | 99.99% | 10 |
+| FTMO 2-Step (Phases 1 and 2; updated 2027-01-02) | 66.72% | 66.71% | 65.78–67.63 | 99.99% | 10 |
 | Topstep 50K | 95.37% | 95.30% | 94.87–95.70 | 99.93% | 12 |
 | Apex 50K EOD | 18.34% | 17.87% | 17.13–18.63 | 97.44% | 27 |
 

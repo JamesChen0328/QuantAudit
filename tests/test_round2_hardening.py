@@ -210,7 +210,7 @@ class TestPropFirmDays(unittest.TestCase):
 
     def test_min_trading_days_delays_pass(self):
         trades = [_trade(f"2026-03-{d:02d}", 5000) for d in range(1, 6)]
-        r = simulate_prop_firm_days(trades, 100000.0, preset="ftmo_2step_phase1", n_sims=20)
+        r = simulate_prop_firm_days(trades, 100000.0, preset="ftmo_2step_phase1", additional_phases=[], n_sims=20)
         self.assertEqual(r["pass_prob_pct"], 100.0)
         self.assertEqual(r["median_days_to_pass"], 4.0)
 

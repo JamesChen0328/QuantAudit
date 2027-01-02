@@ -20,7 +20,7 @@ New modules: frequency.py (infer_periods_per_year), daily.py (compute_daily_rati
 Prop-firm, robust_momentum_180 (seed 42, 10,000 sims; day-level iid bootstrap):
 | Preset | Pass | 95% CI | Unresolved | Median days to pass |
 |---|---|---|---|---|
-| FTMO 2-Step Ph1 (60-day sim horizon) | 68.24% | 67.32–69.15 | 31.76% | 45 |
+| FTMO 2-Step Phases 1 and 2 (60-day sim horizon per phase; updated 2027-01-02) | 66.72% | 65.79–67.64 | 33.28% | 71 |
 | Topstep 50K (60-day horizon) | 95.37% | 94.94–95.76 | 4.48% | 30 |
 | Apex 50K EOD (21 trading days) | 18.34% | 17.59–19.11 | 81.6% | 18 |
 
