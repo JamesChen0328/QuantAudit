@@ -1,0 +1,848 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantaudit.dev/schemas/prop_presets.schema.json",
+  "title": "QuantAudit Prop-Firm Presets Store",
+  "description": "Shared rules store for QuantAudit prop-firm challenge and first-payout simulations, supporting multiple account sizes per firm, rule history, and monthly tracker metadata.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated_date",
+    "default_presets",
+    "presets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "updated_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "default_presets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+      }
+    },
+    "presets": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/preset"
+      }
+    }
+  },
+  "$defs": {
+    "iso_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "https_url": {
+      "type": "string",
+      "pattern": "^https?://.+"
+    },
+    "consistency_rule": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "cap"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "best_day_share_of_profit",
+                "best_day_vs_target"
+              ]
+            },
+            "cap": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "strict": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "not_modelled_entry": {
+      "type": "object",
+      "required": [
+        "status",
+        "scope",
+        "text",
+        "source_url",
+        "source_urls"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_modelled",
+            "unconfirmed",
+            "approximated"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "all",
+            "evaluation",
+            "funded",
+            "payout",
+            "legacy"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/https_url"
+            }
+          ]
+        },
+        "source_urls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/https_url"
+          }
+        }
+      }
+    },
+    "challenge_fee": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "amount",
+            "currency",
+            "billing",
+            "source_url",
+            "checked_date"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "billing": {
+              "type": "string",
+              "enum": [
+                "one-off",
+                "monthly"
+              ]
+            },
+            "source_url": {
+              "$ref": "#/$defs/https_url"
+            },
+            "checked_date": {
+              "$ref": "#/$defs/iso_date"
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "additional_phase": {
+      "type": "object",
+      "required": [
+        "profit_target"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "phase_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "account_size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "profit_target": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_daily_loss": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "daily_loss_fails": {
+          "type": "boolean"
+        },
+        "daily_loss_basis": {
+          "type": "string",
+          "enum": [
+            "initial",
+            "day_start"
+          ]
+        },
+        "max_overall_loss": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "drawdown_mode": {
+          "type": "string",
+          "enum": [
+            "static",
+            "trailing"
+          ]
+        },
+        "trailing_basis": {
+          "type": "string",
+          "enum": [
+            "eod",
+            "eod_realtime",
+            "intraday"
+          ]
+        },
+        "trailing_lock_level": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "breach_check": {
+          "type": "string",
+          "enum": [
+            "intraday",
+            "eod"
+          ]
+        },
+        "min_trading_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_profitable_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profitable_day_min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "consistency": {
+          "$ref": "#/$defs/consistency_rule"
+        },
+        "max_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "withdrawal_rules": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_amount": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              ]
+            },
+            "minimum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "retain": {
+              "type": "number",
+              "minimum": 0
+            },
+            "profit_share": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              ]
+            },
+            "strict": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "funded_rules": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "label",
+            "start_balance",
+            "max_overall_loss",
+            "drawdown_mode",
+            "trailing_basis",
+            "max_days",
+            "source_urls",
+            "checked_date"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "start_balance": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_daily_loss": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              ]
+            },
+            "daily_loss_fails": {
+              "type": "boolean"
+            },
+            "daily_loss_basis": {
+              "type": "string",
+              "enum": [
+                "initial",
+                "day_start"
+              ]
+            },
+            "max_overall_loss": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "drawdown_mode": {
+              "type": "string",
+              "enum": [
+                "static",
+                "trailing"
+              ]
+            },
+            "trailing_basis": {
+              "type": "string",
+              "enum": [
+                "eod",
+                "eod_realtime",
+                "intraday"
+              ]
+            },
+            "trailing_lock_level": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "breach_check": {
+              "type": "string",
+              "enum": [
+                "intraday",
+                "eod"
+              ]
+            },
+            "min_profit": {
+              "type": "number",
+              "minimum": 0
+            },
+            "min_trading_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "consistency": {
+              "$ref": "#/$defs/consistency_rule"
+            },
+            "withdrawal": {
+              "$ref": "#/$defs/withdrawal_rules"
+            },
+            "max_days": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "source_urls": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/https_url"
+              }
+            },
+            "checked_date": {
+              "$ref": "#/$defs/iso_date"
+            },
+            "unverified": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "min_profitable_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "profitable_day_min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "min_calendar_days_after_first_trade": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "history_entry": {
+      "type": "object",
+      "required": [
+        "label",
+        "rules",
+        "source_urls",
+        "checked_date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valid_from": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/iso_date"
+            }
+          ]
+        },
+        "valid_to": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/iso_date"
+            }
+          ]
+        },
+        "may_return_in_promotions": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object"
+        },
+        "source_urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/https_url"
+          }
+        },
+        "checked_date": {
+          "$ref": "#/$defs/iso_date"
+        },
+        "unverified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "not_modelled": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/not_modelled_entry"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "change_log_entry": {
+      "type": "object",
+      "required": [
+        "date",
+        "field",
+        "old",
+        "new",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/iso_date"
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "old": {},
+        "new": {},
+        "source": {
+          "$ref": "#/$defs/https_url"
+        }
+      }
+    },
+    "source_meta_entry": {
+      "type": "object",
+      "required": [
+        "url",
+        "last_checked",
+        "link_status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "last_checked": {
+          "$ref": "#/$defs/iso_date"
+        },
+        "link_status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "unreachable",
+            "redirected",
+            "blocked"
+          ]
+        }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "required": [
+        "key",
+        "firm",
+        "program",
+        "market",
+        "label",
+        "account_size",
+        "profit_target",
+        "max_daily_loss",
+        "daily_loss_fails",
+        "max_overall_loss",
+        "drawdown_mode",
+        "trailing_basis",
+        "trailing_lock_level",
+        "min_trading_days",
+        "consistency",
+        "max_days",
+        "payout_available",
+        "payout_unavailable_reason",
+        "funded",
+        "source_url",
+        "source_urls",
+        "checked_date",
+        "history",
+        "unverified",
+        "not_modelled",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "firm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "program": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market": {
+          "type": "string",
+          "enum": [
+            "futures",
+            "cfd"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "under_review",
+            "retired"
+          ]
+        },
+        "last_reviewed": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/iso_date"
+            }
+          ]
+        },
+        "status_reason": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "account_size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "profit_target": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_daily_loss": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "daily_loss_fails": {
+          "type": "boolean"
+        },
+        "daily_loss_basis": {
+          "type": "string",
+          "enum": [
+            "initial",
+            "day_start"
+          ]
+        },
+        "optional_daily_loss_limit": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "max_overall_loss": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "drawdown_mode": {
+          "type": "string",
+          "enum": [
+            "static",
+            "trailing"
+          ]
+        },
+        "trailing_basis": {
+          "type": "string",
+          "enum": [
+            "eod",
+            "eod_realtime",
+            "intraday"
+          ]
+        },
+        "trailing_lock_level": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "breach_check": {
+          "type": "string",
+          "enum": [
+            "intraday",
+            "eod"
+          ]
+        },
+        "min_trading_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_profitable_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profitable_day_min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "consistency": {
+          "$ref": "#/$defs/consistency_rule"
+        },
+        "max_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "time_limit_days": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "phase_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "additional_phases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/additional_phase"
+          }
+        },
+        "payout_available": {
+          "type": "boolean"
+        },
+        "payout_unavailable_reason": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "funded": {
+          "$ref": "#/$defs/funded_rules"
+        },
+        "challenge_fee": {
+          "$ref": "#/$defs/challenge_fee"
+        },
+        "source_url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "source_urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/https_url"
+          }
+        },
+        "sources_meta": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_meta_entry"
+          }
+        },
+        "checked_date": {
+          "$ref": "#/$defs/iso_date"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/history_entry"
+          }
+        },
+        "change_log": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change_log_entry"
+          }
+        },
+        "unverified": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "not_modelled": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/not_modelled_entry"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

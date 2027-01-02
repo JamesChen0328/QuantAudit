@@ -104,6 +104,9 @@ def _replay_phase(days_seq, rules: dict, dip_pct: float = 0.0) -> dict:
     lock = rules.get("trailing_lock_level")
     lock = None if lock is None else float(lock)
     min_days = int(rules.get("min_trading_days") or 0)
+    min_prof_days = int(rules.get("min_profitable_days") or 0)
+    prof_day_min = float(rules.get("profitable_day_min") or 0.0)
+    dll_basis = str(rules.get("daily_loss_basis", "initial")).lower()
     cons = rules.get("consistency")
 
     def low(b):
@@ -113,11 +116,13 @@ def _replay_phase(days_seq, rules: dict, dip_pct: float = 0.0) -> dict:
     peak = acct
     threshold = acct - max_loss
     best_day = 0.0
+    qual_days = 0
     result, ev_day, ev_trade = "unresolved", None, None
     trace = []
     for d, day in enumerate(days_seq):
         day_no = d + 1
         day_start = balance
+        day_dll = (day_start * dll / acct) if (dll is not None and dll_basis == "day_start") else dll
         paused = False
         for p, ti in day:
             if paused:
@@ -130,13 +135,13 @@ def _replay_phase(days_seq, rules: dict, dip_pct: float = 0.0) -> dict:
                     threshold = min(threshold, lock)
             if not close_only and low(balance) <= threshold + 1e-9:
                 result = "max_overall_loss"
-            elif not close_only and dll is not None and low(balance) <= day_start - dll + 1e-9:
+            elif not close_only and day_dll is not None and low(balance) <= day_start - day_dll + 1e-9:
                 if dll_fails:
                     result = "max_daily_loss"
                 else:
-                    balance = day_start - dll
+                    balance = day_start - day_dll
                     paused = True
-            if not close_only and result == "unresolved" and _can_pass(
+            if not close_only and min_prof_days == 0 and result == "unresolved" and _can_pass(
                     balance, acct, target, day_no, min_days, max(best_day, balance - day_start), cons):
                 result = "pass"
             trace.append((day_no, ti, result))
@@ -149,23 +154,25 @@ def _replay_phase(days_seq, rules: dict, dip_pct: float = 0.0) -> dict:
             end_result = "unresolved"
             if low(balance) <= threshold + 1e-9:
                 end_result = "max_overall_loss"
-            elif dll is not None and low(balance) <= day_start - dll + 1e-9:
+            elif day_dll is not None and low(balance) <= day_start - day_dll + 1e-9:
                 if dll_fails:
                     end_result = "max_daily_loss"
                 else:
-                    balance = day_start - dll
+                    balance = day_start - day_dll
             if end_result != "unresolved":
                 ev_day, ev_trade = day_no, day[-1][1] if day else None
                 trace.append((day_no, ev_trade, end_result))
                 return {"outcome": end_result, "day": ev_day, "trade_index": ev_trade, "trace": trace}
         day_pnl = balance - day_start
+        if min_prof_days > 0 and day_pnl >= prof_day_min - 1e-9 and day_pnl > 0:
+            qual_days += 1
         best_day = max(best_day, day_pnl)
         if mode == "trailing" and basis == "eod":
             peak = max(peak, balance)
             threshold = peak - max_loss
             if lock is not None:
                 threshold = min(threshold, lock)
-        if _can_pass(balance, acct, target, day_no, min_days, best_day, cons):
+        if _can_pass(balance, acct, target, day_no, min_days, best_day, cons, qual_days, min_prof_days):
             result = "pass"
             ev_day, ev_trade = day_no, day[-1][1] if day else None
             trace.append((day_no, ev_trade, result))

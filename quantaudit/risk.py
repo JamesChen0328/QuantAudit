@@ -282,9 +282,16 @@ def run_slippage_sweep(
     for bps in bps_grid:
         cost = notionals * 2.0 * (bps / 10000.0)
         adj_pnls = pnls - cost
-        adj_rets = adj_pnls / max(starting_cash, 1.0)
+        equity = starting_cash + np.cumsum(adj_pnls)
+        prev_equity = np.concatenate([[starting_cash], equity[:-1]])
+        valid = prev_equity > 0.0
+        depleted_here = not bool(np.all(valid))
+        adj_rets = adj_pnls[valid] / prev_equity[valid]
         sd = float(np.std(adj_rets, ddof=1)) if len(adj_rets) > 1 else 0.0
-        sr_ann = (float(np.mean(adj_rets)) / sd) * math.sqrt(ppy) if sd > 1e-12 else 0.0
+        if len(adj_rets) < 2 or sd <= 1e-12:
+            sr_ann = None if depleted_here else 0.0
+        else:
+            sr_ann = (float(np.mean(adj_rets)) / sd) * math.sqrt(ppy)
         wins = adj_pnls[adj_pnls > 0]
         losses = adj_pnls[adj_pnls < 0]
         pf = (float(np.sum(wins)) / abs(float(np.sum(losses)))) if len(losses) > 0 and abs(float(np.sum(losses))) > 1e-9 else (99.0 if len(wins) > 0 else 0.0)
@@ -293,7 +300,7 @@ def run_slippage_sweep(
             "added_cost_usd": round(float(np.sum(cost)), 2),
             "net_pnl_usd": round(float(np.sum(adj_pnls)), 2),
             "return_pct": round((float(np.sum(adj_pnls)) / max(starting_cash, 1.0)) * 100.0, 3),
-            "sharpe_annualized": round(sr_ann, 3),
+            "sharpe_annualized": None if sr_ann is None else round(sr_ann, 3),
             "profit_factor": round(pf, 3),
         })
 

@@ -59,7 +59,7 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
     dsr = ov.get("dsr_pct")
     trials = ov.get("n_trials_assumed", 20)
     if dsr is not None:
-        x = _pct(dsr)
+        x = _pct(min(float(dsr), 99.99))
         if dsr >= 80.0:
             level = "higher"
             text = (
@@ -143,8 +143,10 @@ def plain_english_verdicts(audit: dict, contract_size_known: Optional[bool] = No
             horizon = (sim.get("rules") or {}).get("max_days")
             unres_txt = ""
             if unres is not None and unres > 0:
+                multi_phase = len(sim.get("phases") or []) > 1 or bool((sim.get("rules") or {}).get("additional_phases"))
+                per_phase = " per phase" if multi_phase else ""
                 unres_txt = (f"{_pct(unres)}% neither reached the target nor broke a rule within "
-                             f"{horizon} simulated trading days. ")
+                             f"{horizon} simulated trading days{per_phase}. ")
             text = (
                 f"In {sims} simulated replays of your past trades under {firm} rules, {p}% reached the "
                 f"profit target before breaking a rule (range {lo}–{hi}%). {fail_txt} {unres_txt}"
@@ -189,6 +191,11 @@ def _p(x) -> str:
     return "< 0.001" if v < 0.001 else f"{v:.3f}"
 
 
+def _p_clause(x) -> str:
+    v = float(x)
+    return "p < 0.001" if v < 0.001 else f"p = {v:.3f}"
+
+
 def _detect(p) -> str:
     return "statistically detectable" if float(p) < 0.05 else "not detectable"
 
@@ -202,10 +209,10 @@ def _stability_sentences(audit: dict) -> List[dict]:
         p = h["welch_p_value"]
         so = "n/a" if o.get("sharpe_per_trade") is None else f"{o['sharpe_per_trade']:.3f}"
         sn = "n/a" if nw.get("sharpe_per_trade") is None else f"{nw['sharpe_per_trade']:.3f}"
-        side = "above zero" if h.get("newer_half_above_zero") else "not above zero"
+        side = "above zero" if h.get("newer_half_above_zero") else "at or below zero"
         text = (
             f"Comparing the older and newer halves of the log, the difference in average return per trade is "
-            f"{_detect(p)} (Welch p = {_p(p)}). Per-trade Sharpe was {so} in the older half and {sn} in the newer half, "
+            f"{_detect(p)} (Welch {_p_clause(p)}). Per-trade Sharpe was {so} in the older half and {sn} in the newer half, "
             f"and the newer half finished {side} on its own."
         )
         out.append({"section": "edge_decay", "level": _detect(p).replace(" ", "_"), "text": text,
@@ -238,7 +245,7 @@ def _runs_sentences(audit: dict) -> List[dict]:
                       f"a streak at least that long appears in {_pct(sp * 100.0)}% of random orderings of the same length.")
     dep = ("a statistically detectable departure" if float(p) < 0.05 else "no statistically detectable departure")
     text = (f"The order of wins and losses showed {dep} from a random sequence "
-            f"({r['runs']} runs, {r['expected_runs']:.1f} expected, p = {_p(p)})." + streak_txt)
+            f"({r['runs']} runs, {r['expected_runs']:.1f} expected, {_p_clause(p)})." + streak_txt)
     return [{"section": "runs_test", "level": _detect(p).replace(" ", "_"), "text": text,
              "value": {"runs": r["runs"], "p_value": p, "longest_losing_streak": r["longest_losing_streak"],
                        "losing_streak_probability": sp}}]
@@ -251,9 +258,9 @@ def _live_sentences(audit: dict) -> List[dict]:
     pw, pk = lv.get("welch_p_value"), lv.get("ks_p_value")
     parts = []
     if pw is not None:
-        parts.append(f"the difference in average return per trade is {_detect(pw)} (Welch p = {_p(pw)})")
+        parts.append(f"the difference in average return per trade is {_detect(pw)} (Welch {_p_clause(pw)})")
     if pk is not None:
-        parts.append(f"the difference between their distributions is {_detect(pk)} (KS p = {_p(pk)})")
+        parts.append(f"the difference between their distributions is {_detect(pk)} (KS {_p_clause(pk)})")
     sb, sl = lv.get("sharpe_per_trade_backtest"), lv.get("sharpe_per_trade_live")
     ci = lv.get("sharpe_difference_ci95")
     sr_txt = ""

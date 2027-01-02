@@ -1,0 +1,3418 @@
+{
+  "schema_version": "1.0.0",
+  "updated_date": "2027-01-02",
+  "default_presets": [
+    "ftmo_2step_phase1",
+    "topstep_combine_50k",
+    "apex_eod_50k",
+    "tradeify_select_50k",
+    "fundednext_stellar_2step_100k",
+    "myfundedfutures_rapid_50k",
+    "takeprofittrader_classic_50k",
+    "lucidflex_50k"
+  ],
+  "presets": {
+    "ftmo_2step_phase1": {
+      "key": "ftmo_2step_phase1",
+      "firm": "FTMO",
+      "program": "2-Step Challenge",
+      "market": "cfd",
+      "label": "FTMO 2-Step (Phases 1 and 2)",
+      "account_size": 100000.0,
+      "profit_target": 10000.0,
+      "max_daily_loss": 5000.0,
+      "daily_loss_fails": true,
+      "max_overall_loss": 10000.0,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "min_trading_days": 4,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1 (Challenge)",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2 (Verification)",
+          "profit_target": 5000.0,
+          "min_trading_days": 4,
+          "source_url": "https://ftmo.com/en/trading-objectives/",
+          "checked_date": "2027-01-02"
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "FTMO Account (2-Step)",
+        "start_balance": "account_size",
+        "max_daily_loss": 5000.0,
+        "daily_loss_fails": true,
+        "max_overall_loss": 10000.0,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "min_calendar_days_after_first_trade": 14,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0.0,
+        "min_profit": 20.0,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/",
+          "https://ftmo.com/en/trading-objectives/"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "min_profit: $20 is the minimum for bank wire / card withdrawals ($50 crypto); no other minimum profit stated",
+          "14 days are calendar days; converted with the log's average calendar days per trading day"
+        ]
+      },
+      "challenge_fee": null,
+      "source_url": "https://ftmo.com/en/trading-objectives/",
+      "source_urls": [
+        "https://ftmo.com/en/trading-objectives/"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [],
+      "unverified": [
+        "max_days: no time limit stated for the 2-Step; 60 trading days is a simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Swing accounts are not modelled. For Swing 2-Step accounts purchased on or after 17 December 2026 in selected countries, the daily loss limit is 3% and the Verification target is 6%.",
+          "source_url": "https://ftmo.com/en/trading-objectives/",
+          "source_urls": [
+            "https://ftmo.com/en/trading-objectives/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The 14-calendar-day wait before the first payout is converted into trading days using the spacing of days in the supplied log.",
+          "source_url": "https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/",
+          "source_urls": [
+            "https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The first payout assumes a minimum of $20, which applies to bank wire and card withdrawals. The minimum for crypto withdrawals is $50.",
+          "source_url": "https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/",
+          "source_urls": [
+            "https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Profit splits are not calculated. The simulation only checks whether a payout can be requested.",
+          "source_url": "https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/",
+          "source_urls": [
+            "https://ftmo.com/en/faq/how-do-i-withdraw-my-profits/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": "https://ftmo.com/en/2-step-challenge/",
+          "source_urls": [
+            "https://ftmo.com/en/2-step-challenge/"
+          ]
+        }
+      ],
+      "notes": "Swing accounts bought on/after 17/12/26 in selected countries: daily loss 3% and Verification target 6% (not modelled by default).",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "topstep_combine_50k": {
+      "key": "topstep_combine_50k",
+      "firm": "Topstep",
+      "program": "Trading Combine",
+      "market": "futures",
+      "label": "Topstep Trading Combine 50K",
+      "account_size": 50000.0,
+      "profit_target": 3000.0,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000.0,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod",
+      "trailing_lock_level": 50000.0,
+      "min_trading_days": 2,
+      "consistency": {
+        "type": "best_day_vs_target",
+        "cap": 0.55
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "optional_daily_loss_limit": 1000.0,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Topstep Express Funded Account 50K (Standard path)",
+        "start_balance": 0.0,
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2000.0,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "eod",
+        "trailing_lock_level": 0.0,
+        "min_calendar_days_after_first_trade": 0,
+        "min_profitable_days": 5,
+        "profitable_day_min": 150.0,
+        "min_profit": 125.0,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://help.topstep.com/en/articles/8284233-topstep-payout-policy",
+          "https://help.topstep.com/en/articles/8284204-what-is-the-maximum-loss-limit"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "max_days: no time limit stated; 60 trading days is a simulation horizon"
+        ]
+      },
+      "challenge_fee": {
+        "amount": 49.0,
+        "currency": "USD",
+        "billing": "monthly",
+        "source_url": "https://help.topstep.com/en/articles/14289835-topstep-pricing-and-payment-policies",
+        "checked_date": "2026-12-31"
+      },
+      "source_url": "https://help.topstep.com/en/articles/8284197-trading-combine-parameters",
+      "source_urls": [
+        "https://help.topstep.com/en/articles/8284197-trading-combine-parameters"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [],
+      "unverified": [
+        "max_days: no time limit; 60 trading days is a simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The optional $1,000 daily loss limit is off by default.",
+          "source_url": "https://help.topstep.com/en/articles/8284197-trading-combine-parameters",
+          "source_urls": [
+            "https://help.topstep.com/en/articles/8284197-trading-combine-parameters"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The maximum payout per request (50% of the account balance, up to $2,000 on the 50K Standard path) and profit splits are not calculated. The simulation only checks payout eligibility.",
+          "source_url": "https://help.topstep.com/en/articles/8284233-topstep-payout-policy",
+          "source_urls": [
+            "https://help.topstep.com/en/articles/8284233-topstep-payout-policy"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "Optional Daily Loss Limit $1,000 can be enabled by setting max_daily_loss=1000 (pauses the day, does not fail).",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "apex_eod_50k": {
+      "key": "apex_eod_50k",
+      "firm": "Apex",
+      "program": "EOD Evaluation",
+      "market": "futures",
+      "label": "Apex 50K EOD Evaluation",
+      "account_size": 50000.0,
+      "profit_target": 3000.0,
+      "max_daily_loss": 1000.0,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000.0,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "min_trading_days": 1,
+      "consistency": null,
+      "max_days": 21,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Apex 50K EOD Performance Account",
+        "start_balance": "account_size",
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2000.0,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "eod",
+        "trailing_lock_level": 50100.0,
+        "min_calendar_days_after_first_trade": 0,
+        "min_profitable_days": 5,
+        "profitable_day_min": 250.0,
+        "min_profit": 2600.0,
+        "consistency": {
+          "type": "best_day_share_of_profit",
+          "cap": 0.5,
+          "strict": true
+        },
+        "max_days": 60,
+        "source_urls": [
+          "https://apextraderfunding.com/help-center/additional-helpful-items/eod-payouts/",
+          "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-performance-accounts-pa/",
+          "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-drawdown-explained/"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "max_daily_loss: PA daily loss limit is tier based; tier amounts not confirmed, so not modelled",
+          "max_days: no deadline stated; 60 trading days is a simulation horizon"
+        ]
+      },
+      "challenge_fee": null,
+      "source_url": "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/",
+      "source_urls": [
+        "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [
+        {
+          "label": "Apex legacy 50K evaluation (Full)",
+          "valid_from": null,
+          "valid_to": "2026-03-01",
+          "may_return_in_promotions": true,
+          "changes": {
+            "profit_target": 3000.0,
+            "max_overall_loss": 2500.0,
+            "drawdown_mode": "trailing",
+            "trailing_basis": "intraday",
+            "trailing_lock_level": null,
+            "max_daily_loss": null,
+            "min_trading_days": 7
+          },
+          "source_url": "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/",
+            "https://apextraderfunding.com/legacy-products/",
+            "https://apextraderfunding.com/help-center/legacy-products/legacy-products-overview/"
+          ],
+          "checked_date": "2026-12-31",
+          "notes": "Official legacy pages: 50K Full legacy evaluation profit goal $3,000, trailing threshold $2,500 based on the highest live balance during trades (intraday), no daily max drawdown, minimum seven trading days. Legacy products are no longer generally sold since March 1, 2026, but Apex may bring legacy accounts back in limited promotions. The end date (2026-03-01) marks the end of general sales; legacy rules still apply to existing legacy accounts and to accounts bought during promotions. The original start date is unknown. The intraday threshold is approximated from closed-trade balances unless an open-trade dip assumption is set. Tradovate legacy evaluations trail indefinitely (no lock); Rithmic/Wealthcharts legacy evaluations stop trailing when the threshold reaches the profit target.",
+          "unverified": [
+            "Start date of the legacy rules not stated on the pages checked"
+          ]
+        }
+      ],
+      "unverified": [
+        "max_days: 30 calendar days of access approximated as 21 trading days",
+        "trailing_lock_level: platform dependent (Rithmic/Wealthcharts lock at $53,000; Tradovate no lock); default none"
+      ],
+      "not_modelled": [
+        {
+          "status": "unconfirmed",
+          "scope": "funded",
+          "text": "The funded Performance Account has a daily loss limit that depends on the account's tier. The tier amounts could not be confirmed, so this daily loss limit is not modelled.",
+          "source_url": "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-performance-accounts-pa/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-performance-accounts-pa/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "The loss floor keeps following the highest end-of-day balance, as on Tradovate. On Rithmic and Wealthcharts, the evaluation floor stops at $53,000.",
+          "source_url": "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-drawdown-explained/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-drawdown-explained/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "The 30 calendar days of access are approximated as 21 trading days.",
+          "source_url": "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/eod-trailing-drawdown-accounts/eod-evaluations/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "The separate intraday-trailing evaluation is not the default modelled here.",
+          "source_url": "https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Profit splits are not calculated. The simulation only checks whether a payout can be requested.",
+          "source_url": "https://apextraderfunding.com/help-center/additional-helpful-items/eod-payouts/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/additional-helpful-items/eod-payouts/"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "legacy",
+          "text": "Apex does not state when its legacy evaluation rules began.",
+          "source_url": "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "legacy",
+          "text": "Apex may offer legacy accounts again during limited promotions; the dates of any future promotion are not known.",
+          "source_url": "https://apextraderfunding.com/legacy-products/",
+          "source_urls": [
+            "https://apextraderfunding.com/legacy-products/",
+            "https://apextraderfunding.com/help-center/legacy-products/legacy-products-overview/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "legacy",
+          "text": "The legacy loss floor follows closed-trade balances in the simulation, whereas Apex follows the highest value during open trades. The legacy model uses Tradovate's floor with no lock; Rithmic and Wealthcharts stop at the profit-target balance.",
+          "source_url": "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/",
+          "source_urls": [
+            "https://apextraderfunding.com/help-center/legacy-evaluation-accounts/legacy-evaluation-rules/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The funded phase stops after 60 simulated trading days. This is a simulation setting, not a payout deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "Intraday variant (real-time trailing, no DLL): https://apextraderfunding.com/help-center/evaluation-accounts-ea/intraday-trailing-drawdown-evaluations/",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "tradeify_select_50k": {
+      "key": "tradeify_select_50k",
+      "firm": "Tradeify",
+      "program": "Select Evaluation",
+      "market": "futures",
+      "label": "Tradeify Select 50K",
+      "account_size": 50000.0,
+      "profit_target": 3000.0,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000.0,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod_realtime",
+      "trailing_lock_level": null,
+      "min_trading_days": 3,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.4
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Tradeify Select Flex 50K",
+        "start_balance": "account_size",
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2000.0,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "eod_realtime",
+        "trailing_lock_level": 50100.0,
+        "min_calendar_days_after_first_trade": 0,
+        "min_profitable_days": 5,
+        "profitable_day_min": 150.0,
+        "min_profit": 0.0,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies",
+          "https://help.tradeify.co/en/articles/10495897-rules-trailing-max-drawdowns",
+          "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "max_days: no payout deadline used; 60 trading days is a simulation horizon",
+          "withdrawal: minimum payout $250 and up to 50% of profit imply $500 profit; the same page also says the first Flex payout has no minimum balance requirement"
+        ],
+        "withdrawal": {
+          "minimum": 250.0,
+          "retain": 0.0,
+          "profit_share": 0.5
+        }
+      },
+      "challenge_fee": {
+        "amount": 174.0,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://tradeify.co/",
+        "checked_date": "2026-12-31"
+      },
+      "source_url": "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts",
+      "source_urls": [
+        "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts",
+        "https://help.tradeify.co/en/articles/10495897-rules-trailing-max-drawdowns",
+        "https://help.tradeify.co/en/articles/12268494-common-faqs"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [],
+      "unverified": [
+        "max_days: 60 trading days is a simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "unconfirmed",
+          "scope": "funded",
+          "text": "Select Flex first payout is modelled as requiring $500 of profit, because the minimum payout is $250 and at most 50% of profit can be withdrawn. Tradeify also says the first Flex payout can be requested after five winning days regardless of balance.",
+          "source_url": "https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies",
+          "source_urls": [
+            "https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Only the default 40% consistency and the Select Flex payout option are modelled. The 30% and 50% consistency options, the Select Daily payout option, and inactivity rules are not modelled.",
+          "source_url": "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts",
+          "source_urls": [
+            "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts",
+            "https://help.tradeify.co/en/articles/12268494-common-faqs"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "legacy",
+          "text": "Some earlier Tradeify Select accounts retain a $2,500 profit target. The date this target changed was not confirmed.",
+          "source_url": "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts",
+          "source_urls": [
+            "https://help.tradeify.co/en/articles/12853921-select-evaluation-accounts"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The maximum amount per payout and profit splits are not calculated. The simulation only checks payout eligibility.",
+          "source_url": "https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies",
+          "source_urls": [
+            "https://help.tradeify.co/en/articles/12853966-select-flex-and-select-daily-payout-policies"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "Default 40% consistency (exactly 40% is allowed). Alternatives: 30% with 4 minimum days, or a 50% add-on with 2 days. Evaluation floor does not lock; funded floor locks at $50,100. Funded phase modelled as Select Flex; Select Daily is not the default. Earlier $2,500 target has no documented change date, so history is empty. Inactivity rules are not modelled.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "fundednext_stellar_2step_100k": {
+      "key": "fundednext_stellar_2step_100k",
+      "firm": "FundedNext",
+      "program": "Stellar 2-Step",
+      "market": "cfd",
+      "label": "FundedNext Stellar 2-Step 100K (Phases 1 and 2)",
+      "account_size": 100000.0,
+      "profit_target": 8000.0,
+      "max_daily_loss": 5000.0,
+      "daily_loss_fails": true,
+      "max_overall_loss": 10000.0,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "min_trading_days": 5,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 5000.0,
+          "min_trading_days": 5
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "FundedNext Stellar 2-Step 100K Account (21-day cycle)",
+        "start_balance": "account_size",
+        "max_daily_loss": 5000.0,
+        "daily_loss_fails": true,
+        "max_overall_loss": 10000.0,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "min_calendar_days_after_first_trade": 21,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0.0,
+        "min_profit": 0.0,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "https://fundednext.com/general-rules/cfds/trading-objectives",
+          "https://help.fundednext.com/en/articles/8019811-how-can-i-calculate-the-daily-loss-limit"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "max_days: no payout deadline used; 60 trading days is a simulation horizon",
+          "min_profit: no minimum withdrawal amount published on the pages checked; any positive profit is used",
+          "min_calendar_days_after_first_trade: 21 calendar days converted with the log's average calendar days per trading day; payout is checked on each simulated day from then on, not only at cycle boundaries",
+          "risk rule: funded 3% per-trade risk limit and news-profit adjustment are not modelled",
+          "quick_strike: requires trade durations; not modelled"
+        ]
+      },
+      "challenge_fee": {
+        "amount": 549.99,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+        "checked_date": "2026-12-31"
+      },
+      "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+      "source_urls": [
+        "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+        "https://fundednext.com/general-rules/cfds/trading-objectives",
+        "https://help.fundednext.com/en/articles/8019811-how-can-i-calculate-the-daily-loss-limit",
+        "https://help.fundednext.com/en/articles/14702484-understanding-the-quick-strike-parameter-on-fundednext"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [],
+      "unverified": [
+        "max_days: 60 trading days is a simulation horizon, not a firm rule",
+        "quick_strike: profit share from trades closed within 30 seconds must stay below 30%; trade durations are not simulated",
+        "min_trading_days: general rules count only days with non-zero P&L, challenge page counts days with at least one trade; every simulated day is counted",
+        "loss boundary: FundedNext wording mainly refers to exceeding the limits; as for other presets, touching a limit is treated as a breach",
+        "additional_phases: Phase 2 is reset to the starting balance at the beginning of the next simulated day"
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The On-Demand payout option is not modelled. It requires the account to grow by at least 2%, with the best day no more than 40% of total profit. The simulation uses the standard 21-day cycle, because the option chosen for a given account is unknown.",
+          "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "funded",
+          "text": "FundedNext does not publish the minimum withdrawal amount on the pages checked. The simulation treats any positive profit as sufficient after the waiting period.",
+          "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Quick Strike is not modelled: profit from trades closed within 30 seconds must stay below 30%.",
+          "source_url": "https://help.fundednext.com/en/articles/14702484-understanding-the-quick-strike-parameter-on-fundednext",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/14702484-understanding-the-quick-strike-parameter-on-fundednext"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "Touching a daily or maximum loss limit fails the account in the simulation. FundedNext mostly describes a breach as going beyond the limit.",
+          "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "Every simulated day counts as a trading day. FundedNext's general rules count days with non-zero profit or loss, while its challenge page counts days with at least one trade.",
+          "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+            "https://fundednext.com/general-rules/cfds/trading-objectives"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "Phase 2 starts at the original balance on the next simulated day after Phase 1.",
+          "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The 21-calendar-day wait is converted into trading days. After that, payout eligibility is checked every simulated day rather than only at the end of each payout cycle.",
+          "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The funded account's 3% risk limit, reduced profits around major news, and profit splits are not modelled.",
+          "source_url": "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+          "source_urls": [
+            "https://help.fundednext.com/en/articles/17255124-stellar-2-step-challenge",
+            "https://help.fundednext.com/en/articles/10701447-is-news-trading-allowed-at-fundednext"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "$100,000 account, standard rules without add-ons. Phase 1 target 8%, Phase 2 target 5%; both phases must pass. Daily loss is a fixed 5% of initial balance measured from the start of each day. 60-day inactivity rule is not a challenge deadline. Set additional_phases=[] to simulate Phase 1 only.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "myfundedfutures_rapid_50k": {
+      "key": "myfundedfutures_rapid_50k",
+      "firm": "MyFundedFutures",
+      "program": "Rapid",
+      "market": "futures",
+      "label": "MyFundedFutures Rapid 50K",
+      "account_size": 50000.0,
+      "profit_target": 3000.0,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000.0,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod_realtime",
+      "trailing_lock_level": 50100.0,
+      "min_trading_days": 2,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.5
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "optional_daily_loss_limit": 1000.0,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "MyFundedFutures Rapid 50K Sim Funded",
+        "start_balance": 0.0,
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2000.0,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "intraday",
+        "trailing_lock_level": 100.0,
+        "min_calendar_days_after_first_trade": 0,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0.0,
+        "min_profit": 0.0,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+          "https://help.myfundedfutures.com/en/articles/13745661-payout-policy-overview-best-and-fastest-prop-firm-payouts"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "max_days: no payout deadline used; 60 trading days is a simulation horizon",
+          "min_trading_days: first payout 24 hours after the first trade, approximated as the second funded trading day",
+          "trailing_basis: intraday high-water mark uses closed-trade balances; unrealised intraday peaks are not modelled",
+          "withdrawal: payout overview states minimum withdrawal after the $2,100 buffer is $500, giving $2,600"
+        ],
+        "withdrawal": {
+          "minimum": 500.0,
+          "retain": 2100.0,
+          "profit_share": null
+        },
+        "min_trading_days": 2
+      },
+      "challenge_fee": {
+        "amount": 209.0,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://myfundedfutures.com/plans/rapid",
+        "checked_date": "2026-12-31"
+      },
+      "source_url": "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+      "source_urls": [
+        "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+        "https://help.myfundedfutures.com/en/articles/11994562-consistency-rule-at-my-fundedfutures",
+        "https://help.myfundedfutures.com/en/articles/8348565-end-of-day-eod-drawdown-explained",
+        "https://myfundedfutures.com/how-it-works"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [],
+      "unverified": [
+        "max_days: 60 trading days is a simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The funded loss floor follows closed-trade balances, whereas MyFundedFutures also follows gains on open trades.",
+          "source_url": "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+          "source_urls": [
+            "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The first payout is available 24 hours after the first funded trade. The simulation allows it from the second funded trading day.",
+          "source_url": "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+          "source_urls": [
+            "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The first payout is modelled as requiring $2,600: the $2,100 buffer plus the $500 minimum withdrawal after the buffer.",
+          "source_url": "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+          "source_urls": [
+            "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+            "https://help.myfundedfutures.com/en/articles/13745661-payout-policy-overview-best-and-fastest-prop-firm-payouts"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The optional $1,000 daily loss limit, inactivity rules, news restrictions and profit splits are not modelled.",
+          "source_url": "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+          "source_urls": [
+            "https://help.myfundedfutures.com/en/articles/13134709-rapid-plan-50k-a-comprehensive-look",
+            "https://myfundedfutures.com/how-it-works"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "Default Rapid plan without the optional $1,000 daily loss limit; distinct from the separate Rapid EOD plan. Best day must not exceed 50% of total profit. Inactivity and news rules are not modelled.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "takeprofittrader_classic_50k": {
+      "key": "takeprofittrader_classic_50k",
+      "firm": "Take Profit Trader",
+      "program": "Classic",
+      "market": "futures",
+      "label": "Take Profit Trader Classic 50K",
+      "account_size": 50000.0,
+      "profit_target": 3000.0,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000.0,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod_realtime",
+      "trailing_lock_level": 50000.0,
+      "min_trading_days": 3,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.5,
+        "strict": true
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Take Profit Trader Classic 50K PRO",
+        "start_balance": "account_size",
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2000.0,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "intraday",
+        "trailing_lock_level": 50000.0,
+        "min_calendar_days_after_first_trade": 0,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0.0,
+        "min_profit": 2000.0,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications",
+          "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules",
+          "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "max_days: no payout deadline used; 60 trading days is a simulation horizon",
+          "min_profit: withdrawal page allows withdrawals on reaching $52,000; plan overview says profits above the buffer; $52,000 is used and no minimum withdrawal amount is applied",
+          "trailing_basis: intraday high-water mark uses closed-trade balances; unrealised intraday peaks are not modelled",
+          "daily profit limit: PRO daily profit limit of $10,000 is not modelled"
+        ]
+      },
+      "challenge_fee": {
+        "amount": 170.0,
+        "currency": "USD",
+        "billing": "monthly",
+        "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications",
+        "checked_date": "2026-12-31"
+      },
+      "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications",
+      "source_urls": [
+        "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications",
+        "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15170316538013-Rule-5-Be-Consistent",
+        "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15170265979165-Rule-3-Stay-Within-Your-Drawdown-and-Daily-Loss-Limit"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [
+        {
+          "label": "Take Profit Trader legacy 50K Test",
+          "valid_from": null,
+          "valid_to": "2026-11-23",
+          "changes": {
+            "profit_target": 3000.0,
+            "max_overall_loss": 2000.0,
+            "max_daily_loss": null,
+            "drawdown_mode": "trailing",
+            "trailing_basis": "eod_realtime",
+            "trailing_lock_level": 50000.0
+          },
+          "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account",
+          "source_urls": [
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account",
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15170265979165-Rule-3-Stay-Within-Your-Drawdown-and-Daily-Loss-Limit",
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules",
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules"
+          ],
+          "checked_date": "2026-12-31",
+          "notes": "Accounts purchased before November 23, 2026 are legacy accounts and keep their original rules. Legacy 50K Test: profit target $3,000, max trailing drawdown $2,000, no daily loss limit; same drawdown structure as Classic. Legacy 50K PRO buffer was also $52,000. The documented 50K parameters equal the current Classic ones.",
+          "unverified": [
+            "Start date of the legacy rules not stated",
+            "min_trading_days and consistency: legacy values not separately stated; current values inherited"
+          ]
+        }
+      ],
+      "unverified": [
+        "max_days: 60 trading days is a simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The funded loss floor follows closed-trade balances, whereas Take Profit Trader also follows gains on open trades.",
+          "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules",
+          "source_urls": [
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The first payout is modelled at a balance of $52,000 or more. One Take Profit Trader page allows withdrawals on reaching $52,000; another says profits above that buffer can be withdrawn.",
+          "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules",
+          "source_urls": [
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15172219527581-PRO-Account-Profit-Split-Withdrawal-Rules",
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The PRO daily profit limit of $10,000, news restrictions, monthly activity requirements and profit splits are not modelled.",
+          "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications",
+          "source_urls": [
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40866438124957-Classic-Plan-Overview-Specifications",
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/15171769361053-PRO-Account-Rules"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "legacy",
+          "text": "The legacy Take Profit Trader evaluation does not separately state its minimum trading days or consistency rule. The simulation uses the current values: 3 days and a best day below 50%.",
+          "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account",
+          "source_urls": [
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "legacy",
+          "text": "Take Profit Trader does not state when its legacy evaluation rules began.",
+          "source_url": "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account",
+          "source_urls": [
+            "https://takeprofittraderhelp.zendesk.com/hc/en-us/articles/40824556669469-What-Happens-to-My-Existing-Account"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "Classic plan. Best day must be strictly below 50% of total net profit. No time limit. Monthly PRO activity and news restrictions are not modelled.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "lucidflex_50k": {
+      "key": "lucidflex_50k",
+      "firm": "Lucid Trading",
+      "program": "LucidFlex",
+      "market": "futures",
+      "label": "LucidFlex 50K",
+      "account_size": 50000.0,
+      "profit_target": 3000.0,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000.0,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod_realtime",
+      "trailing_lock_level": 50100.0,
+      "min_trading_days": 3,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.4
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "LucidFlex 50K Funded",
+        "start_balance": "account_size",
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2000.0,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "eod_realtime",
+        "trailing_lock_level": 50100.0,
+        "min_calendar_days_after_first_trade": 0,
+        "min_profitable_days": 5,
+        "profitable_day_min": 150.0,
+        "min_profit": 0.0,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://support.lucidtrading.com/en/articles/12945795-lucidflex-funded-account",
+          "https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown",
+          "https://support.lucidtrading.com/en/articles/12945796-lucidflex-payouts"
+        ],
+        "checked_date": "2026-12-31",
+        "unverified": [
+          "max_days: no payout deadline used; 60 trading days is a simulation horizon"
+        ],
+        "withdrawal": {
+          "minimum": 500.0,
+          "retain": 0.0,
+          "profit_share": 0.5
+        }
+      },
+      "challenge_fee": null,
+      "source_url": "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account",
+      "source_urls": [
+        "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account",
+        "https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown",
+        "https://support.lucidtrading.com/en/articles/12945805-lucidflex-consistency-percentage",
+        "https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization"
+      ],
+      "checked_date": "2026-12-31",
+      "history": [],
+      "unverified": [
+        "max_days: 60 trading days is a simulation horizon, not a firm rule",
+        "max_daily_loss: no checkout default is stated; the configuration with daily loss limit off is used, and the optional limit's amount was not confirmed on Lucid's pages checked",
+        "breach_check: Lucid states that reaching the maximum loss limit breaches the account; intraday enforcement is assumed from the general wording"
+      ],
+      "not_modelled": [
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "The amount of Lucid's optional daily loss limit could not be confirmed, and Lucid does not state a default choice. The simulation uses the configuration without a daily loss limit in both the evaluation and funded phases.",
+          "source_url": "https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization",
+          "source_urls": [
+            "https://support.lucidtrading.com/en/articles/16226050-lucidflex-customization",
+            "https://support.lucidtrading.com/en/articles/12945795-lucidflex-funded-account"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Loss limits are checked after each closed trade during the day. Lucid says reaching the maximum loss limit breaches the account but does not explicitly state the timing.",
+          "source_url": "https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown",
+          "source_urls": [
+            "https://support.lucidtrading.com/en/articles/12945815-lucidflex-drawdown"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The optional 50% consistency add-on, contract and scaling limits, maximum payout per request and profit splits are not modelled.",
+          "source_url": "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account",
+          "source_urls": [
+            "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account",
+            "https://support.lucidtrading.com/en/articles/12945796-lucidflex-payouts"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "Standard 40% consistency, daily loss limit off. Checkout offers a 50% consistency add-on (2 minimum days) and an optional soft daily loss limit. Scaling plan and contract limits are not modelled.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "earn2trade_tcp_25k": {
+      "key": "earn2trade_tcp_25k",
+      "firm": "Earn2Trade",
+      "program": "Trader Career Path 25K",
+      "market": "futures",
+      "label": "Earn2Trade Trader Career Path 25K",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 25000,
+      "profit_target": 1750,
+      "max_daily_loss": 550,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "initial",
+      "max_overall_loss": 1500,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod",
+      "trailing_lock_level": 25000,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.3
+      },
+      "max_days": 42,
+      "time_limit_days": 60,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Earn2Trade LiveSim 25K (first withdrawal)",
+        "start_balance": 25000,
+        "max_daily_loss": 550,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "initial",
+        "max_overall_loss": 1500,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "eod",
+        "trailing_lock_level": 25000,
+        "breach_check": "intraday",
+        "min_profit": 100,
+        "min_profitable_days": 5,
+        "profitable_day_min": 100,
+        "min_calendar_days_after_first_trade": 7,
+        "consistency": null,
+        "max_days": 120,
+        "source_urls": [
+          "https://www.earn2trade.com/trader-career-path",
+          "https://www.earn2trade.com/help-center/how-do-withdrawals-work"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "LiveSim 25K: $1,500 end-of-day trailing drawdown locking at $25,000, $550 daily loss limit, 5 qualifying positive days of at least $100 each before withdrawal (for purchases from 2026-11-02), $100 minimum withdrawal, weekly requests."
+      },
+      "challenge_fee": {
+        "amount": 150,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.earn2trade.com/trader-career-path",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://www.earn2trade.com/trader-career-path",
+      "source_urls": [
+        "https://www.earn2trade.com/trader-career-path",
+        "https://www.earn2trade.com/help-center/how-do-withdrawals-work"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://www.earn2trade.com/trader-career-path",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://www.earn2trade.com/help-center/how-do-withdrawals-work",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "The 60 calendar-day evaluation limit is modelled as 42 simulated trading days (~1.4 calendar days per trading day).",
+          "source_url": "https://www.earn2trade.com/trader-career-path",
+          "source_urls": [
+            "https://www.earn2trade.com/trader-career-path"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Contract scaling ladder (starting at 3 contracts) and approved trading hours (flat by 3:50 PM CT) are not modelled.",
+          "source_url": "https://www.earn2trade.com/trader-career-path",
+          "source_urls": [
+            "https://www.earn2trade.com/trader-career-path"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Tiered LiveSim payout splits (50% below threshold, 80% at or above threshold) and the $139 activation fee are not modelled.",
+          "source_url": "https://www.earn2trade.com/help-center/how-do-withdrawals-work",
+          "source_urls": [
+            "https://www.earn2trade.com/help-center/how-do-withdrawals-work"
+          ]
+        }
+      ],
+      "notes": "Earn2Trade Trader Career Path 25K: $1,750 target, $550 daily loss limit, $1,500 end-of-day trailing drawdown locking at $25,000, 30% best-day consistency cap, 60 calendar-day limit (modelled as 42 trading days). Checked 2027-01-02."
+    },
+    "bulenox_qual_50k": {
+      "key": "bulenox_qual_50k",
+      "firm": "Bulenox",
+      "program": "Qualification 50K Option 1 (Trailing)",
+      "market": "futures",
+      "label": "Bulenox Qualification 50K (Option 1)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 50000,
+      "profit_target": 3000,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "daily_loss_basis": "initial",
+      "max_overall_loss": 2500,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "intraday",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": null,
+      "max_days": 21,
+      "time_limit_days": 30,
+      "payout_available": false,
+      "payout_unavailable_reason": "Bulenox Master account withdrawal thresholds, minimum trading days, and consistency percentage could not be confirmed on Bulenox's readable public help pages.",
+      "funded": null,
+      "challenge_fee": {
+        "amount": 175,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://bulenox.com/accounts-pricing",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://bulenox.com/accounts-pricing",
+      "source_urls": [
+        "https://bulenox.com/accounts-pricing",
+        "https://bulenox.com/faq",
+        "https://bulenox.com/help-center/master"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://bulenox.com/accounts-pricing",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://bulenox.com/faq",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://bulenox.com/help-center/master",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [
+        "Master account withdrawal buffer, minimum days, and consistency rule are behind interactive help accordions and could not be verified on readable pages."
+      ],
+      "not_modelled": [
+        {
+          "status": "unconfirmed",
+          "scope": "funded",
+          "text": "First-payout odds are omitted because Bulenox Master account withdrawal thresholds, minimum trading days, and consistency rules could not be confirmed on readable official pages.",
+          "source_url": "https://bulenox.com/help-center/master",
+          "source_urls": [
+            "https://bulenox.com/help-center/master"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "evaluation",
+          "text": "The 30-day qualification access window is modelled as 21 simulated trading days; no trailing drawdown lock level is published for Option 1 evaluation.",
+          "source_url": "https://bulenox.com/accounts-pricing",
+          "source_urls": [
+            "https://bulenox.com/accounts-pricing"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Position limits (7 contracts), trading hours, and Master account activation fees are not modelled.",
+          "source_url": "https://bulenox.com/accounts-pricing",
+          "source_urls": [
+            "https://bulenox.com/accounts-pricing"
+          ]
+        }
+      ],
+      "notes": "Bulenox Qualification 50K Option 1 (Trailing): $3,000 target, no daily loss limit, $2,500 intraday trailing drawdown, 30-day access window (21 trading days). First-payout simulation omitted until Master withdrawal rules are confirmed. Checked 2027-01-02."
+    },
+    "fundingpips_2step_standard_100k": {
+      "key": "fundingpips_2step_standard_100k",
+      "firm": "FundingPips",
+      "program": "2-Step Standard 100K",
+      "market": "cfd",
+      "label": "FundingPips 2-Step Standard 100K (Phases 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 5000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 10000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Student (Phase 1)",
+      "additional_phases": [
+        {
+          "phase_label": "Practitioner (Phase 2)",
+          "profit_target": 5000,
+          "min_trading_days": 3
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "FundingPips Master 100K (Bi-Weekly 80% first reward)",
+        "start_balance": 100000,
+        "max_daily_loss": 5000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 10000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 1000,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 120,
+        "source_urls": [
+          "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "Master 100K Bi-Weekly default: 10% static max loss, 5% daily loss from day-start balance, 14-day cycle, 1% ($1,000) minimum reward. Weekly (60%), On-Demand (90% with 35% consistency), and Monthly (100%) schedules are also offered."
+      },
+      "challenge_fee": null,
+      "source_url": "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+      "source_urls": [
+        "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [
+        "100K list fee was not visible on the help-centre page without opening checkout."
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Alternative reward schedules (Tuesday weekly at 60%, On-Demand at 90% with 35% consistency, and Monthly at 100%) are not modelled; Bi-Weekly (14-day, 1% minimum) is modelled as default.",
+          "source_url": "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+          "source_urls": [
+            "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The 4% daily loss / 8% max loss variant, news-trading restrictions, and weekend holding rules are not modelled.",
+          "source_url": "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+          "source_urls": [
+            "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Daily loss is modelled from the day's starting balance; floating intraday equity at rollover is not separately tracked.",
+          "source_url": "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard",
+          "source_urls": [
+            "https://help.fundingpips.com/hc/en-us/articles/34501809112081-2-Step-Standard"
+          ]
+        }
+      ],
+      "notes": "FundingPips 2-Step Standard 100K (5%/10% default): Phase 1 target $8,000 (8%), Phase 2 target $5,000 (5%), 5% daily loss from day-start balance, 10% static max loss, 3 minimum trading days per phase, no time limit (60 simulated trading days per phase). Checked 2027-01-02."
+    },
+    "the5ers_high_stakes_100k": {
+      "key": "the5ers_high_stakes_100k",
+      "firm": "The5ers",
+      "program": "High Stakes 100K",
+      "market": "cfd",
+      "label": "The5ers High Stakes 100K (Steps 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "min_profitable_days": 3,
+      "profitable_day_min": 500,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Step 1",
+      "additional_phases": [
+        {
+          "phase_label": "Step 2",
+          "profit_target": 5000,
+          "min_trading_days": 3,
+          "min_profitable_days": 3,
+          "profitable_day_min": 500
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "The5ers High Stakes Pro 100K (first payout)",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 500,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "withdrawal": {
+          "minimum": 500,
+          "max_amount": 4000
+        },
+        "max_days": 120,
+        "source_urls": [
+          "https://the5ers.com/high-stakes/",
+          "https://www.the5ers.com/faqs/payout-policy-and-hub-credit-in-the-high-stakes-program/"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "High Stakes Pro 100K: 8% static max loss, 4% daily loss from day-start balance, first payout after 14 calendar days, $500 minimum P&L and $4,000 payout cap."
+      },
+      "challenge_fee": {
+        "amount": 495,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://the5ers.com/high-stakes/",
+        "checked_date": "2027-01-02",
+        "notes": "Standard list price $495 (promotional discounts may apply)."
+      },
+      "source_url": "https://the5ers.com/high-stakes/",
+      "source_urls": [
+        "https://the5ers.com/high-stakes/",
+        "https://www.the5ers.com/faqs/what-is-the-maximum-loss-and-the-maximum-daily-loss-in-the-high-stakes-program/",
+        "https://www.the5ers.com/faqs/payout-policy-and-hub-credit-in-the-high-stakes-program/"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://the5ers.com/high-stakes/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://www.the5ers.com/faqs/what-is-the-maximum-loss-and-the-maximum-daily-loss-in-the-high-stakes-program/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://www.the5ers.com/faqs/payout-policy-and-hub-credit-in-the-high-stakes-program/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "HUB credit rewards, 70% fee refund on first Pro payout, scaling milestones (+10% target), and high-impact news restrictions are not modelled.",
+          "source_url": "https://www.the5ers.com/faqs/payout-policy-and-hub-credit-in-the-high-stakes-program/",
+          "source_urls": [
+            "https://www.the5ers.com/faqs/payout-policy-and-hub-credit-in-the-high-stakes-program/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Daily loss is modelled from the day's starting balance rather than the higher of starting balance or floating equity at server rollover.",
+          "source_url": "https://www.the5ers.com/faqs/what-is-the-maximum-loss-and-the-maximum-daily-loss-in-the-high-stakes-program/",
+          "source_urls": [
+            "https://www.the5ers.com/faqs/what-is-the-maximum-loss-and-the-maximum-daily-loss-in-the-high-stakes-program/"
+          ]
+        }
+      ],
+      "notes": "The5ers High Stakes 100K: Step 1 target $8,000 (8%), Step 2 target $5,000 (5%), 4% daily loss from day-start balance, 8% static max loss, 3 qualifying days of at least $500 (0.5%) per step, no time limit (60 simulated trading days per step). Checked 2027-01-02."
+    },
+    "alpha_capital_pro8_100k": {
+      "key": "alpha_capital_pro8_100k",
+      "firm": "Alpha Capital Group",
+      "program": "Alpha Pro 8% 100K",
+      "market": "cfd",
+      "label": "Alpha Capital Alpha Pro 8% 100K (Phases 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 5000,
+          "min_trading_days": 3
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Alpha Capital Qualified Analyst 100K (Bi-Weekly)",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 100,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 5,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 120,
+        "source_urls": [
+          "https://help.alphacapitalgroup.uk/en/articles/10570531-bi-weekly-performance-fee"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "Qualified Analyst 100K Bi-Weekly: 8% static max loss, 4% daily loss from day-start balance, 14 calendar days, minimum 5 trading days on first request, $100 minimum gross profit."
+      },
+      "challenge_fee": {
+        "amount": 577,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10",
+        "checked_date": "2027-01-02",
+        "notes": "Bi-weekly payout option price ($577); On-Demand option is $637."
+      },
+      "source_url": "https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10",
+      "source_urls": [
+        "https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10",
+        "https://help.alphacapitalgroup.uk/en/articles/10570531-bi-weekly-performance-fee"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://help.alphacapitalgroup.uk/en/articles/10570531-bi-weekly-performance-fee",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "On-Demand payout option (2% minimum profit and 40% best-day rule) is not modelled; Bi-Weekly (14-day, 5 trading days, $100 minimum) is modelled as default.",
+          "source_url": "https://help.alphacapitalgroup.uk/en/articles/10570531-bi-weekly-performance-fee",
+          "source_urls": [
+            "https://help.alphacapitalgroup.uk/en/articles/10570531-bi-weekly-performance-fee"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The 10% Alpha Pro variant, 2-minute minimum trade duration, and lot-size consistency rules on funded days are not modelled.",
+          "source_url": "https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10",
+          "source_urls": [
+            "https://help.alphacapitalgroup.uk/en/articles/8420429-alpha-pro-8-10"
+          ]
+        }
+      ],
+      "notes": "Alpha Capital Group Alpha Pro 8% 100K: Phase 1 target $8,000 (8%), Phase 2 target $5,000 (5%), 4% balance-based daily loss from start of day, 8% static max loss, 3 minimum trading days per phase, no time limit (60 simulated trading days per phase). Checked 2027-01-02."
+    },
+    "e8_markets_one_100k": {
+      "key": "e8_markets_one_100k",
+      "firm": "E8 Markets",
+      "program": "E8 One 100K (6%/3%/4% preset)",
+      "market": "cfd",
+      "label": "E8 Markets E8 One 100K",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 6000,
+      "max_daily_loss": 3000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "initial",
+      "max_overall_loss": 4000,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "intraday",
+      "trailing_lock_level": 100000,
+      "breach_check": "intraday",
+      "min_trading_days": 1,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "E8 One Performance 100K (first payout)",
+        "start_balance": 100000,
+        "max_daily_loss": 3000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "initial",
+        "max_overall_loss": 4000,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "intraday",
+        "trailing_lock_level": 100000,
+        "breach_check": "intraday",
+        "min_profit": 1501,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 3,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": {
+          "type": "best_day_share_of_profit",
+          "cap": 0.4
+        },
+        "max_days": 120,
+        "source_urls": [
+          "https://help.e8markets.com/en/articles/11775980-e8-one",
+          "https://help.e8markets.com/en/articles/11782996-dynamic-drawdown"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "E8 One Performance 100K: 4% dynamic trailing drawdown locking at $100,000, 3% daily loss, 40% best-day rule, payout request requires profit strictly above 50% of daily drawdown ($1,500) and at least 3 days."
+      },
+      "challenge_fee": null,
+      "source_url": "https://help.e8markets.com/en/articles/11775980-e8-one",
+      "source_urls": [
+        "https://help.e8markets.com/en/articles/11775980-e8-one",
+        "https://help.e8markets.com/en/articles/11782996-dynamic-drawdown",
+        "https://help.e8markets.com/en/articles/11769446-daily-drawdown"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://help.e8markets.com/en/articles/11775980-e8-one",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://help.e8markets.com/en/articles/11782996-dynamic-drawdown",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://help.e8markets.com/en/articles/11769446-daily-drawdown",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [
+        "Exact checkout price for the 6%/3%/4% E8 One 100K preset varies with customization at checkout."
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Custom E8 One drawdown and target sliders (e.g. 9%/4%/6% or 14% trailing variants) and payout-split add-ons are not modelled; the official 6% target / 3% daily / 4% trailing preset is modelled.",
+          "source_url": "https://help.e8markets.com/en/articles/11775980-e8-one",
+          "source_urls": [
+            "https://help.e8markets.com/en/articles/11775980-e8-one"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The 'strictly above 50% of daily drawdown' payout threshold ($1,500 on 3% daily loss) is modelled as a $1,501 minimum profit.",
+          "source_url": "https://help.e8markets.com/en/articles/11775980-e8-one",
+          "source_urls": [
+            "https://help.e8markets.com/en/articles/11775980-e8-one"
+          ]
+        }
+      ],
+      "notes": "E8 Markets E8 One 100K (official 6%/3%/4% preset): single phase, $6,000 target, $3,000 daily loss (3% of initial balance), $4,000 dynamic trailing drawdown locking at $100,000, no time limit (60 simulated trading days). Checked 2027-01-02."
+    },
+    "blue_guardian_2step_100k": {
+      "key": "blue_guardian_2step_100k",
+      "firm": "Blue Guardian",
+      "program": "2-Step Standard 100K",
+      "market": "cfd",
+      "label": "Blue Guardian 2-Step Standard 100K (Phases 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "initial",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "min_profitable_days": 3,
+      "profitable_day_min": 500,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 4000,
+          "min_trading_days": 3,
+          "min_profitable_days": 3,
+          "profitable_day_min": 500
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Blue Guardian Funded 100K (Bi-Weekly)",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "initial",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 100,
+        "min_profitable_days": 3,
+        "profitable_day_min": 500,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 120,
+        "source_urls": [
+          "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "Funded 100K Bi-Weekly: 8% static max loss, 4% daily loss, 14 calendar days, 3 qualifying positive days of at least $500 (0.5%), $100 minimum crypto withdrawal ($500 Rise)."
+      },
+      "challenge_fee": {
+        "amount": 540.17,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules",
+      "source_urls": [
+        "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Guardian Shield (2% floating equity protection) and the 7-day payout add-on are not modelled.",
+          "source_url": "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules",
+          "source_urls": [
+            "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Daily loss ($4,000, 4% of initial balance) is measured from the day's starting balance; floating equity at rollover is not tracked separately.",
+          "source_url": "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules",
+          "source_urls": [
+            "https://www.blueguardian.com/faq/articles/18426783-2-step-standard-rules"
+          ]
+        }
+      ],
+      "notes": "Blue Guardian 2-Step Standard 100K: Phase 1 target $8,000 (8%), Phase 2 target $4,000 (4%), $4,000 daily loss (4% of initial balance), 8% static max loss, 3 qualifying days of at least $500 (0.5%) per phase, no time limit (60 simulated trading days per phase). Checked 2027-01-02."
+    },
+    "funderpro_classic_2step_100k": {
+      "key": "funderpro_classic_2step_100k",
+      "firm": "FunderPro",
+      "program": "Classic 2-Phase 100K",
+      "market": "cfd",
+      "label": "FunderPro Classic 2-Phase 100K (Phases 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 5000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 10000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 4,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 5000,
+          "min_trading_days": 4
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "FunderPro Classic Funded 100K (first payout)",
+        "start_balance": 100000,
+        "max_daily_loss": 5000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 10000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 100,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 120,
+        "source_urls": [
+          "https://funderpro.com/",
+          "https://support.funderpro.com/en/articles/419844-what-is-the-daily-drawdown-limit-and-how-is-it-calculated"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "Classic Funded 100K: 10% static max loss, 5% daily loss from day-start balance, 14-day bi-weekly payout cycle, $100 minimum payout."
+      },
+      "challenge_fee": {
+        "amount": 539,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://funderpro.com/",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://funderpro.com/",
+      "source_urls": [
+        "https://funderpro.com/",
+        "https://support.funderpro.com/en/articles/377860-what-are-the-rules-and-targets-of-the-challenges",
+        "https://support.funderpro.com/en/articles/419844-what-is-the-daily-drawdown-limit-and-how-is-it-calculated"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://funderpro.com/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://support.funderpro.com/en/articles/377860-what-are-the-rules-and-targets-of-the-challenges",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://support.funderpro.com/en/articles/419844-what-is-the-daily-drawdown-limit-and-how-is-it-calculated",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Regular (45% consistency, daily rewards) and Swing variants, news-trading windows, and inactivity timeouts are not modelled; Classic 2-Phase is modelled.",
+          "source_url": "https://funderpro.com/",
+          "source_urls": [
+            "https://funderpro.com/"
+          ]
+        }
+      ],
+      "notes": "FunderPro Classic 2-Phase 100K: Phase 1 target $10,000 (10%), Phase 2 target $5,000 (5%), 5% daily loss from day-start balance, 10% static max loss, 4 minimum trading days per phase, no consistency rule on Classic, no time limit (60 simulated trading days per phase). Checked 2027-01-02."
+    },
+    "funded_trading_plus_2step_classic_100k": {
+      "key": "funded_trading_plus_2step_classic_100k",
+      "firm": "Funded Trading Plus",
+      "program": "2-Step Classic 100K",
+      "market": "cfd",
+      "label": "Funded Trading Plus 2-Step Classic 100K (Phases 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 7000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.35
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 7000,
+          "min_trading_days": 0,
+          "consistency": {
+            "type": "best_day_share_of_profit",
+            "cap": 0.35
+          }
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Funded Trading Plus 2-Step Classic Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 1000,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_calendar_days_after_first_trade": 10,
+        "consistency": {
+          "type": "best_day_share_of_profit",
+          "cap": 0.5
+        },
+        "max_days": 120,
+        "source_urls": [
+          "https://help.fundedtradingplus.com/2-step-classic-program-information/"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "FT+ 2-Step Classic Funded 100K: 8% static max loss, 4% daily loss from prior day's closed balance, 10-day payout cycle, 50% consistency cap, 1% ($1,000) minimum profit."
+      },
+      "challenge_fee": {
+        "amount": 649,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://help.fundedtradingplus.com/2-step-classic-program-information/",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://help.fundedtradingplus.com/2-step-classic-program-information/",
+      "source_urls": [
+        "https://help.fundedtradingplus.com/2-step-classic-program-information/"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://help.fundedtradingplus.com/2-step-classic-program-information/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The 3% maximum loss per symbol rule and 2-minute minimum trade duration are not modelled.",
+          "source_url": "https://help.fundedtradingplus.com/2-step-classic-program-information/",
+          "source_urls": [
+            "https://help.fundedtradingplus.com/2-step-classic-program-information/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Profit-split scaling (80% up to 100%) and weekend holding add-on are not modelled.",
+          "source_url": "https://help.fundedtradingplus.com/2-step-classic-program-information/",
+          "source_urls": [
+            "https://help.fundedtradingplus.com/2-step-classic-program-information/"
+          ]
+        }
+      ],
+      "notes": "Funded Trading Plus 2-Step Classic 100K: Phase 1 and Phase 2 targets $7,000 (7%) each, 4% daily loss from prior day's closed balance, 8% static max loss, 35% best-day consistency cap in both evaluation phases, no time limit (60 simulated trading days per phase). Checked 2027-01-02."
+    },
+    "maven_standard_2step_100k": {
+      "key": "maven_standard_2step_100k",
+      "firm": "Maven Trading",
+      "program": "Standard 2-Step 100K",
+      "market": "cfd",
+      "label": "Maven Trading Standard 2-Step 100K (Steps 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "min_profitable_days": 3,
+      "profitable_day_min": 500,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Step 1",
+      "additional_phases": [
+        {
+          "phase_label": "Step 2",
+          "profit_target": 5000,
+          "min_trading_days": 3,
+          "min_profitable_days": 3,
+          "profitable_day_min": 500
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Maven Standard 2-Step Funded 100K (first payout)",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 20,
+        "min_profitable_days": 3,
+        "profitable_day_min": 500,
+        "min_trading_days": 10,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 120,
+        "source_urls": [
+          "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/",
+          "https://maventrading.crisp.help/en/article/payout-requirements-minimum-withdrawal-amounts-1puncxk/"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "Funded 100K: 8% static max loss, 4% daily loss from day-start balance, every 10 business days, 3 qualifying positive days of at least $500 (0.5%), $20 minimum payout."
+      },
+      "challenge_fee": {
+        "amount": 440,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/",
+      "source_urls": [
+        "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/",
+        "https://maventrading.crisp.help/en/article/payout-requirements-minimum-withdrawal-amounts-1puncxk/"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        },
+        {
+          "url": "https://maventrading.crisp.help/en/article/payout-requirements-minimum-withdrawal-amounts-1puncxk/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "1% max risk per trade/idea rule, news-trading windows, and 1-Step / 3-Step / Mini account variants are not modelled.",
+          "source_url": "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/",
+          "source_urls": [
+            "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Daily loss is modelled from the day's starting balance rather than the higher of balance or floating equity at 00:00 UTC.",
+          "source_url": "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/",
+          "source_urls": [
+            "https://maventrading.crisp.help/en/article/maven-account-types-overview-of-rules-drawdown-limits-and-payout-conditions-nhgm06/"
+          ]
+        }
+      ],
+      "notes": "Maven Trading Standard 2-Step 100K: Step 1 target $8,000 (8%), Step 2 target $5,000 (5%), 4% daily loss from day-start balance, 8% static max loss, 3 qualifying days of at least $500 (0.5%) per step, no time limit (60 simulated trading days per step). Checked 2027-01-02."
+    },
+    "goat_funded_2step_100k": {
+      "key": "goat_funded_2step_100k",
+      "firm": "Goat Funded Trader",
+      "program": "2-Step GOAT 100K",
+      "market": "cfd",
+      "label": "Goat Funded Trader 2-Step GOAT 100K (Steps 1 and 2)",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 10000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "min_profitable_days": 3,
+      "profitable_day_min": 500,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Step 1",
+      "additional_phases": [
+        {
+          "phase_label": "Step 2",
+          "profit_target": 6000,
+          "min_trading_days": 3,
+          "min_profitable_days": 3,
+          "profitable_day_min": 500
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Goat Funded Trader 2-Step GOAT Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 10000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 0.01,
+        "min_profitable_days": 4,
+        "profitable_day_min": 500,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 120,
+        "source_urls": [
+          "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [
+          "Minimum dollar withdrawal amount is not stated on the 2-Step GOAT model article."
+        ],
+        "notes": "2-Step GOAT Funded 100K: 10% static max loss, 4% daily loss from day-start balance, 14-day bi-weekly cycle, 4 qualifying positive days of at least $500 (0.5%) for accounts purchased on or after 2026-07-25."
+      },
+      "challenge_fee": {
+        "amount": 521,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model",
+      "source_urls": [
+        "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [
+        "Minimum dollar withdrawal amount is not stated on the 2-Step GOAT model article."
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Goat Guard (1% floating loss protection), the $4,000 daily profit cap on funded accounts, and the 3-day payout add-on are not modelled.",
+          "source_url": "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model",
+          "source_urls": [
+            "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "funded",
+          "text": "Minimum dollar withdrawal amount is not specified on the 2-Step GOAT article; any positive balance after 4 qualifying days of at least $500 is treated as eligible.",
+          "source_url": "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model",
+          "source_urls": [
+            "https://help.goatfundedtrader.com/en/articles/13575348-2-step-goat-model"
+          ]
+        }
+      ],
+      "notes": "Goat Funded Trader 2-Step GOAT 100K: Step 1 target $8,000 (8%), Step 2 target $6,000 (6%), 4% daily loss from day-start balance, 10% static max loss, 3 qualifying days of at least $500 (0.5%) per step, no time limit (60 simulated trading days per step). Checked 2027-01-02."
+    },
+    "instant_funding_1phase_pro_100k": {
+      "key": "instant_funding_1phase_pro_100k",
+      "firm": "Instant Funding",
+      "program": "One-Phase Pro 100K",
+      "market": "cfd",
+      "label": "Instant Funding One-Phase Pro 100K",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null,
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 3000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 8000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Instant Funding One-Phase Pro Funded 100K (On-Demand)",
+        "start_balance": 100000,
+        "max_daily_loss": 3000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 1500,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": {
+          "type": "best_day_share_of_profit",
+          "cap": 0.4
+        },
+        "max_days": 120,
+        "source_urls": [
+          "https://instantfunding.com/help/one-phase/"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [],
+        "notes": "One-Phase Pro Funded 100K: 8% static max loss, 3% daily loss from day-start balance, on-demand first payout once 1.5% ($1,500) profit is reached with a 40% best-day consistency cap."
+      },
+      "challenge_fee": null,
+      "source_url": "https://instantfunding.com/help/one-phase/",
+      "source_urls": [
+        "https://instantfunding.com/help/one-phase/"
+      ],
+      "sources_meta": [
+        {
+          "url": "https://instantfunding.com/help/one-phase/",
+          "last_checked": "2027-01-02",
+          "link_status": "ok"
+        }
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "change_log": [],
+      "unverified": [
+        "100K list fee loads dynamically on the checkout widget and was not visible on the static help page."
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "News-trading restrictions, weekend holding add-ons, and Instant / 2-Phase variants are not modelled.",
+          "source_url": "https://instantfunding.com/help/one-phase/",
+          "source_urls": [
+            "https://instantfunding.com/help/one-phase/"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "Daily loss is modelled from the day's starting balance rather than the higher of balance or floating equity at 17:00 EST.",
+          "source_url": "https://instantfunding.com/help/one-phase/",
+          "source_urls": [
+            "https://instantfunding.com/help/one-phase/"
+          ]
+        }
+      ],
+      "notes": "Instant Funding One-Phase Pro 100K: single phase, $10,000 target (10%), 3% daily loss from day-start balance, 8% static max loss, 3 minimum trading days, no time limit (60 simulated trading days). Checked 2027-01-02."
+    },
+    "fxify_2phase_standard_100k": {
+      "key": "fxify_2phase_standard_100k",
+      "firm": "FXIFY",
+      "program": "Two Phase Standard",
+      "market": "cfd",
+      "label": "FXIFY Two Phase Standard 100K (Phases 1 and 2)",
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 10000,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod",
+      "trailing_lock_level": 100000,
+      "breach_check": "intraday",
+      "min_trading_days": 5,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 5000,
+          "min_trading_days": 5
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "FXIFY Two Phase Standard Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 10000,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "eod",
+        "trailing_lock_level": 100000,
+        "breach_check": "intraday",
+        "min_profit": 50,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 50,
+          "retain": 0
+        },
+        "source_urls": [
+          "https://intercom.help/fxify/en/articles/12130186-2-phase-account-types",
+          "https://fxify.com/faqs/all-faqs/how-do-i-withdraw-my-profits/",
+          "https://fxify.com/faqs/all-faqs/how-do-withdrawals-affect-drawdown-on-1-2-phase-standard-and-pass-now-pay-later-plans/",
+          "https://fxify.com/programs/two-phase/"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "First withdrawal on demand once the first live trade closes in profit; later every 30 days (14 with the bi-weekly add-on). Minimum $50. No consistency rule. A payout locks the trailing drawdown at the initial balance."
+      },
+      "challenge_fee": {
+        "amount": 549,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://fxify.com/programs/two-phase/",
+        "checked_date": "2027-01-02",
+        "notes": "List price. A 27% New Year sale (code NEW27) was running on 2 Jan 2027."
+      },
+      "source_url": "https://fxify.com/programs/two-phase/",
+      "source_urls": [
+        "https://fxify.com/programs/two-phase/",
+        "https://fxify.com/faqs/all-faqs/what-are-the-rules-for-the-assessment-account/",
+        "https://intercom.help/fxify/en/articles/12130186-2-phase-account-types",
+        "https://fxify.com/faqs/all-faqs/how-do-you-calculate-the-max-trailing-drawdown-1-2-standard-phase-and-pass-now-pay-later/",
+        "https://fxify.com/faqs/all-faqs/how-do-withdrawals-affect-drawdown-on-1-2-phase-standard-and-pass-now-pay-later-plans/",
+        "https://fxify.com/faqs/all-faqs/how-do-i-withdraw-my-profits/",
+        "https://fxify.com/"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The trailing max drawdown follows the closed-balance high-water mark and locks at the starting balance once profit reaches 10%. Closed-trade balances match this, but the lock caused by a payout is not modelled.",
+          "source_url": "https://fxify.com/faqs/all-faqs/how-do-you-calculate-the-max-trailing-drawdown-1-2-standard-phase-and-pass-now-pay-later/",
+          "source_urls": [
+            "https://fxify.com/faqs/all-faqs/how-do-you-calculate-the-max-trailing-drawdown-1-2-standard-phase-and-pass-now-pay-later/",
+            "https://fxify.com/faqs/all-faqs/how-do-withdrawals-affect-drawdown-on-1-2-phase-standard-and-pass-now-pay-later-plans/"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "evaluation",
+          "text": "A trading day counts only if 0.5% profit on the initial balance is reached and equity is still above that level at 5 PM EST. Days are modelled as days with a trade, so pass odds may be slightly optimistic.",
+          "source_url": "https://intercom.help/fxify/en/articles/12130186-2-phase-account-types",
+          "source_urls": [
+            "https://intercom.help/fxify/en/articles/12130186-2-phase-account-types"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "funded",
+          "text": "The Two Phase page shows '5 minimum trading days' beside the on-demand first payout, while the payout FAQ says the first withdrawal is on demand after the first live trade closed in profit. The payout FAQ is used.",
+          "source_url": "https://fxify.com/programs/two-phase/",
+          "source_urls": [
+            "https://fxify.com/programs/two-phase/",
+            "https://fxify.com/faqs/all-faqs/how-do-i-withdraw-my-profits/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "News trading and weekend holding are allowed. No trade in 60 days is a hard breach for inactivity. Neither is modelled.",
+          "source_url": "https://fxify.com/faqs/all-faqs/what-are-the-rules-for-the-assessment-account/",
+          "source_urls": [
+            "https://fxify.com/faqs/all-faqs/what-are-the-rules-for-the-assessment-account/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The 80% profit split (90% with add-on) and the fee refund with the first payout are not modelled.",
+          "source_url": "https://intercom.help/fxify/en/articles/12130186-2-phase-account-types",
+          "source_urls": [
+            "https://intercom.help/fxify/en/articles/12130186-2-phase-account-types"
+          ]
+        }
+      ],
+      "notes": "Flagship evaluation: Two Phase Standard. Platforms: TradingView, MetaTrader 5, DXTrade.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "tradeday_quick_pay_intraday_50k": {
+      "key": "tradeday_quick_pay_intraday_50k",
+      "firm": "TradeDay",
+      "program": "Quick Pay Intraday",
+      "market": "futures",
+      "label": "TradeDay Quick Pay Intraday 50K",
+      "account_size": 50000,
+      "profit_target": 3000,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "intraday",
+      "trailing_lock_level": 50000,
+      "breach_check": "intraday",
+      "min_trading_days": 5,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.3
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "TradeDay Quick Pay Funded Sim 50K",
+        "start_balance": 50000,
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2000,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "intraday",
+        "trailing_lock_level": 50000,
+        "breach_check": "intraday",
+        "min_profit": 250,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 1,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 250,
+          "retain": 0
+        },
+        "source_urls": [
+          "https://tradeday.freshdesk.com/support/solutions/articles/103000405228-what-is-quick-pay-",
+          "https://tradeday.freshdesk.com/support/solutions/articles/103000335937-quick-pay-funded-sim-payout-policy",
+          "https://tradeday.freshdesk.com/support/solutions/articles/103000008889-what-are-the-rules-for-funded-funded-sim-and-funded-live-traders-"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "Funded Sim Quick Pay: intraday trailing drawdown, no consistency rule, no payout buffer, first payout after 1 trading day, minimum payout $250."
+      },
+      "challenge_fee": {
+        "amount": 124,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.tradeday.com/",
+        "checked_date": "2027-01-02",
+        "notes": "List price for Quick Pay Intraday 50K. Sale price $49 with code SALE60 on 2 Jan 2027. One-time fee."
+      },
+      "source_url": "https://www.tradeday.com/",
+      "source_urls": [
+        "https://www.tradeday.com/",
+        "https://tradeday.freshdesk.com/support/solutions/articles/103000008847-what-are-the-objectives-and-rules-of-the-quick-pay-and-fast-pass-evaluation-",
+        "https://tradeday.freshdesk.com/support/solutions/articles/103000008855-what-is-the-maximum-drawdown-rule-",
+        "https://tradeday.freshdesk.com/support/solutions/articles/103000405228-what-is-quick-pay-",
+        "https://tradeday.freshdesk.com/support/solutions/articles/103000008850-what-is-the-trade-for-a-minimum-number-of-days-objective-",
+        "https://tradeday.freshdesk.com/support/solutions/articles/103000335937-quick-pay-funded-sim-payout-policy",
+        "https://tradeday.freshdesk.com/support/solutions/articles/103000008889-what-are-the-rules-for-funded-funded-sim-and-funded-live-traders-",
+        "https://tradeday.freshdesk.com/support/solutions/articles/103000008813-which-trading-platforms-does-tradeday-use-"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "Missing the 30% consistency objective does not fail the evaluation; the trader keeps trading until the best day is within 30% of total profit.",
+          "source_url": "https://tradeday.freshdesk.com/support/solutions/articles/103000008847-what-are-the-objectives-and-rules-of-the-quick-pay-and-fast-pass-evaluation-",
+          "source_urls": [
+            "https://tradeday.freshdesk.com/support/solutions/articles/103000008847-what-are-the-objectives-and-rules-of-the-quick-pay-and-fast-pass-evaluation-"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The split is 50/50 while current profit is below $4,000 and 80/20 above it. Splits are not modelled.",
+          "source_url": "https://tradeday.freshdesk.com/support/solutions/articles/103000335937-quick-pay-funded-sim-payout-policy",
+          "source_urls": [
+            "https://tradeday.freshdesk.com/support/solutions/articles/103000335937-quick-pay-funded-sim-payout-policy"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Permitted trading hours, the ban on trading within 2% of a price limit, and position limits are not modelled.",
+          "source_url": "https://tradeday.freshdesk.com/support/solutions/articles/103000008889-what-are-the-rules-for-funded-funded-sim-and-funded-live-traders-",
+          "source_urls": [
+            "https://tradeday.freshdesk.com/support/solutions/articles/103000008889-what-are-the-rules-for-funded-funded-sim-and-funded-live-traders-"
+          ]
+        }
+      ],
+      "notes": "Quick Pay Funded Sim drawdown is intraday even if the evaluation used EOD drawdown.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "fintokei_protrader_100k": {
+      "key": "fintokei_protrader_100k",
+      "firm": "Fintokei",
+      "program": "ProTrader",
+      "market": "cfd",
+      "label": "Fintokei ProTrader 100K (Phases 1 and 2)",
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 5000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 10000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 6000,
+          "min_trading_days": 3
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Fintokei ProTrader Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 5000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 10000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 100,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 3,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 100,
+          "retain": 0
+        },
+        "source_urls": [
+          "https://support.fintokei.com/en/articles/6538878-what-rules-do-i-have-to-follow-to-keep-my-protrader-account",
+          "https://support.fintokei.com/en/articles/6538884-how-and-how-often-can-i-withdraw-my-performance-rewards-and-what-is-the-minimum-amount",
+          "https://support.fintokei.com/en/articles/8428030-what-does-the-rule-minimum-trading-days-mean-3-or-5-days"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "Funded daily loss 5% from midnight UTC EOD equity, max loss 10% of starting balance. Withdrawal after at least 14 days from the first trade and at least 3 trading days. Minimum 100 USD."
+      },
+      "challenge_fee": {
+        "amount": 549,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.fintokei.com/programs/",
+        "checked_date": "2027-01-02",
+        "notes": "One-time fee for ProTrader 100K."
+      },
+      "source_url": "https://support.fintokei.com/en/articles/6538822-how-does-the-protrader-challenge-work-what-are-the-rules",
+      "source_urls": [
+        "https://support.fintokei.com/en/articles/6538822-how-does-the-protrader-challenge-work-what-are-the-rules",
+        "https://www.fintokei.com/programs/",
+        "https://support.fintokei.com/en/articles/6538826-how-are-the-daily-loss-limit-and-maximum-loss-limit-calculated",
+        "https://support.fintokei.com/en/articles/6538878-what-rules-do-i-have-to-follow-to-keep-my-protrader-account",
+        "https://support.fintokei.com/en/articles/8428030-what-does-the-rule-minimum-trading-days-mean-3-or-5-days",
+        "https://support.fintokei.com/en/articles/6538884-how-and-how-often-can-i-withdraw-my-performance-rewards-and-what-is-the-minimum-amount"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The daily loss limit is 5% of the midnight UTC equity snapshot, and equity includes open P/L. The simulation measures from the day's starting closed balance.",
+          "source_url": "https://support.fintokei.com/en/articles/6538826-how-are-the-daily-loss-limit-and-maximum-loss-limit-calculated",
+          "source_urls": [
+            "https://support.fintokei.com/en/articles/6538826-how-are-the-daily-loss-limit-and-maximum-loss-limit-calculated"
+          ]
+        },
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The 14-day wait is in calendar days and is converted with the log's spacing of trading days.",
+          "source_url": "https://support.fintokei.com/en/articles/6538884-how-and-how-often-can-i-withdraw-my-performance-rewards-and-what-is-the-minimum-amount",
+          "source_urls": [
+            "https://support.fintokei.com/en/articles/6538884-how-and-how-often-can-i-withdraw-my-performance-rewards-and-what-is-the-minimum-amount"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "The 3% maximum risk on open trades is a warning that can lead to discretionary consistency restrictions; it does not by itself fail the account. Not modelled.",
+          "source_url": "https://support.fintokei.com/en/articles/6538822-how-does-the-protrader-challenge-work-what-are-the-rules",
+          "source_urls": [
+            "https://support.fintokei.com/en/articles/6538822-how-does-the-protrader-challenge-work-what-are-the-rules"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Inactivity: an account with no trade opened or closed for 30 calendar days is closed. Not modelled.",
+          "source_url": "https://support.fintokei.com/en/articles/6538878-what-rules-do-i-have-to-follow-to-keep-my-protrader-account",
+          "source_urls": [
+            "https://support.fintokei.com/en/articles/6538878-what-rules-do-i-have-to-follow-to-keep-my-protrader-account"
+          ]
+        }
+      ],
+      "notes": "Platforms: TradingView, MT5, cTrader.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "top_one_futures_elite_daily_50k": {
+      "key": "top_one_futures_elite_daily_50k",
+      "firm": "Top One Futures",
+      "program": "Elite Daily",
+      "market": "futures",
+      "label": "Top One Futures Elite Daily 50K",
+      "account_size": 50000,
+      "profit_target": 3000,
+      "max_daily_loss": 1000,
+      "daily_loss_fails": false,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 2000,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod_realtime",
+      "trailing_lock_level": 50100,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.4
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Top One Futures Elite Daily Funded 50K",
+        "start_balance": 50000,
+        "max_daily_loss": 1000,
+        "daily_loss_fails": false,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 2000,
+        "drawdown_mode": "trailing",
+        "trailing_basis": "eod_realtime",
+        "trailing_lock_level": 50100,
+        "breach_check": "intraday",
+        "min_profit": 500,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 1,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 500,
+          "max_amount": 1000,
+          "retain": 2500
+        },
+        "source_urls": [
+          "https://help.toponefutures.com/en/articles/15056075-elite-daily-v2-overview",
+          "https://help.toponefutures.com/en/articles/15056446-elite-daily-v2-daily-payout-rules",
+          "https://help.toponefutures.com/en/articles/13904706-elite-daily-v2-daily-loss-limit-dll-funded-phase"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "Funded: daily payouts, no consistency rule, $500 minimum, $1,000 maximum per request, $2,500 buffer must remain. First payout needs the buffer plus the minimum withdrawal."
+      },
+      "challenge_fee": {
+        "amount": 218,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.toponefutures.com/",
+        "checked_date": "2027-01-02",
+        "notes": "List price for Elite Daily 50K, one-time, no activation fee. Sale price $120 with code XMAS on 2 Jan 2027."
+      },
+      "source_url": "https://help.toponefutures.com/en/articles/15056075-elite-daily-v2-overview",
+      "source_urls": [
+        "https://www.toponefutures.com/",
+        "https://help.toponefutures.com/en/articles/15056075-elite-daily-v2-overview",
+        "https://help.toponefutures.com/en/articles/13904722-elite-daily-v2-max-loss-limit-mll",
+        "https://help.toponefutures.com/en/articles/15056388-elite-daily-v2-daily-loss-limit-dll-evaluation-phase",
+        "https://help.toponefutures.com/en/articles/13904706-elite-daily-v2-daily-loss-limit-dll-funded-phase",
+        "https://help.toponefutures.com/en/articles/13904734-elite-daily-v2-profit-target-evaluation",
+        "https://help.toponefutures.com/en/articles/15056475-elite-daily-v2-40-consistency-target-evaluation-only",
+        "https://help.toponefutures.com/en/articles/15056446-elite-daily-v2-daily-payout-rules",
+        "https://help.toponefutures.com/en/collections/16638747-tradovate-ninjatrader"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule",
+        "time_limit_days: no evaluation deadline stated"
+      ],
+      "not_modelled": [
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "The 40% consistency rule does not fail the account; the trader must keep trading until the best day is within 40% of total profit.",
+          "source_url": "https://help.toponefutures.com/en/articles/15056475-elite-daily-v2-40-consistency-target-evaluation-only",
+          "source_urls": [
+            "https://help.toponefutures.com/en/articles/15056475-elite-daily-v2-40-consistency-target-evaluation-only"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The $1,000 maximum per payout request, the 50% daily progression rule after the first payout, and the 90/10 split are not modelled.",
+          "source_url": "https://help.toponefutures.com/en/articles/15056446-elite-daily-v2-daily-payout-rules",
+          "source_urls": [
+            "https://help.toponefutures.com/en/articles/15056446-elite-daily-v2-daily-payout-rules"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Contract scaling and the limit of 5 funded accounts are not modelled.",
+          "source_url": "https://help.toponefutures.com/en/articles/15056075-elite-daily-v2-overview",
+          "source_urls": [
+            "https://help.toponefutures.com/en/articles/15056075-elite-daily-v2-overview"
+          ]
+        }
+      ],
+      "notes": "Daily loss limit is a soft breach in both phases.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "hola_prime_2step_prime_100k": {
+      "key": "hola_prime_2step_prime_100k",
+      "firm": "Hola Prime",
+      "program": "2-Step Prime",
+      "market": "cfd",
+      "label": "Hola Prime 2-Step Prime 100K (Phases 1 and 2)",
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 5000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 10000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 5000,
+          "min_trading_days": 3
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Hola Prime 2-Step Prime Sim Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 5000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 10000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 50,
+        "min_profitable_days": 3,
+        "profitable_day_min": 500,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 50,
+          "retain": 0
+        },
+        "source_urls": [
+          "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "Bi-weekly cycle: request anytime from the 14th day after the first funded trade, once 3 qualifying days (each at least 0.5% of initial balance) are reached. Minimum payout $50 by bank or crypto."
+      },
+      "challenge_fee": {
+        "amount": 519,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://holaprime.com/forex/2-step-prime-challenge/",
+        "checked_date": "2027-01-02",
+        "notes": "Regular price for 2-Step Prime 100K in the page pricing data. The current price shown there is $416, and a PRIM20 code gives 20% off."
+      },
+      "source_url": "https://holaprime.com/forex/2-step-prime-challenge/",
+      "source_urls": [
+        "https://holaprime.com/forex/2-step-prime-challenge/",
+        "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/",
+        "https://holaprime.com/forex/compare-all-plans/",
+        "https://holaprime.com/forex/trading-platforms/"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The 14-day wait is counted in calendar days from the first funded trade and is converted with the log's spacing of trading days.",
+          "source_url": "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/",
+          "source_urls": [
+            "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The funded 2% risk-per-trade-idea limit and the stop-loss requirement are not modelled.",
+          "source_url": "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/",
+          "source_urls": [
+            "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "News and weekend holding are allowed in the challenge; on the funded stage weekend positions must be closed before 15:45 EST Friday unless the swing add-on is bought. Not modelled.",
+          "source_url": "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/",
+          "source_urls": [
+            "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The 80% split and the fee refund with the 4th payout are not modelled.",
+          "source_url": "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/",
+          "source_urls": [
+            "https://holaprime.com/forex/faq/hola-prime-challenges/hola-prime-2-step-prime/"
+          ]
+        }
+      ],
+      "notes": "The $200K size uses 4% daily loss and 8% max loss.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "lark_funding_1step_100k": {
+      "key": "lark_funding_1step_100k",
+      "firm": "Lark Funding",
+      "program": "1-Step Evaluation",
+      "market": "cfd",
+      "label": "Lark Funding 1-Step 100K",
+      "account_size": 100000,
+      "profit_target": 10000,
+      "max_daily_loss": 5000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 7000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Lark Funding 1-Step Simulated Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 5000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 7000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 100,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 100,
+          "retain": 0
+        },
+        "source_urls": [
+          "https://helpdesk.larkfunding.com/en/articles/8117403-how-do-payouts-work",
+          "https://helpdesk.larkfunding.com/en/articles/8377870-what-are-the-rules-for-the-simulated-funded-account"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "First payout after 14 days, then every 14 days. Minimum withdrawal $100. Funded rules match the evaluation, without a target."
+      },
+      "challenge_fee": {
+        "amount": 800,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://larkfunding.com/assets/evaluationPlans-BmSraEnb.js",
+        "checked_date": "2027-01-02",
+        "notes": "1-Step $100K price from the official site's plan script."
+      },
+      "source_url": "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details",
+      "source_urls": [
+        "https://larkfunding.com/",
+        "https://larkfunding.com/how-it-works",
+        "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details",
+        "https://helpdesk.larkfunding.com/en/articles/7173889-how-do-you-calculate-the-7-max-drawdown",
+        "https://helpdesk.larkfunding.com/en/articles/8117403-how-do-payouts-work",
+        "https://helpdesk.larkfunding.com/en/articles/8377870-what-are-the-rules-for-the-simulated-funded-account",
+        "https://helpdesk.larkfunding.com/en/articles/11738989-what-trading-platform-does-lark-funding-offer",
+        "https://larkfunding.com/assets/evaluationPlans-BmSraEnb.js"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule",
+        "daily_loss_basis: the limit is 5% of the balance at 5 pm EST; treated as the day's starting balance"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "The 14-day wait is treated as calendar days and converted with the log's spacing of trading days.",
+          "source_url": "https://helpdesk.larkfunding.com/en/articles/8117403-how-do-payouts-work",
+          "source_urls": [
+            "https://helpdesk.larkfunding.com/en/articles/8117403-how-do-payouts-work"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "Smart Restart gives free retries if no trade lost more than 1% and overall drawdown stayed better than -5%. Not modelled.",
+          "source_url": "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details",
+          "source_urls": [
+            "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The monthly Lark Base reward and the $40 payout processing fee are not modelled.",
+          "source_url": "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details",
+          "source_urls": [
+            "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details",
+            "https://helpdesk.larkfunding.com/en/articles/8117403-how-do-payouts-work"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "News trading is unrestricted. Not modelled.",
+          "source_url": "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details",
+          "source_urls": [
+            "https://helpdesk.larkfunding.com/en/articles/12853883-1-step-career-evaluation-details"
+          ]
+        }
+      ],
+      "notes": "Platforms: cTrader, DXtrade, PropX.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "thinkcapital_dual_step_intraday_100k": {
+      "key": "thinkcapital_dual_step_intraday_100k",
+      "firm": "ThinkCapital",
+      "program": "Dual Step Intraday",
+      "market": "cfd",
+      "label": "ThinkCapital Dual Step Intraday 100K (Phases 1 and 2)",
+      "account_size": 100000,
+      "profit_target": 9000,
+      "max_daily_loss": 4000,
+      "daily_loss_fails": true,
+      "daily_loss_basis": "day_start",
+      "max_overall_loss": 7000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 3,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 5000,
+          "min_trading_days": 3
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "ThinkCapital Dual Step Funded 100K",
+        "start_balance": 100000,
+        "max_daily_loss": 4000,
+        "daily_loss_fails": true,
+        "daily_loss_basis": "day_start",
+        "max_overall_loss": 8000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 100,
+        "min_profitable_days": 3,
+        "profitable_day_min": 500,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 14,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 100,
+          "retain": 0
+        },
+        "source_urls": [
+          "https://www.thinkcapital.com/tc-faqs/funded-accounts/when-can-i-request-my-first-payout/",
+          "https://www.thinkcapital.com/tc-faqs/funded-accounts/what-is-the-minimum-payout-at-thinkcapital/",
+          "https://www.thinkcapital.com/tc-faqs/general-faqs/how-does-the-minimum-profitable-trading-days-rule-work/",
+          "https://www.thinkcapital.com/tc-faqs/dual-step-program/how-is-the-maximum-simulated-drawdown-calculated-in-the-dual-step-intraday-challenge-funded/"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "Funded max loss is 8% static. First payout 14 days after the first funded trade, with at least 3 qualifying days of 0.5% and a payout of at least $100."
+      },
+      "challenge_fee": {
+        "amount": 499,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://www.thinkcapital.com/dual-step/",
+        "checked_date": "2027-01-02",
+        "notes": "Dual Step Intraday 100K price from the page data."
+      },
+      "source_url": "https://www.thinkcapital.com/dual-step/",
+      "source_urls": [
+        "https://www.thinkcapital.com/dual-step/",
+        "https://www.thinkcapital.com/tc-faqs/dual-step-program/how-is-the-daily-simulated-drawdown-calculated-in-the-dual-step-intraday-challenge-funded/",
+        "https://www.thinkcapital.com/tc-faqs/dual-step-program/how-is-the-maximum-simulated-drawdown-calculated-in-the-dual-step-intraday-challenge-funded/",
+        "https://www.thinkcapital.com/tc-faqs/introduction-to-thinkcapital-programs/dual-step-challenge/",
+        "https://www.thinkcapital.com/tc-faqs/funded-accounts/when-can-i-request-my-first-payout/",
+        "https://www.thinkcapital.com/tc-faqs/funded-accounts/what-is-the-minimum-payout-at-thinkcapital/",
+        "https://www.thinkcapital.com/tc-faqs/general-faqs/how-does-the-minimum-profitable-trading-days-rule-work/",
+        "https://www.thinkcapital.com/tc-faqs/general-faqs/what-trading-platforms-does-thinkcapital-offer-and-what-instruments-can-i-trade-there/"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The daily breach level is the end-of-day equity minus a fixed 4% of the initial equity, so it moves with the previous close. The simulation uses the day's starting closed balance.",
+          "source_url": "https://www.thinkcapital.com/tc-faqs/dual-step-program/how-is-the-daily-simulated-drawdown-calculated-in-the-dual-step-intraday-challenge-funded/",
+          "source_urls": [
+            "https://www.thinkcapital.com/tc-faqs/dual-step-program/how-is-the-daily-simulated-drawdown-calculated-in-the-dual-step-intraday-challenge-funded/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "Intraday: news trading is not allowed within a 4-minute window, and positions open at Friday 21:00 UTC are closed automatically without failing the account.",
+          "source_url": "https://www.thinkcapital.com/tc-faqs/introduction-to-thinkcapital-programs/dual-step-challenge/",
+          "source_urls": [
+            "https://www.thinkcapital.com/tc-faqs/introduction-to-thinkcapital-programs/dual-step-challenge/"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "The 80% split, weekly payout add-on and scaling are not modelled.",
+          "source_url": "https://www.thinkcapital.com/dual-step/",
+          "source_urls": [
+            "https://www.thinkcapital.com/dual-step/"
+          ]
+        }
+      ],
+      "notes": "Funded max loss (8%) differs from the challenge (7%).",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    },
+    "blusky_launch_50k": {
+      "key": "blusky_launch_50k",
+      "firm": "BluSky",
+      "program": "Launch",
+      "market": "futures",
+      "label": "BluSky Launch 50K (Evaluation and Buffer Zone)",
+      "account_size": 50000,
+      "profit_target": 3000,
+      "max_daily_loss": null,
+      "daily_loss_fails": false,
+      "max_overall_loss": 2000,
+      "drawdown_mode": "trailing",
+      "trailing_basis": "eod_realtime",
+      "trailing_lock_level": null,
+      "breach_check": "intraday",
+      "min_trading_days": 0,
+      "consistency": {
+        "type": "best_day_share_of_profit",
+        "cap": 0.55
+      },
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Evaluation",
+      "additional_phases": [
+        {
+          "phase_label": "Buffer Zone",
+          "account_size": 50000,
+          "profit_target": 3000,
+          "consistency": {
+            "type": "best_day_share_of_profit",
+            "cap": 0.34
+          }
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "BluSky Launch Sim Funded (starts at $3,000)",
+        "start_balance": 3000,
+        "max_daily_loss": null,
+        "daily_loss_fails": false,
+        "max_overall_loss": 2900,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "breach_check": "intraday",
+        "min_profit": 250,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_trading_days": 0,
+        "min_calendar_days_after_first_trade": 0,
+        "consistency": null,
+        "max_days": 60,
+        "withdrawal": {
+          "minimum": 250,
+          "retain": 0
+        },
+        "source_urls": [
+          "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs",
+          "https://help.blusky.pro/en/articles/17297032-sim-funded-accounts-rules",
+          "https://help.blusky.pro/en/articles/12434458-buffer-stage",
+          "https://help.blusky.pro/en/articles/12434469-sim-funded-accounts-processing"
+        ],
+        "checked_date": "2027-01-02",
+        "notes": "Sim Funded starting balance $3,000 and minimum balance $100, so the static loss allowance is modelled as $2,900. Payouts are available on any balance above the $3,000 starting balance, minimum $250."
+      },
+      "challenge_fee": {
+        "amount": 59,
+        "currency": "USD",
+        "billing": "monthly",
+        "source_url": "https://blusky.pro/",
+        "checked_date": "2027-01-02",
+        "notes": "Evaluation subscription every 30 days. A separate $99 Launch fee is due within 14 days of passing and is not included."
+      },
+      "source_url": "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs",
+      "source_urls": [
+        "https://blusky.pro/",
+        "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs",
+        "https://help.blusky.pro/en/articles/12434059-evaluation-rules",
+        "https://help.blusky.pro/en/articles/17297032-sim-funded-accounts-rules",
+        "https://help.blusky.pro/en/articles/12434458-buffer-stage",
+        "https://help.blusky.pro/en/articles/16300862-propel-plans-phases-rules-and-costs",
+        "https://blusky.pro/find-your-plan/",
+        "https://blusky.pro/faq/"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: simulation horizon, not a firm rule",
+        "trailing_lock_level: no lock point stated for the EOD trailing drawdown"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "funded",
+          "text": "Sim Funded starts at $3,000 with a static drawdown and a static minimum balance of $100, so the loss allowance is $2,900. Payout caps are not modelled.",
+          "source_url": "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs",
+          "source_urls": [
+            "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs",
+            "https://help.blusky.pro/en/articles/12434458-buffer-stage",
+            "https://help.blusky.pro/en/articles/12434469-sim-funded-accounts-processing"
+          ]
+        },
+        {
+          "status": "unconfirmed",
+          "scope": "all",
+          "text": "The EOD trailing drawdown lock point is not stated.",
+          "source_url": "https://help.blusky.pro/en/articles/12434059-evaluation-rules",
+          "source_urls": [
+            "https://help.blusky.pro/en/articles/12434059-evaluation-rules"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "funded",
+          "text": "Progressive payout caps ($1,200 per rolling 7 days at level 1 for Launch plans bought from 18 Dec 2026), the $5,000 daily profit stop and the brokerage review at $10,000 are not modelled.",
+          "source_url": "https://help.blusky.pro/en/articles/17297032-sim-funded-accounts-rules",
+          "source_urls": [
+            "https://help.blusky.pro/en/articles/17297032-sim-funded-accounts-rules"
+          ]
+        },
+        {
+          "status": "not_modelled",
+          "scope": "evaluation",
+          "text": "The $99 Launch fee due after passing, and monthly billing, are not part of the simulation.",
+          "source_url": "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs",
+          "source_urls": [
+            "https://help.blusky.pro/en/articles/16300846-launch-plans-phases-rules-and-costs"
+          ]
+        }
+      ],
+      "notes": "Three stages: Evaluation, Buffer Zone, Sim Funded. Buffer Zone is modelled as a second phase.",
+      "status": "active",
+      "last_reviewed": "2027-01-02",
+      "status_reason": null
+    }
+  }
+}

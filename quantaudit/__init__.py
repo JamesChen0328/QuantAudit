@@ -17,7 +17,7 @@ from .risk import (
 from .practical import compute_practical_metrics
 from .regime import compute_regime_attribution
 from .report import run_full_audit, render_html_dashboard
-from .propfirm import PROP_FIRM_PRESETS, simulate_prop_firm_days
+from .propfirm import DEFAULT_PROP_PRESETS, PROP_FIRM_PRESETS, active_prop_presets, simulate_prop_firm_days
 from .verdicts import plain_english_verdicts
 from .check_numbers import check_our_numbers
 from .daily import compute_daily_ratios
@@ -49,6 +49,7 @@ __all__ = [
     "compute_practical_metrics",
     "run_full_audit",
     "render_html_dashboard",
+    "DEFAULT_PROP_PRESETS", "active_prop_presets",
     "PROP_FIRM_PRESETS",
     "simulate_prop_firm_days",
     "plain_english_verdicts",

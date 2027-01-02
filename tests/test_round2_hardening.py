@@ -161,7 +161,7 @@ class TestPropFirmDays(unittest.TestCase):
     def test_presets_have_sources(self):
         for k, p in PROP_FIRM_PRESETS.items():
             self.assertTrue(p["source_url"].startswith("https://"), k)
-            self.assertEqual(p["checked_date"], "2026-12-31")
+            self.assertRegex(p["checked_date"], r"^202[67]-\d{2}-\d{2}$")
         self.assertEqual(PROP_FIRM_PRESETS["ftmo_2step_phase1"]["drawdown_mode"], "static")
         self.assertEqual(PROP_FIRM_PRESETS["topstep_combine_50k"]["trailing_lock_level"], 50000.0)
 

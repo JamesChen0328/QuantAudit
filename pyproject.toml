@@ -48,3 +48,6 @@ quantaudit = "quantaudit.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["quantaudit*"]
+
+[tool.setuptools.package-data]
+quantaudit = ["data/*.json"]

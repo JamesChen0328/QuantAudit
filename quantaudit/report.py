@@ -12,7 +12,7 @@ from .parsers import Trade
 from .practical import compute_practical_metrics
 from .regime import compute_regime_attribution
 from .risk import compute_live_drift, run_monte_carlo, run_slippage_sweep
-from .propfirm import PROP_FIRM_PRESETS, simulate_prop_firm_days
+from .propfirm import DEFAULT_PROP_PRESETS, PROP_FIRM_PRESETS, simulate_prop_firm_days
 from .verdicts import plain_english_verdicts
 from .check_numbers import check_our_numbers
 from .stability import compute_stability
@@ -43,6 +43,7 @@ def run_full_audit(
     strategy_versions=None,
     open_trade_dip_pct: float = 0.0,
     rule_sets=None,
+    prop_presets=None,
 ) -> dict:
     """Execute complete overfitting, Monte Carlo, slippage, and optional drift audit."""
     overfit = compute_overfitting_metrics(
@@ -95,7 +96,7 @@ def run_full_audit(
                 n_sims=prop_n_sims, seed=prop_seed,
                 open_trade_dip_pct=open_trade_dip_pct,
             )
-            for key in PROP_FIRM_PRESETS
+            for key in _select_prop_presets(prop_presets)
         },
         "check_numbers": check_our_numbers(
             trades, starting_cash=starting_cash, n_trials=n_trials,
@@ -121,6 +122,18 @@ def run_full_audit(
         audit["contract_size_known"] = bool(contract_size_known)
     audit["verdicts"] = plain_english_verdicts(audit)
     return audit
+
+
+def _select_prop_presets(prop_presets):
+    if prop_presets is None:
+        return list(DEFAULT_PROP_PRESETS)
+    if prop_presets == "all":
+        return list(PROP_FIRM_PRESETS.keys())
+    selected = list(prop_presets)
+    unknown = [k for k in selected if k not in PROP_FIRM_PRESETS]
+    if unknown:
+        raise ValueError(f"Unknown prop preset(s): {unknown}. Choose from {sorted(PROP_FIRM_PRESETS)}.")
+    return selected
 
 
 def _default_rule_comparison(trades, starting_cash, n_sims, seed, dip, rule_sets):

@@ -1,0 +1,91 @@
+{
+  "_instructions": "Copy this file, remove '_instructions', and replace the example presets with verified data from each firm's own website. Validate with: python3 -m quantaudit.import_presets your_file.json --dry-run",
+  "presets": [
+    {
+      "key": "example_firm_2step_100k",
+      "firm": "Example Firm",
+      "program": "2-Step Standard",
+      "market": "cfd",
+      "label": "Example Firm 2-Step Standard 100K (Phases 1 and 2)",
+      "account_size": 100000,
+      "profit_target": 8000,
+      "max_daily_loss": 5000,
+      "daily_loss_fails": true,
+      "max_overall_loss": 10000,
+      "drawdown_mode": "static",
+      "trailing_basis": "eod",
+      "trailing_lock_level": null,
+      "min_trading_days": 3,
+      "consistency": null,
+      "max_days": 60,
+      "time_limit_days": null,
+      "phase_label": "Phase 1",
+      "additional_phases": [
+        {
+          "phase_label": "Phase 2",
+          "profit_target": 5000,
+          "min_trading_days": 3
+        }
+      ],
+      "payout_available": true,
+      "payout_unavailable_reason": null,
+      "funded": {
+        "label": "Example Firm Funded 100K",
+        "start_balance": "account_size",
+        "max_daily_loss": 5000,
+        "daily_loss_fails": true,
+        "max_overall_loss": 10000,
+        "drawdown_mode": "static",
+        "trailing_basis": "eod",
+        "trailing_lock_level": null,
+        "min_calendar_days_after_first_trade": 14,
+        "min_profitable_days": 0,
+        "profitable_day_min": 0,
+        "min_profit": 100,
+        "consistency": null,
+        "max_days": 60,
+        "source_urls": [
+          "https://example.com/funded-rules"
+        ],
+        "checked_date": "2027-01-02",
+        "unverified": [
+          "max_days: 60 trading days is a simulation horizon, not a firm rule"
+        ]
+      },
+      "challenge_fee": {
+        "amount": 499,
+        "currency": "USD",
+        "billing": "one-off",
+        "source_url": "https://example.com/pricing",
+        "checked_date": "2027-01-02"
+      },
+      "source_url": "https://example.com/rules",
+      "source_urls": [
+        "https://example.com/rules",
+        "https://example.com/funded-rules"
+      ],
+      "checked_date": "2027-01-02",
+      "history": [],
+      "unverified": [
+        "max_days: 60 trading days is a simulation horizon, not a firm rule"
+      ],
+      "not_modelled": [
+        {
+          "status": "approximated",
+          "scope": "all",
+          "text": "The simulation uses closed trades and groups them by the dates recorded in the log. Price moves during open trades and the firm's own daily reset time are not fully represented.",
+          "source_url": null,
+          "source_urls": []
+        },
+        {
+          "status": "not_modelled",
+          "scope": "all",
+          "text": "Each evaluation phase and the funded phase stop after 60 simulated trading days. This is a simulation setting, not a deadline set by the firm.",
+          "source_url": null,
+          "source_urls": []
+        }
+      ],
+      "notes": "Example multi-size intake entry; add another object with key 'example_firm_2step_50k' for a second account size."
+    }
+  ]
+}
